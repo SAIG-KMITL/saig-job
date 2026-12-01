@@ -1,38 +1,51 @@
 # saig-job
 
-Share one GPU between Linux users. Each job runs in a Docker container and declares how much GPU memory (VRAM) it needs. Jobs wait in a fair-share queue. Inference is paused while jobs run and started again when the queue is empty.
+saig-job lets many people share one graphics card (GPU) on a Linux server without getting in each other's way.
 
-## Install (admin, once)
+You tell it what command to run and how much GPU memory it needs. It puts your job in a line (the **queue**). When there is enough free memory, it runs your job. When it finishes, you can read the output.
+
+> [!NOTE]
+> New here? Start with [Getting started](docs/getting-started.md). It walks you through running your first notebook step by step.
+
+## Quick start
+
+Run a Jupyter notebook on the GPU:
+
+```bash
+cd my-project        # has train.ipynb and requirements.txt
+saig-job init        # make a job.yaml file
+nano job.yaml        # set "notebook" and "vram"
+saig-job check       # check the file for mistakes
+saig-job submit -f   # send the job and watch it
+```
+
+In [`job.yaml`](docs/job-yaml.md):
+
+```yaml
+notebook: train.ipynb
+vram: 12   # GB of GPU memory
+```
+
+saig-job installs the packages in `requirements.txt`, then runs the notebook top to bottom. You see its output live.
+
+A plain script works too: `command: python train.py`.
+
+## Install (admin only, once)
 
 ```bash
 sudo ./install.sh
 ```
 
-This copies the program to `/opt/saig-job`, links the commands, writes the config to `/etc/saig-job/config.yaml` (kept if it exists), and starts the `saig-jobd` service.
-
-## Quick start
-
-```bash
-cd my-project
-saig-job init                 # writes job.yaml
-$EDITOR job.yaml              # set command and vram (GB)
-saig-job check                # validate the job
-saig-job submit              # queue it
-saig-job status
-saig-job logs 1 -f            # follow the output
-```
-
-One-off command:
-
-```bash
-saig-job run --vram 4 -- python train.py --epochs 2
-```
+This puts the program in `/opt/saig-job`, adds the `saig-job` command, writes the settings file to `/etc/saig-job/config.yaml` (an existing one is kept), and starts the background service `saig-jobd`.
 
 ## More
 
-| Topic | Page |
+| Page | Read it when |
 |---|---|
-| Commands, job.yaml fields, limits | [docs/usage.md](docs/usage.md) |
-| How the daemon, queue and GPU pause work | [docs/how-it-works.md](docs/how-it-works.md) |
-
-Install the daemon as a service with `saig-jobd.service`. Edit the paths in it first.
+| [Getting started](docs/getting-started.md) | You want to run your first job |
+| [Getting your files onto the server](docs/copy-files.md) | Your notebook is on your own computer (scp, GitHub, Kaggle) |
+| [job.yaml explained](docs/job-yaml.md) | You want to know each setting in the job file |
+| [Commands](docs/usage.md) | You want to know every command |
+| [Common problems](docs/troubleshooting.md) | Something went wrong |
+| [How it works](docs/how-it-works.md) | You want to know what happens behind the scenes |
+| [Words used here](docs/glossary.md) | You see a word you don't know |

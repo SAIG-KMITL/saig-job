@@ -1,54 +1,63 @@
 # How it works
 
-Back to [README](../README.md).
+Back to [README](../README.md). Unknown word? See [Words used here](glossary.md).
 
 ## Big picture
 
+There are two parts:
+
+- **`saig-job`**: the command you type.
+- **`saig-jobd`**: a background program (daemon) that owns the queue and starts jobs.
+
+They talk through a special file called a **Unix socket** (a way for programs on the same machine to send messages to each other).
+
 ```mermaid
 flowchart LR
-    U1[User A: saig-job CLI] -->|JSON line over Unix socket| D[saig-jobd]
-    U2[User B: saig-job CLI] -->|JSON line over Unix socket| D
-    D --> DB[(SQLite: jobs, gpu_usage)]
-    D --> S[Scheduler tick every 1 s]
-    S -->|docker run| C[Job container, --gpus device=0]
-    S -->|on_busy_cmd / on_free_cmd| I[Inference]
+    U1[User A: saig-job] -->|message over socket| D[saig-jobd]
+    U2[User B: saig-job] -->|message over socket| D
+    D --> DB[(Database: jobs, GPU use)]
+    D --> S[Check every 1 second]
+    S -->|docker run| C[Your job in a container]
+    S -->|pause / restart| I[Inference service]
     S -->|nvidia-smi| G[GPU memory]
 ```
 
-## Steps for one job
+## What happens to one job
 
-1. The CLI reads `job.yaml` and sends `{"op": "submit", ...}` to the socket.
-2. The daemon reads the caller's Linux user ID from the socket (`SO_PEERCRED`). It does not trust a name sent by the client.
-3. The daemon checks the fields and limits, resolves mounts, and stores the job as `queued`.
-4. Each tick, the scheduler:
-   - reaps finished containers,
-   - kills jobs that use more VRAM than `vram` times `watchdog_factor`,
-   - picks the next jobs by fair share,
-   - stops inference when the first job starts,
-   - starts inference again after the queue has been empty for `idle_grace_s`.
-5. The runner starts the container with `docker run --gpus device=0 --cpus N --memory MG --user UID:GID`. The job runs as the owner's Linux user. Two mounts are added: the current folder at `/work`, and the owner's home folder at the same path inside the container, with `HOME` set to it. The home mount keeps caches such as `~/.cache` and `pip install --user` between jobs. The daemon's timeout handles `timeout`.
+1. `saig-job submit` reads `job.yaml` and sends it to the daemon.
+2. The daemon asks Linux who sent it (using `SO_PEERCRED`, a Linux feature that tells the real user behind a socket). Nobody can pretend to be someone else.
+3. The daemon checks the settings and limits, then saves the job as `queued`.
+4. Every second the daemon:
+   - notices jobs that finished,
+   - stops jobs using much more VRAM than they asked for (more than `vram` x `watchdog_factor`),
+   - picks the next jobs (see "Who goes next"),
+   - pauses the inference service when the first job starts,
+   - restarts inference once the queue has been empty for `idle_grace_s` seconds.
+5. It starts your job with Docker, as your own Linux user, with your project folder at `/work` and your home folder at its usual path.
 
-## Fair share
+## Who goes next (fair share)
 
-Each user has a score: GPU seconds used, with an older use counting less. The score halves every `fairshare_halflife_s` (default 1 hour). The user with the lowest score goes first. Within a user, jobs go in submit order. If the first job does not fit in free VRAM, a later job that fits can start first (backfill).
+Each user has a score: how much GPU time they used lately. Old use counts less; the score halves every `fairshare_halflife_s` (default 1 hour). Lowest score goes first. So if you used the GPU a lot just now, others get a turn before you.
 
-## Files
+Your own jobs run in the order you sent them. One exception: if your next job doesn't fit in free memory but a later one does, the later one can go first (called **backfill**), so the GPU isn't left idle.
 
-| Path | Role |
+## Code map
+
+| File | Job |
 |---|---|
-| `saig_job/daemon.py` | Socket server, job checks, scheduler loop |
-| `saig_job/cli.py` | Command line, parses `run -- <cmd>` |
-| `saig_job/scheduler.py` | Queue, pause and restart of inference |
-| `saig_job/fairshare.py` | Fair-share order |
-| `saig_job/watchdog.py` | VRAM budget check |
-| `saig_job/runner.py` | Docker or fake job runner |
+| `saig_job/cli.py` | The `saig-job` command |
+| `saig_job/daemon.py` | Socket server, checks, main loop |
+| `saig_job/scheduler.py` | Queue, pausing and restarting inference |
+| `saig_job/fairshare.py` | Who goes next |
+| `saig_job/watchdog.py` | Stops jobs that use too much VRAM |
+| `saig_job/runner.py` | Starts jobs with Docker (or a fake runner for tests) |
 | `saig_job/inference.py` | Stop, start and health check of inference |
-| `saig_job/gpu.py` | GPU memory read (`nvidia-smi` or fake) |
-| `saig_job/users.py` | UID to user name, limits, mount checks |
+| `saig_job/gpu.py` | Reads GPU memory (`nvidia-smi` or fake) |
+| `saig_job/users.py` | User names, limits, folder checks |
 
-## Gotchas
+## Notes for admins
 
-- The daemon runs one scheduler loop and one lock. Requests and the scheduler take turns.
-- The socket is open to all local users. Only the peer UID is used for identity, so a user cannot act as another user.
-- Anyone who can use the Docker socket can run anything as root. Keep the daemon's user in the `docker` group only if you accept that.
-- The job image comes from `defaults.image` in the config. Use a full image such as `python:3.12`, not a `-slim` one: PyTorch GPU jobs call Triton, which compiles small C helpers at run time and fails with `Failed to find C compiler` when the image has none. Jobs run as the user, so they cannot install a compiler themselves.
+- The daemon has one main loop and one lock, so requests and the scheduler take turns.
+- Any local user can talk to the socket, but identity comes from Linux, not from the message.
+- Anyone in the `docker` group can do anything as root. Only put the daemon's user there if you accept that.
+- The job image is `defaults.image` in the settings file. Use a full image like `python:3.12`, not `-slim`: PyTorch (through Triton) compiles small C code at run time and fails with `Failed to find C compiler` without one.
