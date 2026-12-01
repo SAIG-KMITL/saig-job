@@ -24,6 +24,7 @@ JOB_FILE = "job.yaml"
 SEPARATOR = "--"
 FOLLOW_POLL_S = 1.0
 SOCKET_TIMEOUT_S = 30.0
+RUN_EXAMPLE = "saig-job run --vram 4 -- <command>"
 GUIDE = """\
 saig-job runs your jobs on the shared GPU.
 
@@ -79,7 +80,7 @@ def _load_config(path_arg: Path | None) -> Config:
     try:
         return load_config(path)
     except FileNotFoundError as err:
-        raise CliError(f"no config at {path}; set SAIG_JOB_CONFIG or pass --config") from err
+        raise CliError(f"no config at {path}; run the installer, or set SAIG_JOB_CONFIG or pass --config") from err
     except ValueError as err:
         raise CliError(f"bad config {path}: {err}") from err
 
@@ -94,7 +95,11 @@ def _read_job_file(path: Path) -> Any:
     try:
         return yaml.safe_load(path.read_text())
     except yaml.YAMLError as err:
-        raise CliError(f"{path} is not valid YAML: {err}") from err
+        raise CliError(f"{path} is not valid YAML: {_one_line(str(err))}") from err
+
+
+def _one_line(text: str) -> str:
+    return " ".join(text.split())
 
 
 def send(cfg: Config, request: dict[str, Any]) -> dict[str, Any]:
@@ -106,7 +111,11 @@ def send(cfg: Config, request: dict[str, Any]) -> dict[str, Any]:
             with conn.makefile("rb") as reader:
                 reply = reader.readline()
     except (FileNotFoundError, ConnectionRefusedError) as err:
-        raise CliError(f"saig-jobd is not running (no socket at {cfg.socket_path})") from err
+        raise CliError(f"saig-jobd is not running (no socket at {cfg.socket_path}); start the daemon and try again") from err
+    except OSError as err:
+        raise CliError(f"saig-jobd did not answer on {cfg.socket_path}: {_one_line(str(err))}") from err
+    if not reply:
+        raise CliError("saig-jobd closed the connection without a reply; check its log")
     return json.loads(reply)
 
 
@@ -117,6 +126,9 @@ def _checked(reply: dict[str, Any]) -> dict[str, Any]:
 
 
 def _print_table(rows: list[dict[str, Any]]) -> None:
+    if not rows:
+        print(f"No jobs yet. Start one with: {RUN_EXAMPLE}")
+        return
     header = ("ID", "STATUS", "OWNER", "VRAM", "NAME")
     cells = [header] + [
         (str(row.get("id")), str(row.get("status")), str(row.get("owner")), str(row.get("vram")), str(row.get("name")))
@@ -134,7 +146,7 @@ def _print_table(rows: list[dict[str, Any]]) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="saig-job", description="Run GPU jobs on the shared card.")
-    parser.add_argument("--config", type=Path, default=None, help="config file (default: $SAIG_JOB_CONFIG or ~/.config/saig-job/config.yaml)")
+    parser.add_argument("--config", type=Path, default=None, help="config file (or set SAIG_JOB_CONFIG)")
     sub = parser.add_subparsers(dest="command")
 
     run = sub.add_parser("run", help="run a command as a job: saig-job run --vram 4 -- python train.py")
@@ -198,7 +210,10 @@ def build_run_spec(args: argparse.Namespace, tail: list[str]) -> dict[str, Any]:
 
 def _submit(cfg: Config, spec: Any) -> int:
     reply = _checked(send(cfg, {"op": "submit", "spec": spec, "workdir": os.getcwd()}))
-    print(f"submitted job {reply['id']}; follow it with: saig-job logs {reply['id']} -f")
+    job_id = reply["id"]
+    print(f"Submitted job {job_id}")
+    print(f"Log file:   {reply['log_path']}")
+    print(f"Follow it:  saig-job logs {job_id} -f")
     return 0
 
 
@@ -238,19 +253,23 @@ def cmd_status(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
     return 0
 
 
+def _read_log_page(cfg: Config, job_id: int, offset: int) -> dict[str, Any]:
+    return _checked(send(cfg, {"op": "logs", "id": job_id, "offset": offset}))
+
+
 def cmd_logs(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
-    offset = 0
+    reply = _read_log_page(cfg, args.id, 0)
+    print(f"Log file: {reply['log_path']}", file=sys.stderr)
     while True:
-        reply = _checked(send(cfg, {"op": "logs", "id": args.id, "offset": offset}))
         sys.stdout.write(reply["data"])
         sys.stdout.flush()
-        offset = reply["offset"]
         if not args.follow:
             return 0
         if not reply["data"]:
             if reply["status"] in TERMINAL_STATUSES:
                 return 0
             time.sleep(FOLLOW_POLL_S)
+        reply = _read_log_page(cfg, args.id, reply["offset"])
 
 
 def cmd_cancel(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
@@ -287,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = _load_config(args.config)
         return COMMANDS[args.command](cfg, args, tail)
     except CliError as err:
-        print(f"saig-job: {err}", file=sys.stderr)
+        print(f"saig-job: {_one_line(str(err))}", file=sys.stderr)
         return 1
 
 

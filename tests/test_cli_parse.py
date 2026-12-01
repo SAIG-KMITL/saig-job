@@ -72,3 +72,64 @@ def test_no_arguments_prints_guide(capsys):
 def test_run_has_no_image_option():
     with pytest.raises(SystemExit):
         parse_args(["run", "--vram", "4", "--image", "my:1", "--", "echo", "hi"])
+
+
+def test_submit_prints_job_id_log_path_and_follow_line(capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    log_path = "/home/saigtest/saig-job-6.log"
+    monkeypatch.setattr(cli, "send", lambda cfg, request: {"ok": True, "id": 6, "log_path": log_path})
+
+    assert cli._submit(SimpleNamespace(), {"command": "echo hi", "vram": 4}) == 0
+
+    assert capsys.readouterr().out == (
+        "Submitted job 6\n"
+        f"Log file:   {log_path}\n"
+        "Follow it:  saig-job logs 6 -f\n"
+    )
+
+
+def test_logs_prints_log_file_header_to_stderr_and_data_to_stdout(capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    pages = [{"ok": True, "data": "hello\n", "offset": 6, "status": "done", "log_path": "/home/x/saig-job-6.log"}]
+    monkeypatch.setattr(cli, "send", lambda cfg, request: pages.pop(0))
+
+    assert cli.cmd_logs(SimpleNamespace(), SimpleNamespace(id=6, follow=False), []) == 0
+
+    captured = capsys.readouterr()
+    assert captured.out == "hello\n"
+    assert captured.err == "Log file: /home/x/saig-job-6.log\n"
+
+
+def test_status_with_no_jobs_says_how_to_start(capsys):
+    from saig_job.cli import _print_table
+
+    _print_table([])
+
+    assert capsys.readouterr().out == "No jobs yet. Start one with: saig-job run --vram 4 -- <command>\n"
+
+
+def test_status_table_has_headers(capsys):
+    from saig_job.cli import _print_table
+
+    _print_table([{"id": 6, "status": "running", "owner": "alice", "vram": 4, "name": "train"}])
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].split() == ["ID", "STATUS", "OWNER", "VRAM", "NAME"]
+    assert lines[1].split() == ["6", "running", "alice", "4", "train"]
+
+
+def test_missing_config_error_is_one_line_with_next_step(capsys, tmp_path):
+    from saig_job.cli import main
+
+    assert main(["--config", str(tmp_path / "nope.yaml"), "status"]) == 1
+
+    err = capsys.readouterr().err
+    assert err.count("\n") == 1
+    assert err.startswith("saig-job: no config at ")
+    assert "run the installer" in err

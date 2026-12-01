@@ -14,6 +14,22 @@ Back to [README](../README.md).
 | `saig-job logs ID [-f]` | Print a job's output. `-f` keeps reading until the job ends. The same output is kept in `saig-job-ID.log` in your home folder. |
 | `saig-job cancel ID` | Cancel a queued or running job. |
 
+Example output of a submit:
+
+```
+Submitted job 6
+Log file:   /home/saigtest/saig-job-6.log
+Follow it:  saig-job logs 6 -f
+```
+
+`saig-job logs` prints `Log file: <path>` to stderr, then the job output to stdout, so piping stays clean.
+
+When you have no jobs, `saig-job status` prints:
+
+```
+No jobs yet. Start one with: saig-job run --vram 4 -- <command>
+```
+
 Use `--config PATH` before the command, or set `SAIG_JOB_CONFIG`, to pick a config file.
 
 ## job.yaml

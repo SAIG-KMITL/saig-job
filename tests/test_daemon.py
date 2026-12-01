@@ -92,3 +92,17 @@ def test_logs_op_reads_job_log_from_owner_home(cfg, home, tmp_path):
 
     assert reply["ok"] and reply["data"] == "hello\n" and reply["offset"] == 6
     store.close()
+
+
+def test_submit_reply_includes_log_path_from_owner_home(cfg, home, tmp_path):
+    store = Store(tmp_path / "saig.db")
+    service = daemon.Service(cfg, store, runner=None, scheduler=None)
+
+    reply = service.dispatch(
+        f'{{"op": "submit", "spec": {{"command": "echo hi", "vram": 4}}, "workdir": "{home}"}}'.encode(),
+        USER,
+    )
+
+    assert reply["ok"]
+    assert reply["log_path"] == str(home / f"saig-job-{reply['id']}.log")
+    store.close()

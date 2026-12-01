@@ -208,9 +208,9 @@ def _summary(job: dict[str, Any]) -> dict[str, Any]:
     return {key: job.get(key) for key in SUMMARY_KEYS}
 
 
-def job_log(job: dict[str, Any]) -> Path:
+def job_log(owner: str, job_id: int) -> Path:
     try:
-        return job_log_path(job["owner"], job["id"])
+        return job_log_path(owner, job_id)
     except ValueError as err:
         raise SpecError(str(err)) from err
 
@@ -291,7 +291,7 @@ class Service:
             raise SpecError(f"you already have {len(queued)} queued jobs; your limit is {limits.max_queued}")
         job_id = self.store.add_job(user, spec)
         LOG.info("job %d queued for %s: %s", job_id, user, spec["name"])
-        return _ok(id=job_id)
+        return _ok(id=job_id, log_path=str(job_log(user, job_id)))
 
     def _check(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         spec = normalize_spec(request.get("spec"), user, self.cfg, _workdir(request))
@@ -305,8 +305,9 @@ class Service:
     def _logs(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         job_id = _int_field(request, "id")
         job = self._owned_job(job_id, user)
-        data, offset = read_log(job_log(job), _int_field(request, "offset", 0))
-        return _ok(data=data, offset=offset, status=job.get("status"))
+        log = job_log(job["owner"], job_id)
+        data, offset = read_log(log, _int_field(request, "offset", 0))
+        return _ok(data=data, offset=offset, status=job.get("status"), log_path=str(log))
 
     def _cancel(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         job_id = _int_field(request, "id")
