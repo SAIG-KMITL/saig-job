@@ -13,7 +13,7 @@ from saig_job.gpu import (
     parse_apps,
     parse_memory,
 )
-from saig_job.inference import DockerInference, FakeInference, make_inference_controller
+from saig_job.inference import CommandInference, FakeInference, make_inference_controller
 from saig_job.runner import (
     DockerRunner,
     FakeRunner,
@@ -107,52 +107,56 @@ def test_make_gpu_backend_selects_by_config():
 # ============================
 
 
-class Response:
-    def __init__(self, status: int):
-        self.status = status
+def test_on_busy_and_on_free_run_configured_commands(tmp_path):
+    busy_marker = tmp_path / "busy"
+    free_marker = tmp_path / "free"
+    controller = CommandInference(f"touch {busy_marker}", f"touch {free_marker}", "")
+    controller.stop()
+    assert busy_marker.exists() and not free_marker.exists()
+    controller.start()
+    assert free_marker.exists()
 
-    def __enter__(self):
-        return self
 
-    def __exit__(self, *exc):
-        return False
+def test_failing_command_raises_with_stderr(tmp_path):
+    controller = CommandInference("echo nope >&2; false", "true", "")
+    with pytest.raises(RuntimeError, match="on_busy.*exit 1.*nope"):
+        controller.stop()
 
 
-def test_docker_stop_and_start_commands():
-    run = Recorder()
-    controller = DockerInference("basalt", "http://127.0.0.1:8081/health", run=run)
+def test_failing_start_command_raises():
+    controller = CommandInference("true", "false", "")
+    with pytest.raises(RuntimeError, match="on_free"):
+        controller.start()
+
+
+def test_empty_command_is_skipped():
+    controller = CommandInference("", "", "")
     controller.stop()
     controller.start()
-    assert run.calls == [["docker", "stop", "basalt"], ["docker", "start", "basalt"]]
+    assert controller.is_running() is True
 
 
-def test_docker_is_running_parses_inspect_output():
-    assert DockerInference("basalt", "x", run=Recorder("true\n")).is_running() is True
-    assert DockerInference("basalt", "x", run=Recorder("false\n")).is_running() is False
-
-
-def test_docker_is_healthy_checks_status_200():
-    seen = []
-
-    def ok(url, timeout):
-        seen.append((url, timeout))
-        return Response(200)
-
-    controller = DockerInference("basalt", "http://127.0.0.1:8081/health", fetch=ok)
+def test_no_health_command_follows_last_command_state():
+    controller = CommandInference("true", "true", "")
     assert controller.is_healthy() is True
-    assert seen[0][0] == "http://127.0.0.1:8081/health"
-
-
-def test_docker_is_healthy_false_on_500():
-    controller = DockerInference("basalt", "x", fetch=lambda url, timeout: Response(500))
+    assert controller.is_running() is True
+    controller.stop()
     assert controller.is_healthy() is False
+    assert controller.is_running() is False
+    controller.start()
+    assert controller.is_running() is True
 
 
-def test_docker_is_healthy_false_on_connection_error():
-    def refused(url, timeout):
-        raise ConnectionRefusedError()
+def test_health_command_exit_code_decides():
+    assert CommandInference("true", "true", "true").is_healthy() is True
+    assert CommandInference("true", "true", "false").is_healthy() is False
 
-    assert DockerInference("basalt", "x", fetch=refused).is_healthy() is False
+
+def test_health_command_drives_is_running():
+    controller = CommandInference("true", "true", "false")
+    controller.stop()
+    assert controller.is_running() is False
+    assert CommandInference("true", "true", "true").is_running() is True
 
 
 def test_fake_inference_flag():
@@ -164,14 +168,9 @@ def test_fake_inference_flag():
     assert controller.is_running()
 
 
-def test_make_inference_controller_selects_by_config():
-    docker = make_inference_controller(
-        SimpleNamespace(inference_backend="docker", inference_container="basalt", inference_health_url="x")
-    )
-    assert isinstance(docker, DockerInference)
-    assert isinstance(make_inference_controller(SimpleNamespace(inference_backend="fake")), FakeInference)
-    with pytest.raises(ValueError):
-        make_inference_controller(SimpleNamespace(inference_backend="bogus"))
+def test_make_inference_controller_builds_command_controller():
+    cfg = SimpleNamespace(on_busy_cmd="true", on_free_cmd="true", inference_health_cmd="")
+    assert isinstance(make_inference_controller(cfg), CommandInference)
 
 
 # ============================

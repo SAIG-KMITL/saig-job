@@ -7,10 +7,10 @@ gpu_total_gb: 32.0
 gpu_reserve_gb: 1.0
 gpu_backend: nvidia-smi                 # nvidia-smi | fake
 
-inference_backend: docker               # docker | fake
-inference_container: basalt
+on_busy_cmd: "docker stop basalt"      # run when a job starts; any command; empty = none
+on_free_cmd: "docker start basalt"    # run when the queue is empty again; empty = none
+inference_health_cmd: "curl -fsS http://127.0.0.1:8081/health"   # exit 0 = healthy; empty = no check
 inference_vram_gb: 28.5
-inference_health_url: http://127.0.0.1:8081/health
 idle_grace_s: 60                        # restart inference after the queue is empty this long
 
 fairshare_halflife_s: 3600              # GPU usage decays by half every hour

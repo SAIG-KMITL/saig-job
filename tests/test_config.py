@@ -53,6 +53,31 @@ def test_rejects_unknown_top_level_key(tmp_path):
         load_config(write_config(tmp_path, "gpu_bakend: fake\n"))
 
 
+def test_inference_command_keys_load(tmp_path):
+    text = (
+        'on_busy_cmd: "docker stop basalt"\n'
+        'on_free_cmd: "docker start basalt"\n'
+        'inference_health_cmd: "curl -fsS http://127.0.0.1:8081/health"\n'
+    )
+    cfg = load_config(write_config(tmp_path, text))
+
+    assert cfg.on_busy_cmd == "docker stop basalt"
+    assert cfg.on_free_cmd == "docker start basalt"
+    assert cfg.inference_health_cmd == "curl -fsS http://127.0.0.1:8081/health"
+
+
+def test_inference_commands_default_to_empty(tmp_path):
+    cfg = load_config(write_config(tmp_path, ""))
+
+    assert (cfg.on_busy_cmd, cfg.on_free_cmd, cfg.inference_health_cmd) == ("", "", "")
+
+
+@pytest.mark.parametrize("key", ["inference_backend", "inference_container", "inference_health_url"])
+def test_rejects_removed_inference_keys(tmp_path, key):
+    with pytest.raises(ValueError, match=key):
+        load_config(write_config(tmp_path, f"{key}: x\n"))
+
+
 def test_reserve_must_be_below_total(tmp_path):
     with pytest.raises(ValueError, match="gpu_reserve_gb"):
         load_config(write_config(tmp_path, "gpu_total_gb: 8\ngpu_reserve_gb: 8\n"))

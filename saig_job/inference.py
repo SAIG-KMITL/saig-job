@@ -1,5 +1,4 @@
 import subprocess
-import urllib.request
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
@@ -12,10 +11,8 @@ if TYPE_CHECKING:
 # Config
 # ============================
 
-DOCKER = "docker"
-DOCKER_TIMEOUT_S = 120.0
-HEALTH_TIMEOUT_S = 2.0
-HEALTH_OK_STATUS = 200
+COMMAND_TIMEOUT_S = 120.0
+HEALTH_TIMEOUT_S = 10.0
 LOG = get_logger("inference")
 
 # ============================
@@ -35,44 +32,45 @@ class InferenceController(Protocol):
 # ============================
 
 
-class DockerInference:
-    def __init__(self, container: str, health_url: str, run=subprocess.run, fetch=urllib.request.urlopen):
-        self._container = container
-        self._health_url = health_url
+class CommandInference:
+    def __init__(self, on_busy_cmd: str, on_free_cmd: str, health_cmd: str, run=subprocess.run):
+        self._on_busy_cmd = on_busy_cmd
+        self._on_free_cmd = on_free_cmd
+        self._health_cmd = health_cmd
         self._run = run
-        self._fetch = fetch
+        self._running = True
 
     def stop(self) -> None:
-        self._docker("stop")
+        self._run_shell("on_busy", self._on_busy_cmd, COMMAND_TIMEOUT_S)
+        self._running = False
 
     def start(self) -> None:
-        self._docker("start")
-
-    def is_running(self) -> bool:
-        result = self._run(
-            [DOCKER, "inspect", "-f", "{{.State.Running}}", self._container],
-            capture_output=True,
-            text=True,
-            timeout=DOCKER_TIMEOUT_S,
-            check=True,
-        )
-        return result.stdout.strip() == "true"
+        self._run_shell("on_free", self._on_free_cmd, COMMAND_TIMEOUT_S)
+        self._running = True
 
     def is_healthy(self) -> bool:
+        if not self._health_cmd:
+            return self._running
         try:
-            with self._fetch(self._health_url, timeout=HEALTH_TIMEOUT_S) as response:
-                return response.status == HEALTH_OK_STATUS
-        except OSError:
+            result = self._run(self._health_cmd, shell=True, capture_output=True, timeout=HEALTH_TIMEOUT_S, check=False)
+        except subprocess.TimeoutExpired:
             return False
+        return result.returncode == 0
 
-    def _docker(self, verb: str) -> None:
-        LOG.info("docker %s %s", verb, self._container)
-        self._run(
-            [DOCKER, verb, self._container],
-            capture_output=True,
-            timeout=DOCKER_TIMEOUT_S,
-            check=True,
-        )
+    def is_running(self) -> bool:
+        if self._health_cmd:
+            return self.is_healthy()
+        return self._running
+
+    def _run_shell(self, action: str, command: str, timeout: float) -> None:
+        if not command:
+            return
+        LOG.info("inference %s: %s", action, command)
+        result = self._run(command, shell=True, capture_output=True, text=True, timeout=timeout, check=False)
+        if result.returncode != 0:
+            raise RuntimeError(
+                f"inference {action} command failed (exit {result.returncode}): {command}: {result.stderr.strip()}"
+            )
 
 
 @dataclass
@@ -93,8 +91,4 @@ class FakeInference:
 
 
 def make_inference_controller(cfg: "Config") -> InferenceController:
-    if cfg.inference_backend == "docker":
-        return DockerInference(cfg.inference_container, cfg.inference_health_url)
-    if cfg.inference_backend == "fake":
-        return FakeInference()
-    raise ValueError(f"unknown inference_backend: {cfg.inference_backend}")
+    return CommandInference(cfg.on_busy_cmd, cfg.on_free_cmd, cfg.inference_health_cmd)

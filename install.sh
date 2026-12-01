@@ -40,7 +40,18 @@ ask() {
 # Set one top-level key in the config file, keeping the rest of the file.
 set_key() {
     local key="$1" value="$2"
-    sed -i "s|^${key}:.*|${key}: ${value}|" "$CONFIG_FILE"
+    local escaped
+    escaped="$(printf '%s' "$value" | sed -e 's/[\/&|]/\\&/g')"
+    sed -i "s|^${key}:.*|${key}: ${escaped}|" "$CONFIG_FILE"
+}
+
+# Set one top-level key to a double-quoted YAML string, escaping \ and " in the value. "-" means empty (none).
+set_yaml_string() {
+    local key="$1" value="$2"
+    [[ "$value" == "-" ]] && value=""
+    value="${value//\\/\\\\}"
+    value="${value//\"/\\\"}"
+    set_key "$key" "\"$value\""
 }
 
 copy_app() {
@@ -81,9 +92,9 @@ configure_machine() {
     set_key jobs_root "$(ask 'Folder for user job folders' '/srv/saig-data/jobs')"
     set_key gpu_total_gb "$(ask 'GPU memory in GB' '32.0')"
     set_key gpu_backend "$(ask 'GPU check (nvidia-smi or fake for testing)' 'nvidia-smi')"
-    set_key inference_backend "$(ask 'Inference control (docker or fake)' 'docker')"
-    set_key inference_container "$(ask 'Inference container name' 'basalt')"
-    set_key inference_health_url "$(ask 'Inference health URL' 'http://127.0.0.1:8081/health')"
+    set_yaml_string on_busy_cmd "$(ask 'Command when the GPU is busy, e.g. stop inference (- for none)' 'docker stop basalt')"
+    set_yaml_string on_free_cmd "$(ask 'Command when the GPU is free again, e.g. start inference (- for none)' 'docker start basalt')"
+    set_yaml_string inference_health_cmd "$(ask 'Command that checks inference is healthy (- for none)' 'curl -fsS http://127.0.0.1:8081/health')"
     set_key runner_backend "$(ask 'Job runner (docker or fake)' 'docker')"
     set_key admins "[$(ask 'Admin Linux users, comma separated (may be empty)' '')]"
 }

@@ -11,7 +11,7 @@ flowchart LR
     D --> DB[(SQLite: jobs, gpu_usage)]
     D --> S[Scheduler tick every 1 s]
     S -->|docker run| C[Job container, --gpus device=0]
-    S -->|docker stop / start| I[Inference container]
+    S -->|on_busy_cmd / on_free_cmd| I[Inference]
     S -->|nvidia-smi| G[GPU memory]
 ```
 

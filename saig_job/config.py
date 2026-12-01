@@ -16,10 +16,10 @@ DEFAULTS: dict[str, Any] = {
     "gpu_total_gb": 32.0,
     "gpu_reserve_gb": 1.0,
     "gpu_backend": "nvidia-smi",
-    "inference_backend": "docker",
-    "inference_container": "basalt",
+    "on_busy_cmd": "",
+    "on_free_cmd": "",
+    "inference_health_cmd": "",
     "inference_vram_gb": 28.5,
-    "inference_health_url": "http://127.0.0.1:8081/health",
     "idle_grace_s": 60.0,
     "fairshare_halflife_s": 3600.0,
     "watchdog_factor": 1.05,
@@ -32,7 +32,6 @@ SOCKET_NAME = "saig-job.sock"
 EXTRA_TOP_LEVEL_KEYS = ("socket_path", "admins", "users", "mount_allowlist")
 TOP_LEVEL_KEYS = frozenset(DEFAULTS) | frozenset(EXTRA_TOP_LEVEL_KEYS)
 GPU_BACKENDS = ("nvidia-smi", "fake")
-INFERENCE_BACKENDS = ("docker", "fake")
 RUNNER_BACKENDS = ("docker", "fake")
 JOB_DEFAULT_KEYS = frozenset(DEFAULTS["defaults"])
 LIMIT_KEYS = frozenset(DEFAULTS["default_limits"])
@@ -67,10 +66,10 @@ class Config:
     gpu_total_gb: float
     gpu_reserve_gb: float
     gpu_backend: str
-    inference_backend: str
-    inference_container: str
+    on_busy_cmd: str
+    on_free_cmd: str
+    inference_health_cmd: str
     inference_vram_gb: float
-    inference_health_url: str
     idle_grace_s: float
     fairshare_halflife_s: float
     watchdog_factor: float
@@ -181,10 +180,10 @@ def load_config(path: Path) -> Config:
         gpu_total_gb=gpu_total_gb,
         gpu_reserve_gb=gpu_reserve_gb,
         gpu_backend=_choice(values["gpu_backend"], GPU_BACKENDS, "gpu_backend"),
-        inference_backend=_choice(values["inference_backend"], INFERENCE_BACKENDS, "inference_backend"),
-        inference_container=str(values["inference_container"]),
+        on_busy_cmd=str(values["on_busy_cmd"]),
+        on_free_cmd=str(values["on_free_cmd"]),
+        inference_health_cmd=str(values["inference_health_cmd"]),
         inference_vram_gb=_non_negative(values["inference_vram_gb"], "inference_vram_gb"),
-        inference_health_url=str(values["inference_health_url"]),
         idle_grace_s=_non_negative(values["idle_grace_s"], "idle_grace_s"),
         fairshare_halflife_s=_positive(values["fairshare_halflife_s"], "fairshare_halflife_s"),
         watchdog_factor=_positive(values["watchdog_factor"], "watchdog_factor"),
