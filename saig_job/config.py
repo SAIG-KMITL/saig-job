@@ -1,0 +1,198 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+# ============================
+# Config
+# ============================
+
+DEFAULTS: dict[str, Any] = {
+    "state_dir": "~/.local/state/saig-job",
+    "gpu_total_gb": 32.0,
+    "gpu_reserve_gb": 1.0,
+    "gpu_backend": "nvidia-smi",
+    "inference_backend": "docker",
+    "inference_container": "basalt",
+    "inference_vram_gb": 28.5,
+    "inference_health_url": "http://127.0.0.1:8081/health",
+    "idle_grace_s": 60.0,
+    "fairshare_halflife_s": 3600.0,
+    "watchdog_factor": 1.05,
+    "runner_backend": "docker",
+    "jobs_root": "/srv/saig-jobs",
+    "defaults": {"image": "ubuntu:24.04", "cpus": 1.0, "mem_gb": 8.0, "timeout_s": "4h"},
+    "default_limits": {"max_running": 2, "max_queued": 20, "max_vram_gb": 31.0, "max_timeout_s": "24h"},
+}
+SOCKET_NAME = "saig-job.sock"
+EXTRA_TOP_LEVEL_KEYS = ("socket_path", "admins", "users", "mount_allowlist")
+TOP_LEVEL_KEYS = frozenset(DEFAULTS) | frozenset(EXTRA_TOP_LEVEL_KEYS)
+GPU_BACKENDS = ("nvidia-smi", "fake")
+INFERENCE_BACKENDS = ("docker", "fake")
+RUNNER_BACKENDS = ("docker", "fake")
+JOB_DEFAULT_KEYS = frozenset(DEFAULTS["defaults"])
+LIMIT_KEYS = frozenset(DEFAULTS["default_limits"])
+DURATION_PATTERN = re.compile(r"^\s*(\d+)\s*([smh]?)\s*$")
+DURATION_UNIT_S = {"": 1, "s": 1, "m": 60, "h": 3600}
+
+# ============================
+# Types
+# ============================
+
+
+@dataclass(frozen=True)
+class JobDefaults:
+    image: str
+    cpus: float
+    mem_gb: float
+    timeout_s: int
+
+
+@dataclass(frozen=True)
+class UserLimits:
+    max_running: int
+    max_queued: int
+    max_vram_gb: float
+    max_timeout_s: int
+
+
+@dataclass(frozen=True)
+class Config:
+    state_dir: Path
+    socket_path: Path
+    gpu_total_gb: float
+    gpu_reserve_gb: float
+    gpu_backend: str
+    inference_backend: str
+    inference_container: str
+    inference_vram_gb: float
+    inference_health_url: str
+    idle_grace_s: float
+    fairshare_halflife_s: float
+    watchdog_factor: float
+    defaults: JobDefaults
+    admins: tuple[str, ...]
+    users: dict[str, UserLimits]
+    default_limits: UserLimits
+    mount_allowlist: dict[str, str]
+    jobs_root: Path
+    runner_backend: str
+
+# ============================
+# Helpers
+# ============================
+
+
+def parse_duration(value: str | int) -> int:
+    if isinstance(value, bool):
+        raise ValueError(f"bad duration {value!r}")
+    if isinstance(value, int):
+        seconds = value
+    else:
+        match = DURATION_PATTERN.match(str(value))
+        if match is None:
+            raise ValueError(f"bad duration {value!r}; use a value like 30m, 4h or 90s")
+        seconds = int(match.group(1)) * DURATION_UNIT_S[match.group(2)]
+    if seconds <= 0:
+        raise ValueError(f"duration must be positive: {value!r}")
+    return seconds
+
+
+def _reject_unknown(values: dict[str, Any], allowed: frozenset[str] | tuple[str, ...], where: str) -> None:
+    unknown = sorted(set(values) - set(allowed))
+    if unknown:
+        raise ValueError(f"unknown {where} key(s): {', '.join(unknown)}")
+
+
+def _choice(value: Any, options: tuple[str, ...], key: str) -> str:
+    if value not in options:
+        raise ValueError(f"{key} must be one of {', '.join(options)}; got {value!r}")
+    return str(value)
+
+
+def _positive(value: Any, key: str) -> float:
+    number = float(value)
+    if number <= 0:
+        raise ValueError(f"{key} must be greater than 0; got {value!r}")
+    return number
+
+
+def _non_negative(value: Any, key: str) -> float:
+    number = float(value)
+    if number < 0:
+        raise ValueError(f"{key} must be 0 or more; got {value!r}")
+    return number
+
+
+def _expand(value: Any) -> Path:
+    return Path(str(value)).expanduser()
+
+
+def _limits(values: dict[str, Any]) -> UserLimits:
+    _reject_unknown(values, LIMIT_KEYS, "limits")
+    return UserLimits(
+        max_running=int(values["max_running"]),
+        max_queued=int(values["max_queued"]),
+        max_vram_gb=_positive(values["max_vram_gb"], "max_vram_gb"),
+        max_timeout_s=parse_duration(values["max_timeout_s"]),
+    )
+
+
+def _job_defaults(values: dict[str, Any]) -> JobDefaults:
+    _reject_unknown(values, JOB_DEFAULT_KEYS, "defaults")
+    return JobDefaults(
+        image=str(values["image"]),
+        cpus=_positive(values["cpus"], "defaults.cpus"),
+        mem_gb=_positive(values["mem_gb"], "defaults.mem_gb"),
+        timeout_s=parse_duration(values["timeout_s"]),
+    )
+
+# ============================
+# Main logic
+# ============================
+
+
+def load_config(path: Path) -> Config:
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path}: top level must be a mapping")
+    _reject_unknown(raw, TOP_LEVEL_KEYS, "config")
+
+    values = {**DEFAULTS, **raw}
+    state_dir = _expand(values["state_dir"])
+    gpu_total_gb = _positive(values["gpu_total_gb"], "gpu_total_gb")
+    gpu_reserve_gb = _non_negative(values["gpu_reserve_gb"], "gpu_reserve_gb")
+    if gpu_reserve_gb >= gpu_total_gb:
+        raise ValueError("gpu_reserve_gb must be less than gpu_total_gb")
+
+    limits_base = {**DEFAULTS["default_limits"], **(raw.get("default_limits") or {})}
+    users = {
+        name: _limits({**limits_base, **(override or {})})
+        for name, override in (raw.get("users") or {}).items()
+    }
+
+    return Config(
+        state_dir=state_dir,
+        socket_path=_expand(raw["socket_path"]) if "socket_path" in raw else state_dir / SOCKET_NAME,
+        gpu_total_gb=gpu_total_gb,
+        gpu_reserve_gb=gpu_reserve_gb,
+        gpu_backend=_choice(values["gpu_backend"], GPU_BACKENDS, "gpu_backend"),
+        inference_backend=_choice(values["inference_backend"], INFERENCE_BACKENDS, "inference_backend"),
+        inference_container=str(values["inference_container"]),
+        inference_vram_gb=_non_negative(values["inference_vram_gb"], "inference_vram_gb"),
+        inference_health_url=str(values["inference_health_url"]),
+        idle_grace_s=_non_negative(values["idle_grace_s"], "idle_grace_s"),
+        fairshare_halflife_s=_positive(values["fairshare_halflife_s"], "fairshare_halflife_s"),
+        watchdog_factor=_positive(values["watchdog_factor"], "watchdog_factor"),
+        defaults=_job_defaults({**DEFAULTS["defaults"], **(raw.get("defaults") or {})}),
+        admins=tuple(str(name) for name in raw.get("admins") or ()),
+        users=users,
+        default_limits=_limits(limits_base),
+        mount_allowlist={str(name): str(_expand(host)) for name, host in (raw.get("mount_allowlist") or {}).items()},
+        jobs_root=_expand(values["jobs_root"]),
+        runner_backend=_choice(values["runner_backend"], RUNNER_BACKENDS, "runner_backend"),
+    )

@@ -1,0 +1,168 @@
+import shlex
+import subprocess
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import IO, TYPE_CHECKING, Protocol
+
+from saig_job.log import get_logger
+
+if TYPE_CHECKING:
+    from saig_job.config import Config, JobDefaults
+
+# ============================
+# Config
+# ============================
+
+DOCKER = "docker"
+DOCKER_TIMEOUT_S = 120.0
+GPU_DEVICE = "device=0"
+CONTAINER_PREFIX = "saigjob-"
+WORKDIR_TARGET = "/work"
+LOG_SUBDIR = "logs"
+FAKE_DEFAULT_DURATION_S = 1.0
+KILLED_EXIT_CODE = -9
+LOG = get_logger("runner")
+
+# ============================
+# Types
+# ============================
+
+
+@dataclass
+class RunHandle:
+    job_id: int
+    container_id: str | None
+    pid: int | None
+
+
+class Runner(Protocol):
+    def start(self, job: dict, workdir: Path, mounts: list[str]) -> RunHandle: ...
+    def poll(self, handle: RunHandle) -> int | None: ...
+    def kill(self, handle: RunHandle) -> None: ...
+
+
+@dataclass
+class _FakeRun:
+    started: float
+    duration: float
+    killed: bool = False
+
+
+# ============================
+# Helpers
+# ============================
+
+
+def container_name(job_id: int) -> str:
+    return f"{CONTAINER_PREFIX}{job_id}"
+
+
+def _argv(command: str | list[str]) -> list[str]:
+    return shlex.split(command) if isinstance(command, str) else list(command)
+
+
+def build_run_command(
+    job: dict,
+    workdir: Path,
+    mounts: list[str],
+    defaults: "JobDefaults",
+    name: str,
+) -> list[str]:
+    cpus = job.get("cpus") or defaults.cpus
+    mem_gb = job.get("mem") or defaults.mem_gb
+    image = job.get("image") or defaults.image
+    cmd = [
+        DOCKER, "run", "--rm",
+        "--gpus", GPU_DEVICE,
+        "--cpus", f"{cpus:g}",
+        "--memory", f"{mem_gb:g}g",
+        "--name", name,
+        "-v", f"{workdir}:{WORKDIR_TARGET}",
+        "-w", WORKDIR_TARGET,
+    ]
+    for mount in mounts:
+        cmd += ["-v", mount]
+    for key, value in (job.get("env") or {}).items():
+        cmd += ["-e", f"{key}={value}"]
+    cmd.append(image)
+    cmd += _argv(job["command"])
+    return cmd
+
+
+# ============================
+# Main logic
+# ============================
+
+
+class DockerRunner:
+    def __init__(self, defaults: "JobDefaults", log_dir: Path, popen=subprocess.Popen, run=subprocess.run):
+        self._defaults = defaults
+        self._log_dir = log_dir
+        self._popen = popen
+        self._run = run
+        self._procs: dict[int, subprocess.Popen] = {}
+        self._logs: dict[int, IO[bytes]] = {}
+
+    def start(self, job: dict, workdir: Path, mounts: list[str]) -> RunHandle:
+        job_id = job["id"]
+        name = container_name(job_id)
+        cmd = build_run_command(job, workdir, mounts, self._defaults, name)
+        self._log_dir.mkdir(parents=True, exist_ok=True)
+        log = (self._log_dir / f"{job_id}.log").open("ab")
+        proc = self._popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        self._procs[job_id] = proc
+        self._logs[job_id] = log
+        LOG.info("started job %s as %s", job_id, name)
+        return RunHandle(job_id=job_id, container_id=name, pid=proc.pid)
+
+    def poll(self, handle: RunHandle) -> int | None:
+        code = self._procs[handle.job_id].poll()
+        if code is not None:
+            self._close_log(handle.job_id)
+        return code
+
+    def kill(self, handle: RunHandle) -> None:
+        LOG.info("killing %s", handle.container_id)
+        self._run(
+            [DOCKER, "kill", handle.container_id],
+            capture_output=True,
+            timeout=DOCKER_TIMEOUT_S,
+            check=False,
+        )
+
+    def _close_log(self, job_id: int) -> None:
+        log = self._logs.pop(job_id, None)
+        if log is not None:
+            log.close()
+
+
+class FakeRunner:
+    def __init__(self, clock=time.monotonic):
+        self._clock = clock
+        self._runs: dict[int, _FakeRun] = {}
+
+    def start(self, job: dict, workdir: Path, mounts: list[str]) -> RunHandle:
+        job_id = job["id"]
+        duration = float(job.get("fake_duration_s", FAKE_DEFAULT_DURATION_S))
+        self._runs[job_id] = _FakeRun(started=self._clock(), duration=duration)
+        return RunHandle(job_id=job_id, container_id=None, pid=job_id)
+
+    def poll(self, handle: RunHandle) -> int | None:
+        run = self._runs[handle.job_id]
+        if run.killed:
+            return KILLED_EXIT_CODE
+        if self._clock() - run.started < run.duration:
+            return None
+        return 0
+
+    def kill(self, handle: RunHandle) -> None:
+        self._runs[handle.job_id].killed = True
+
+
+def make_runner(cfg: "Config") -> Runner:
+    if cfg.runner_backend == "docker":
+        return DockerRunner(cfg.defaults, cfg.state_dir / LOG_SUBDIR)
+    if cfg.runner_backend == "fake":
+        return FakeRunner()
+    raise ValueError(f"unknown runner_backend: {cfg.runner_backend}")
