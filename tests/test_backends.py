@@ -1,3 +1,5 @@
+import os
+import pwd
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,8 +27,24 @@ from saig_job.runner import (
 DEFAULTS = SimpleNamespace(image="base:latest", cpus=1.0, mem_gb=4.0, timeout_s=3600)
 
 
-def completed(stdout: str = "") -> subprocess.CompletedProcess:
-    return subprocess.CompletedProcess(args=[], returncode=0, stdout=stdout, stderr="")
+def completed(stdout: str = "", returncode: int = 0, stderr: str = "") -> subprocess.CompletedProcess:
+    return subprocess.CompletedProcess(args=[], returncode=returncode, stdout=stdout, stderr=stderr)
+
+
+class CodedRun:
+    def __init__(self, inspect_code: int = 0, pull_code: int = 0, pull_stderr: str = ""):
+        self.calls: list[list[str]] = []
+        self._inspect_code = inspect_code
+        self._pull_code = pull_code
+        self._pull_stderr = pull_stderr
+
+    def __call__(self, argv, **kwargs):
+        self.calls.append(list(argv))
+        if argv[1] == "image":
+            return completed(returncode=self._inspect_code)
+        if argv[1] == "pull":
+            return completed(returncode=self._pull_code, stderr=self._pull_stderr)
+        return completed()
 
 
 class Recorder:
@@ -179,7 +197,7 @@ def test_make_inference_controller_builds_command_controller():
 
 
 def test_build_run_command_exact_list(tmp_path):
-    job = {"id": 3, "command": "python train.py --epochs 20", "image": "my-train:1", "cpus": 2, "mem": 6}
+    job = {"id": 3, "command": "python train.py --epochs 20", "cpus": 2, "mem": 6}
     cmd = build_run_command(job, tmp_path, ["/host/data:/data:ro"], DEFAULTS, "saigjob-3")
     assert cmd == [
         "docker", "run", "--rm",
@@ -190,9 +208,20 @@ def test_build_run_command_exact_list(tmp_path):
         "-v", f"{tmp_path}:/work",
         "-w", "/work",
         "-v", "/host/data:/data:ro",
-        "my-train:1",
+        "base:latest",
         "python", "train.py", "--epochs", "20",
     ]
+
+
+def test_build_run_command_removes_container_when_it_ends(tmp_path):
+    cmd = build_run_command({"id": 5, "command": "true"}, tmp_path, [], DEFAULTS, "saigjob-5")
+    assert cmd[:3] == ["docker", "run", "--rm"]
+
+
+def test_build_run_command_ignores_job_image(tmp_path):
+    job = {"id": 6, "command": "true", "image": "evil:1"}
+    cmd = build_run_command(job, tmp_path, [], DEFAULTS, "saigjob-6")
+    assert "evil:1" not in cmd and "base:latest" in cmd
 
 
 def test_build_run_command_uses_defaults_and_env(tmp_path):
@@ -214,29 +243,59 @@ class FakePopen:
         return self.code
 
 
-def test_docker_runner_start_poll_kill(tmp_path):
-    procs = []
-    run = Recorder()
-
+def popen_recorder(procs: list[FakePopen]):
     def popen(cmd, **kwargs):
         proc = FakePopen(cmd, **kwargs)
         procs.append(proc)
         return proc
 
-    runner = DockerRunner(DEFAULTS, tmp_path / "logs", popen=popen, run=run)
-    job = {"id": 9, "command": "true"}
-    handle = runner.start(job, tmp_path, [])
+    return popen
+
+
+OWNER = pwd.getpwuid(os.getuid()).pw_name
+
+
+def job_in(home: Path, job_id: int) -> dict:
+    return {"id": job_id, "owner": OWNER, "command": "true", "log_path": str(home / f"saig-job-{job_id}.log")}
+
+
+def test_docker_runner_start_poll_kill(tmp_path):
+    procs = []
+    run = Recorder()
+    runner = DockerRunner(DEFAULTS, popen=popen_recorder(procs), run=run)
+    handle = runner.start(job_in(tmp_path, 9), tmp_path, [])
 
     assert handle == RunHandle(job_id=9, container_id="saigjob-9", pid=4321)
     assert procs[0].cmd[procs[0].cmd.index("--name") + 1] == "saigjob-9"
-    assert (tmp_path / "logs" / "9.log").exists()
+    assert (tmp_path / "saig-job-9.log").exists()
+    assert os.stat(tmp_path / "saig-job-9.log").st_uid == os.getuid()
 
     assert runner.poll(handle) is None
     procs[0].code = 0
     assert runner.poll(handle) == 0
 
     runner.kill(handle)
-    assert run.calls == [["docker", "kill", "saigjob-9"]]
+    assert run.calls == [["docker", "image", "inspect", "base:latest"], ["docker", "kill", "saigjob-9"]]
+
+
+def test_docker_runner_pulls_missing_image_quietly_before_run(tmp_path):
+    procs = []
+    run = CodedRun(inspect_code=1)
+    runner = DockerRunner(DEFAULTS, popen=popen_recorder(procs), run=run)
+    runner.start(job_in(tmp_path, 10), tmp_path, [])
+
+    assert run.calls == [["docker", "image", "inspect", "base:latest"], ["docker", "pull", "-q", "base:latest"]]
+    assert len(procs) == 1
+
+
+def test_docker_runner_pull_failure_raises_with_docker_output(tmp_path):
+    procs = []
+    run = CodedRun(inspect_code=1, pull_code=1, pull_stderr="manifest unknown")
+    runner = DockerRunner(DEFAULTS, popen=popen_recorder(procs), run=run)
+    with pytest.raises(RuntimeError, match="cannot pull image base:latest: manifest unknown"):
+        runner.start(job_in(tmp_path, 11), tmp_path, [])
+    assert procs == []
+    assert not (tmp_path / "saig-job-11.log").exists()
 
 
 def test_fake_runner_finishes_after_duration_and_kill():

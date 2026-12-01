@@ -11,7 +11,7 @@ Back to [README](../README.md).
 | `saig-job submit [file]` | Send `job.yaml` to the daemon. |
 | `saig-job run --vram N [options] -- <cmd...>` | Submit one command without a file. |
 | `saig-job status [--all]` | List your jobs. Admins can add `--all`. |
-| `saig-job logs ID [-f]` | Print a job's output. `-f` keeps reading until the job ends. |
+| `saig-job logs ID [-f]` | Print a job's output. `-f` keeps reading until the job ends. The same output is kept in `saig-job-ID.log` in your home folder. |
 | `saig-job cancel ID` | Cancel a queued or running job. |
 
 Use `--config PATH` before the command, or set `SAIG_JOB_CONFIG`, to pick a config file.
@@ -20,7 +20,6 @@ Use `--config PATH` before the command, or set `SAIG_JOB_CONFIG`, to pick a conf
 
 ```yaml
 name: my-train          # optional, default is the folder name
-image: my-train:latest  # optional, default from the config
 command: python train.py --epochs 20   # required
 vram: 12                # GB, required
 cpus: 1                 # optional

@@ -16,6 +16,7 @@ RO = "ro"
 RW = "rw"
 MOUNT_MODES = (RO, RW)
 UCRED_FORMAT = "3i"
+LOG_NAME_FORMAT = "saig-job-{job_id}.log"
 
 # ============================
 # Helpers
@@ -71,6 +72,21 @@ def user_home(user: str) -> Path:
 
 def user_job_root(user: str, cfg: "Config") -> Path:
     return (cfg.jobs_root / user).resolve()
+
+
+def job_log_path(owner: str, job_id: int) -> Path:
+    try:
+        home = user_home(owner)
+    except KeyError as err:
+        raise ValueError(f"{owner} has no Linux account, so job {job_id} has no log folder") from err
+    if not home.is_dir():
+        raise ValueError(f"home folder {home} of {owner} is missing; create it so job {job_id} can write its log")
+    return home / LOG_NAME_FORMAT.format(job_id=job_id)
+
+
+def chown_to_owner(path: Path, owner: str) -> None:
+    account = pwd.getpwnam(owner)
+    os.chown(path, account.pw_uid, account.pw_gid)
 
 
 def peer_uid(conn: socket.socket) -> int:

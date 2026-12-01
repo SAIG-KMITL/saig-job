@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+import saig_job.users as users
 from saig_job.gpu import GpuState
 from saig_job.runner import RunHandle
 from saig_job.scheduler import DONE, FAILED, KILLED, QUEUED, RUNNING, TIMEOUT, Scheduler
@@ -59,12 +60,14 @@ class FakeRunner:
         self.started: list[str] = []
         self.workdirs: dict[int, Path] = {}
         self.killed: list[int] = []
+        self.log_paths: dict[int, str] = {}
         self._begin: dict[int, float] = {}
         self._length: dict[int, float] = {}
 
     def start(self, job: dict, workdir: Path, mounts: list[str]) -> RunHandle:
         self.started.append(job["name"])
         self.workdirs[job["id"]] = workdir
+        self.log_paths[job["id"]] = job["log_path"]
         self._begin[job["id"]] = self.clock()
         self._length[job["id"]] = job["fake_duration_s"]
         return RunHandle(job_id=job["id"], container_id=None, pid=PID_BASE + job["id"])
@@ -79,7 +82,11 @@ class FakeRunner:
 
 
 @pytest.fixture
-def env(tmp_path):
+def env(tmp_path, monkeypatch):
+    homes = tmp_path / "home"
+    for owner in ("alice", "bob"):
+        (homes / owner).mkdir(parents=True)
+    monkeypatch.setattr(users, "user_home", lambda user: homes / user)
     clock = FakeClock(T0)
     store = Store(tmp_path / "saig.db")
     cfg = SimpleNamespace(
@@ -265,3 +272,22 @@ def test_job_left_running_by_old_daemon_is_failed(env):
     job = env.store.get_job(job_id)
     assert job["status"] == FAILED
     assert job["error"]
+
+
+def test_job_log_goes_to_owner_home(env, tmp_path):
+    job_id = submit(env, "alice", "A1", SMALL)
+
+    env.sched.tick()
+
+    assert env.runner.log_paths[job_id] == str(tmp_path / "home" / "alice" / f"saig-job-{job_id}.log")
+
+
+def test_job_fails_when_owner_home_is_missing(env, tmp_path):
+    job_id = submit(env, "carol", "C1", SMALL)
+
+    env.sched.tick()
+
+    job = env.store.get_job(job_id)
+    assert job["status"] == FAILED
+    assert "home folder" in job["error"] and "missing" in job["error"]
+    assert env.runner.started == []

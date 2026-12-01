@@ -88,7 +88,7 @@ install_config() {
 
 # Questions that differ between machines. Each answer is written into the config.
 configure_machine() {
-    set_key state_dir "$(ask 'Folder for queue state and logs' '/srv/saig-data/state')"
+    set_key state_dir "$(ask 'Folder for queue state' '/srv/saig-data/state')"
     set_key jobs_root "$(ask 'Folder for user job folders' '/srv/saig-data/jobs')"
     set_key gpu_total_gb "$(ask 'GPU memory in GB' '32.0')"
     set_key gpu_backend "$(ask 'GPU check (nvidia-smi or fake for testing)' 'nvidia-smi')"

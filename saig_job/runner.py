@@ -1,11 +1,12 @@
 import shlex
 import subprocess
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Protocol
 
 from saig_job.log import get_logger
+from saig_job.users import chown_to_owner
 
 if TYPE_CHECKING:
     from saig_job.config import Config, JobDefaults
@@ -16,10 +17,10 @@ if TYPE_CHECKING:
 
 DOCKER = "docker"
 DOCKER_TIMEOUT_S = 120.0
+IMAGE_PULL_TIMEOUT_S = 1800.0
 GPU_DEVICE = "device=0"
 CONTAINER_PREFIX = "saigjob-"
 WORKDIR_TARGET = "/work"
-LOG_SUBDIR = "logs"
 FAKE_DEFAULT_DURATION_S = 1.0
 KILLED_EXIT_CODE = -9
 LOG = get_logger("runner")
@@ -62,6 +63,16 @@ def _argv(command: str | list[str]) -> list[str]:
     return shlex.split(command) if isinstance(command, str) else list(command)
 
 
+def _open_job_log(path: Path, owner: str) -> IO[bytes]:
+    log = path.open("ab")
+    try:
+        chown_to_owner(path, owner)
+    except OSError:
+        log.close()
+        raise
+    return log
+
+
 def build_run_command(
     job: dict,
     workdir: Path,
@@ -71,7 +82,6 @@ def build_run_command(
 ) -> list[str]:
     cpus = job.get("cpus") or defaults.cpus
     mem_gb = job.get("mem") or defaults.mem_gb
-    image = job.get("image") or defaults.image
     cmd = [
         DOCKER, "run", "--rm",
         "--gpus", GPU_DEVICE,
@@ -85,7 +95,7 @@ def build_run_command(
         cmd += ["-v", mount]
     for key, value in (job.get("env") or {}).items():
         cmd += ["-e", f"{key}={value}"]
-    cmd.append(image)
+    cmd.append(defaults.image)
     cmd += _argv(job["command"])
     return cmd
 
@@ -96,9 +106,8 @@ def build_run_command(
 
 
 class DockerRunner:
-    def __init__(self, defaults: "JobDefaults", log_dir: Path, popen=subprocess.Popen, run=subprocess.run):
+    def __init__(self, defaults: "JobDefaults", popen=subprocess.Popen, run=subprocess.run):
         self._defaults = defaults
-        self._log_dir = log_dir
         self._popen = popen
         self._run = run
         self._procs: dict[int, subprocess.Popen] = {}
@@ -107,10 +116,14 @@ class DockerRunner:
     def start(self, job: dict, workdir: Path, mounts: list[str]) -> RunHandle:
         job_id = job["id"]
         name = container_name(job_id)
+        self._ensure_image(self._defaults.image)
         cmd = build_run_command(job, workdir, mounts, self._defaults, name)
-        self._log_dir.mkdir(parents=True, exist_ok=True)
-        log = (self._log_dir / f"{job_id}.log").open("ab")
-        proc = self._popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        log = _open_job_log(Path(job["log_path"]), job["owner"])
+        try:
+            proc = self._popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT)
+        except Exception:
+            log.close()
+            raise
         self._procs[job_id] = proc
         self._logs[job_id] = log
         LOG.info("started job %s as %s", job_id, name)
@@ -130,6 +143,21 @@ class DockerRunner:
             timeout=DOCKER_TIMEOUT_S,
             check=False,
         )
+
+    def _ensure_image(self, image: str) -> None:
+        inspect = self._run(
+            [DOCKER, "image", "inspect", image],
+            capture_output=True, text=True, timeout=DOCKER_TIMEOUT_S, check=False,
+        )
+        if inspect.returncode == 0:
+            return
+        pull = self._run(
+            [DOCKER, "pull", "-q", image],
+            capture_output=True, text=True, timeout=IMAGE_PULL_TIMEOUT_S, check=False,
+        )
+        if pull.returncode != 0:
+            detail = (pull.stderr or pull.stdout or "").strip()
+            raise RuntimeError(f"cannot pull image {image}: {detail}")
 
     def _close_log(self, job_id: int) -> None:
         log = self._logs.pop(job_id, None)
@@ -162,7 +190,7 @@ class FakeRunner:
 
 def make_runner(cfg: "Config") -> Runner:
     if cfg.runner_backend == "docker":
-        return DockerRunner(cfg.defaults, cfg.state_dir / LOG_SUBDIR)
+        return DockerRunner(cfg.defaults)
     if cfg.runner_backend == "fake":
         return FakeRunner()
     raise ValueError(f"unknown runner_backend: {cfg.runner_backend}")

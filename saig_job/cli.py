@@ -46,7 +46,6 @@ JOB_TEMPLATE = """\
 command: echo hello
 vram: 4
 # name: my-train          # default is the folder name
-# image: my-train:latest  # default from the config
 # cpus: 1
 # mem: 6                  # GB
 # timeout: 4h             # 30m, 4h, 90s
@@ -141,7 +140,6 @@ def build_parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="run a command as a job: saig-job run --vram 4 -- python train.py")
     run.add_argument("--vram", type=float, required=True, help="GPU memory in GB")
     run.add_argument("--name", help="job name")
-    run.add_argument("--image", help="Docker image")
     run.add_argument("--cpus", type=float, help="CPU count")
     run.add_argument("--mem", type=float, help="RAM in GB")
     run.add_argument("--timeout", help="time limit, like 30m, 4h or 90s")
@@ -183,7 +181,6 @@ def build_run_spec(args: argparse.Namespace, tail: list[str]) -> dict[str, Any]:
     spec: dict[str, Any] = {"command": shlex.join(tail), "vram": args.vram}
     optional = {
         "name": args.name,
-        "image": args.image,
         "cpus": args.cpus,
         "mem": args.mem,
         "timeout": args.timeout,

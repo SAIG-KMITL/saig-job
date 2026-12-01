@@ -1,10 +1,11 @@
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 import saig_job.daemon as daemon
+import saig_job.users as users
 from saig_job.config import JobDefaults, UserLimits
+from saig_job.store import Store
 
 USER = "alice"
 LIMITS = UserLimits(max_running=2, max_queued=20, max_vram_gb=31.0, max_timeout_s=86400)
@@ -29,6 +30,7 @@ def home(tmp_path, monkeypatch):
     folder = tmp_path / "home" / USER
     folder.mkdir(parents=True)
     monkeypatch.setattr(daemon, "user_home", lambda user: folder.resolve())
+    monkeypatch.setattr(users, "user_home", lambda user: folder.resolve())
     return folder
 
 
@@ -67,3 +69,26 @@ def test_workdir_symlink_out_of_home_is_rejected(cfg, home, tmp_path):
 def test_workdir_that_is_not_a_folder_is_rejected(cfg, home):
     with pytest.raises(daemon.SpecError, match="not a folder"):
         spec_for(home / "missing", cfg)
+
+
+def test_image_field_is_rejected_with_admin_message(cfg, home):
+    spec = {"command": "echo hi", "vram": 4, "image": "evil:latest"}
+    with pytest.raises(daemon.SpecError, match="^image is set by the admin in the config; remove the image line$"):
+        daemon.normalize_spec(spec, USER, cfg, str(home))
+
+
+def test_spec_always_uses_the_config_image_and_no_image_key(cfg, home):
+    spec = spec_for(home, cfg)
+    assert "image" not in spec
+
+
+def test_logs_op_reads_job_log_from_owner_home(cfg, home, tmp_path):
+    store = Store(tmp_path / "saig.db")
+    job_id = store.add_job(USER, {"name": "x"})
+    (home / f"saig-job-{job_id}.log").write_text("hello\n")
+    service = daemon.Service(SimpleNamespace(admins=()), store, runner=None, scheduler=None)
+
+    reply = service.dispatch(f'{{"op": "logs", "id": {job_id}, "offset": 0}}'.encode(), USER)
+
+    assert reply["ok"] and reply["data"] == "hello\n" and reply["offset"] == 6
+    store.close()

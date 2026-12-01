@@ -67,3 +67,8 @@ def test_no_arguments_prints_guide(capsys):
 
     assert main([]) == 0
     assert capsys.readouterr().out == GUIDE
+
+
+def test_run_has_no_image_option():
+    with pytest.raises(SystemExit):
+        parse_args(["run", "--vram", "4", "--image", "my:1", "--", "echo", "hi"])

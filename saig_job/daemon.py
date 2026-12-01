@@ -20,6 +20,7 @@ from saig_job.scheduler import Scheduler
 from saig_job.store import Store
 from saig_job.users import (
     is_admin,
+    job_log_path,
     limits_for,
     peer_uid,
     resolve_mounts,
@@ -37,7 +38,6 @@ LOG = get_logger("daemon")
 CONFIG_ENV = "SAIG_JOB_CONFIG"
 DEFAULT_CONFIG = Path.home() / ".config" / "saig-job" / "config.yaml"
 DB_NAME = "saig-job.db"
-LOG_DIR_NAME = "logs"
 SOCKET_MODE = 0o666
 TICK_INTERVAL_S = 1.0
 
@@ -46,7 +46,9 @@ NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}")
 ACTIVE_STATUSES = ("queued", "running")
 TERMINAL_STATUSES = ("done", "failed", "cancelled", "killed", "timeout")
 SUMMARY_KEYS = ("id", "owner", "name", "status", "vram", "exit_code", "started_at", "finished_at")
-SPEC_KEYS = frozenset({"name", "image", "command", "vram", "cpus", "mem", "timeout", "mounts", "env"})
+SPEC_KEYS = frozenset({"name", "command", "vram", "cpus", "mem", "timeout", "mounts", "env"})
+IMAGE_KEY = "image"
+IMAGE_ERROR = "image is set by the admin in the config; remove the image line"
 FAKE_SPEC_KEYS = frozenset({"fake_duration_s"})
 
 # ============================
@@ -67,10 +69,6 @@ def config_path(arg: Path | None) -> Path:
     if arg is not None:
         return arg
     return Path(os.environ.get(CONFIG_ENV, DEFAULT_CONFIG))
-
-
-def log_path(cfg: Config, job_id: int) -> Path:
-    return cfg.state_dir / LOG_DIR_NAME / f"{job_id}.log"
 
 
 def fmt(value: float) -> str:
@@ -152,13 +150,14 @@ def _allowed_keys(cfg: Config) -> frozenset[str]:
 def normalize_spec(raw: Any, user: str, cfg: Config, workdir: str) -> dict[str, Any]:
     if not isinstance(raw, dict):
         raise SpecError("the job must be a set of fields, like command: and vram:")
+    if IMAGE_KEY in raw:
+        raise SpecError(IMAGE_ERROR)
     allowed = _allowed_keys(cfg)
     unknown = sorted(set(raw) - allowed)
     if unknown:
         raise SpecError(f"unknown field {', '.join(unknown)}; allowed fields are {', '.join(sorted(allowed))}")
     spec: dict[str, Any] = {
         "name": _name(raw, workdir),
-        "image": str(raw.get("image") or cfg.defaults.image),
         "command": _command(raw),
         "vram": _vram(raw, user, cfg),
         "cpus": _number(raw.get("cpus", cfg.defaults.cpus), "cpus"),
@@ -209,8 +208,14 @@ def _summary(job: dict[str, Any]) -> dict[str, Any]:
     return {key: job.get(key) for key in SUMMARY_KEYS}
 
 
-def read_log(cfg: Config, job_id: int, offset: int) -> tuple[str, int]:
-    path = log_path(cfg, job_id)
+def job_log(job: dict[str, Any]) -> Path:
+    try:
+        return job_log_path(job["owner"], job["id"])
+    except ValueError as err:
+        raise SpecError(str(err)) from err
+
+
+def read_log(path: Path, offset: int) -> tuple[str, int]:
     if not path.exists():
         return "", offset
     with path.open("rb") as handle:
@@ -300,7 +305,7 @@ class Service:
     def _logs(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         job_id = _int_field(request, "id")
         job = self._owned_job(job_id, user)
-        data, offset = read_log(self.cfg, job_id, _int_field(request, "offset", 0))
+        data, offset = read_log(job_log(job), _int_field(request, "offset", 0))
         return _ok(data=data, offset=offset, status=job.get("status"))
 
     def _cancel(self, request: dict[str, Any], user: str) -> dict[str, Any]:
@@ -354,7 +359,6 @@ def build_service(cfg: Config) -> Service:
 
 def serve(cfg: Config, interval_s: float = TICK_INTERVAL_S) -> None:
     cfg.state_dir.mkdir(parents=True, exist_ok=True)
-    (cfg.state_dir / LOG_DIR_NAME).mkdir(exist_ok=True)
     cfg.socket_path.parent.mkdir(parents=True, exist_ok=True)
     cfg.socket_path.unlink(missing_ok=True)
     service = build_service(cfg)

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Callable
 
 from saig_job.fairshare import pick_next
 from saig_job.log import get_logger
-from saig_job.users import limits_for, resolve_mounts
+from saig_job.users import job_log_path, limits_for, resolve_mounts
 from saig_job.watchdog import over_budget
 
 if TYPE_CHECKING:
@@ -120,6 +120,7 @@ class Scheduler:
     def _start(self, job: dict, now: float) -> bool:
         try:
             mounts = resolve_mounts(job["owner"], job["mounts"], self._cfg)
+            log_path = job_log_path(job["owner"], job["id"])
         except ValueError as exc:
             self._store.set_status(job["id"], FAILED, finished_at=now, error=str(exc))
             self._log.warning("job %s rejected: %s", job["id"], exc)
@@ -127,7 +128,7 @@ class Scheduler:
         self._pause_inference()
         workdir = Path(job["workdir"])
         try:
-            handle = self._runner.start(job, workdir, mounts)
+            handle = self._runner.start({**job, "log_path": str(log_path)}, workdir, mounts)
         except Exception as exc:
             self._store.set_status(job["id"], FAILED, finished_at=now, error=str(exc))
             self._log.exception("job %s failed to start", job["id"])

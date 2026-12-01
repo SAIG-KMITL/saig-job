@@ -6,7 +6,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from saig_job.users import is_admin, limits_for, peer_uid, resolve_mounts, username_for_uid
+import saig_job.users as users
+from saig_job.users import (
+    chown_to_owner,
+    is_admin,
+    job_log_path,
+    limits_for,
+    peer_uid,
+    resolve_mounts,
+    username_for_uid,
+)
 
 
 def make_cfg(tmp_path: Path) -> SimpleNamespace:
@@ -115,3 +124,32 @@ def test_peer_uid_is_own_uid():
     finally:
         left.close()
         right.close()
+
+
+def test_job_log_path_is_in_owner_home(tmp_path, monkeypatch):
+    home = tmp_path / "home" / "alice"
+    home.mkdir(parents=True)
+    monkeypatch.setattr(users, "user_home", lambda user: home)
+    assert job_log_path("alice", 7) == home / "saig-job-7.log"
+
+
+def test_job_log_path_fails_when_home_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setattr(users, "user_home", lambda user: tmp_path / "nohome")
+    with pytest.raises(ValueError, match="home folder .* is missing"):
+        job_log_path("alice", 7)
+
+
+def test_job_log_path_fails_when_account_is_unknown(monkeypatch):
+    def no_account(user):
+        raise KeyError(user)
+
+    monkeypatch.setattr(users, "user_home", no_account)
+    with pytest.raises(ValueError, match="no Linux account"):
+        job_log_path("ghost", 7)
+
+
+def test_chown_to_owner_sets_owner_uid(tmp_path):
+    target = tmp_path / "file.log"
+    target.write_text("x")
+    chown_to_owner(target, pwd.getpwuid(os.getuid()).pw_name)
+    assert os.stat(target).st_uid == os.getuid()
