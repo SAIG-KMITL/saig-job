@@ -137,3 +137,69 @@ def test_submit_reply_resolves_job_file_mounts(cfg, home, tmp_path):
     assert reply["ok"]
     assert reply["mounts"] == [f"{cfg.jobs_root / USER / 'out'}:/out:rw"]
     store.close()
+
+
+def add_job(store, owner, vram, status):
+    job_id = store.add_job(owner, {"name": "x", "vram": vram})
+    if status != "queued":
+        store.set_status(job_id, status)
+    return job_id
+
+
+def gpu_reply(cfg, store, user=USER):
+    service = daemon.Service(cfg, store, runner=None, scheduler=None)
+    return service.dispatch(b'{"op": "gpu"}', user)
+
+
+def test_gpu_op_counts_card_use_and_queue_for_all_users_and_caller(cfg, tmp_path):
+    store = Store(tmp_path / "saig.db")
+    add_job(store, USER, 10, "running")
+    add_job(store, "bob", 5, "running")
+    add_job(store, USER, 4, "queued")
+
+    reply = gpu_reply(cfg, store)
+
+    assert reply["ok"]
+    assert reply["card_gb"] == 32.0
+    assert reply["reserve_gb"] == 1.0
+    assert reply["jobs_gb"] == 15.0
+    assert reply["free_gb"] == 32.0 - 1.0 - 15.0
+    assert reply["running"] == 2
+    assert reply["queued"] == 1
+    assert reply["my_running"] == 1
+    assert reply["my_queued"] == 1
+    store.close()
+
+
+def test_gpu_op_reply_has_counts_only(cfg, tmp_path):
+    store = Store(tmp_path / "saig.db")
+    add_job(store, "bob", 5, "running")
+    add_job(store, "bob", 3, "queued")
+
+    reply = gpu_reply(cfg, store)
+
+    assert set(reply) == {
+        "ok",
+        "card_gb",
+        "reserve_gb",
+        "jobs_gb",
+        "free_gb",
+        "running",
+        "queued",
+        "my_running",
+        "my_queued",
+    }
+    assert "jobs" not in reply and "owner" not in reply and "name" not in reply
+    store.close()
+
+
+def test_gpu_op_free_gb_never_below_zero(cfg, tmp_path):
+    store = Store(tmp_path / "saig.db")
+    add_job(store, USER, 20, "running")
+    add_job(store, "bob", 25, "running")
+
+    reply = gpu_reply(cfg, store)
+
+    assert reply["jobs_gb"] == 45.0
+    assert reply["free_gb"] == 0
+    store.close()
