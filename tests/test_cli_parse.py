@@ -184,3 +184,24 @@ def test_missing_config_error_is_one_line_with_next_step(capsys, tmp_path):
     assert err.count("\n") == 1
     assert err.startswith("saig-job: no config at ")
     assert "run the installer" in err
+
+
+def test_check_prints_plain_summary(capsys, monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    job_file = tmp_path / "job.yaml"
+    job_file.write_text("command: echo hi\nvram: 4\n")
+    spec = {"name": "my-train", "vram": 4.0, "cpus": 1.0, "mem_gb": 8.0, "timeout_s": 14400}
+    monkeypatch.setattr(cli, "normalize_spec", lambda *args: spec)
+    monkeypatch.setattr(cli, "_current_user", lambda: "saigtest")
+
+    assert cli.cmd_check(None, SimpleNamespace(file=str(job_file)), []) == 0
+
+    assert capsys.readouterr().out == (
+        "Job file is OK. It would run like this:\n"
+        "Job:            my-train\n"
+        "Uses:           4 GB GPU memory, 1 CPU, 8 GB RAM\n"
+        "Time limit:     4 hours\n"
+    )

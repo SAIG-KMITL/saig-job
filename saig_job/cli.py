@@ -287,10 +287,10 @@ def cmd_check(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
         normalized = normalize_spec(spec, _current_user(), cfg, os.getcwd())
     except SpecError as err:
         raise CliError(str(err)) from err
-    print(
-        f"ok: {normalized['name']} uses {normalized['vram']:g} GB VRAM, {normalized['cpus']:g} CPUs, "
-        f"{normalized['mem_gb']:g} GB RAM, timeout {normalized['timeout_s']}s"
-    )
+    print("Job file is OK. It would run like this:")
+    print(_label("Job:") + normalized["name"])
+    print(_label("Uses:") + f"{normalized['vram']:g} GB GPU memory, {_count(normalized['cpus'], 'CPU')}, {normalized['mem_gb']:g} GB RAM")
+    print(_label("Time limit:") + format_duration(normalized["timeout_s"]))
     return 0
 
 
