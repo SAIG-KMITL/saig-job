@@ -38,7 +38,7 @@ When you have no jobs, `saig-job status` prints:
 No jobs yet. Start one with: saig-job run --vram 4 -- <command>
 ```
 
-Use `--config PATH` before the command, or set `SAIG_JOB_CONFIG`, to pick a config file.
+The config is found in this order: `--config PATH` before the command, then `SAIG_JOB_CONFIG`, then `~/.config/saig-job/config.yaml` if it exists, then `/etc/saig-job/config.yaml`. So plain `ssh host saig-job ...` works without a login shell.
 
 ## job.yaml
 

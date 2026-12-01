@@ -36,7 +36,8 @@ from saig_job.users import (
 LOG = get_logger("daemon")
 
 CONFIG_ENV = "SAIG_JOB_CONFIG"
-DEFAULT_CONFIG = Path.home() / ".config" / "saig-job" / "config.yaml"
+USER_CONFIG = Path.home() / ".config" / "saig-job" / "config.yaml"
+SYSTEM_CONFIG = Path("/etc/saig-job/config.yaml")
 DB_NAME = "saig-job.db"
 SOCKET_MODE = 0o666
 TICK_INTERVAL_S = 1.0
@@ -70,7 +71,10 @@ class SpecError(ValueError):
 def config_path(arg: Path | None) -> Path:
     if arg is not None:
         return arg
-    return Path(os.environ.get(CONFIG_ENV, DEFAULT_CONFIG))
+    if os.environ.get(CONFIG_ENV):
+        return Path(os.environ[CONFIG_ENV])
+    # Non-login shells (ssh host cmd, cron) skip /etc/profile.d, so fall back to the installed config
+    return USER_CONFIG if USER_CONFIG.exists() else SYSTEM_CONFIG
 
 
 def fmt(value: float) -> str:

@@ -92,3 +92,20 @@ def test_parse_duration(text, seconds):
 def test_parse_duration_rejects_bad_values(text):
     with pytest.raises(ValueError):
         parse_duration(text)
+
+
+def test_config_path_order(tmp_path, monkeypatch):
+    from saig_job import daemon
+
+    monkeypatch.delenv(daemon.CONFIG_ENV, raising=False)
+    monkeypatch.setattr(daemon, "USER_CONFIG", tmp_path / "missing.yaml")
+    assert daemon.config_path(None) == daemon.SYSTEM_CONFIG
+
+    user = tmp_path / "user.yaml"
+    user.write_text("")
+    monkeypatch.setattr(daemon, "USER_CONFIG", user)
+    assert daemon.config_path(None) == user
+
+    monkeypatch.setenv(daemon.CONFIG_ENV, str(tmp_path / "env.yaml"))
+    assert daemon.config_path(None) == tmp_path / "env.yaml"
+    assert daemon.config_path(tmp_path / "arg.yaml") == tmp_path / "arg.yaml"
