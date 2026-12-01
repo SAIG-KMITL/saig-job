@@ -59,5 +59,8 @@ Your own jobs run in the order you sent them. One exception: if your next job do
 
 - The daemon has one main loop and one lock, so requests and the scheduler take turns.
 - Any local user can talk to the socket, but identity comes from Linux, not from the message.
-- Anyone in the `docker` group can do anything as root. Only put the daemon's user there if you accept that.
+- The GPU is locked to root, so only jobs (started by the root daemon) can use it. `install.sh` writes `/etc/modprobe.d/saig-job-gpu.conf` to do this.
+- A reboot (or reloading the `nvidia` module) is needed for the lock to apply. Check with `ls -l /dev/nvidia*`: it should show `crw------- root root`.
+- Keep users out of the `docker` group. Anyone in it can do anything as root and can reach the GPU without a job. `install.sh` lists the members it finds and how to remove them. Only put the daemon's user there if you accept that.
+- To skip the GPU lock, run `SAIG_GPU_LOCK=0 sudo ./install.sh`.
 - The job image is `defaults.image` in the settings file. Use a full image like `python:3.12`, not `-slim`: PyTorch (through Triton) compiles small C code at run time and fails with `Failed to find C compiler` without one.
