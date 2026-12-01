@@ -60,3 +60,10 @@ def test_status_takes_no_command():
     assert args.command == "status"
     assert args.all is True
     assert tail == []
+
+
+def test_no_arguments_prints_guide(capsys):
+    from saig_job.cli import GUIDE, main
+
+    assert main([]) == 0
+    assert capsys.readouterr().out == GUIDE

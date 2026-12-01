@@ -24,6 +24,23 @@ JOB_FILE = "job.yaml"
 SEPARATOR = "--"
 FOLLOW_POLL_S = 1.0
 SOCKET_TIMEOUT_S = 30.0
+GUIDE = """\
+saig-job runs your jobs on the shared GPU.
+
+Start here:
+  saig-job run --vram 4 -- python3 train.py    run one command (4 GB of GPU memory)
+  saig-job init                                 make a job.yaml template here
+  saig-job submit                               run the job.yaml in this folder
+  saig-job check                                check job.yaml without running it
+
+See what is happening:
+  saig-job status                               your jobs
+  saig-job logs 12 -f                           output of job 12, follow it live
+  saig-job cancel 12                            stop job 12
+
+--vram is how much GPU memory the job needs, in GB.
+Add --help after any command for its options.
+"""
 JOB_TEMPLATE = """\
 # Only command and vram are required. Run "saig-job check" to validate.
 command: echo hello
@@ -119,7 +136,7 @@ def _print_table(rows: list[dict[str, Any]]) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="saig-job", description="Run GPU jobs on the shared card.")
     parser.add_argument("--config", type=Path, default=None, help="config file (default: $SAIG_JOB_CONFIG or ~/.config/saig-job/config.yaml)")
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(dest="command")
 
     run = sub.add_parser("run", help="run a command as a job: saig-job run --vram 4 -- python train.py")
     run.add_argument("--vram", type=float, required=True, help="GPU memory in GB")
@@ -263,6 +280,9 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     try:
         args, tail = parse_args(argv)
+        if args.command is None:
+            print(GUIDE, end="")
+            return 0
         if args.command != "run" and tail:
             raise CliError("only run takes a command after --")
         if args.command == "init":
