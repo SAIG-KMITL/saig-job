@@ -78,6 +78,14 @@ def test_image_field_is_rejected_with_admin_message(cfg, home):
         daemon.normalize_spec(spec, USER, cfg, str(home))
 
 
+def test_timeout_over_limit_is_shown_in_hours(cfg, home):
+    cfg.default_limits = UserLimits(max_running=2, max_queued=20, max_vram_gb=31.0, max_timeout_s=14400)
+    spec = {"command": "echo hi", "vram": 4, "timeout": "5h"}
+    with pytest.raises(daemon.SpecError) as err:
+        daemon.normalize_spec(spec, USER, cfg, str(home))
+    assert str(err.value) == "timeout 5 hours is above your limit of 4 hours; use 4 hours or less"
+
+
 def test_spec_always_uses_the_config_image_and_no_image_key(cfg, home):
     spec = spec_for(home, cfg)
     assert "image" not in spec

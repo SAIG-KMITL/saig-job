@@ -36,7 +36,9 @@ RUNNER_BACKENDS = ("docker", "fake")
 JOB_DEFAULT_KEYS = frozenset(DEFAULTS["defaults"])
 LIMIT_KEYS = frozenset(DEFAULTS["default_limits"])
 DURATION_PATTERN = re.compile(r"^\s*(\d+)\s*([smh]?)\s*$")
-DURATION_UNIT_S = {"": 1, "s": 1, "m": 60, "h": 3600}
+SECONDS_PER_MINUTE = 60
+SECONDS_PER_HOUR = 3600
+DURATION_UNIT_S = {"": 1, "s": 1, "m": SECONDS_PER_MINUTE, "h": SECONDS_PER_HOUR}
 
 # ============================
 # Types
@@ -99,6 +101,17 @@ def parse_duration(value: str | int) -> int:
     if seconds <= 0:
         raise ValueError(f"duration must be positive: {value!r}")
     return seconds
+
+
+def format_duration(seconds: int) -> str:
+    units = (("hour", SECONDS_PER_HOUR), ("minute", SECONDS_PER_MINUTE), ("second", 1))
+    parts = []
+    rest = seconds
+    for name, size in units:
+        count, rest = divmod(rest, size)
+        if count:
+            parts.append(f"{count} {name}{'' if count == 1 else 's'}")
+    return " ".join(parts) or "0 seconds"
 
 
 def _reject_unknown(values: dict[str, Any], allowed: frozenset[str] | tuple[str, ...], where: str) -> None:

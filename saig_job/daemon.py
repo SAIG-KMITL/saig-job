@@ -11,7 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from saig_job.config import Config, load_config, parse_duration
+from saig_job.config import Config, format_duration, load_config, parse_duration
 from saig_job.gpu import make_gpu_backend
 from saig_job.inference import make_inference_controller
 from saig_job.log import get_logger
@@ -44,6 +44,8 @@ TICK_INTERVAL_S = 1.0
 NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}")
 
 ACTIVE_STATUSES = ("queued", "running")
+DONE_STATUSES = ("done", "failed", "cancelled")
+NOTHING_TO_CANCEL = ". Nothing to cancel."
 TERMINAL_STATUSES = ("done", "failed", "cancelled", "killed", "timeout")
 SUMMARY_KEYS = ("id", "owner", "name", "status", "vram", "exit_code", "started_at", "finished_at")
 SPEC_KEYS = frozenset({"name", "command", "vram", "cpus", "mem", "timeout", "mounts", "env"})
@@ -119,7 +121,8 @@ def _timeout(raw: dict[str, Any], user: str, cfg: Config) -> int:
         raise SpecError(str(err)) from err
     max_s = limits_for(user, cfg).max_timeout_s
     if seconds > max_s:
-        raise SpecError(f"timeout {seconds}s is above your limit of {max_s}s; use {max_s}s or less")
+        limit = format_duration(max_s)
+        raise SpecError(f"timeout {format_duration(seconds)} is above your limit of {limit}; use {limit} or less")
     return seconds
 
 
@@ -190,7 +193,7 @@ def _int_field(request: dict[str, Any], key: str, default: int | None = None) ->
 def _workdir(request: dict[str, Any]) -> str:
     workdir = request.get("workdir")
     if not isinstance(workdir, str) or not workdir:
-        raise SpecError("the client did not send a workdir")
+        raise SpecError("Run saig-job from inside your job folder.")
     return workdir
 
 
@@ -288,7 +291,10 @@ class Service:
         limits = limits_for(user, self.cfg)
         queued = self.store.list_jobs(user, ("queued",))
         if len(queued) >= limits.max_queued:
-            raise SpecError(f"you already have {len(queued)} queued jobs; your limit is {limits.max_queued}")
+            raise SpecError(
+                f"You already have {len(queued)} jobs waiting. Your limit is {limits.max_queued}. "
+                "Wait for some to finish, or cancel one with: saig-job cancel <id>"
+            )
         job_id = self.store.add_job(user, spec)
         LOG.info("job %d queued for %s: %s", job_id, user, spec["name"])
         return _ok(
@@ -325,7 +331,7 @@ class Service:
         job = self._owned_job(job_id, user)
         status = job.get("status")
         if status not in ACTIVE_STATUSES:
-            raise SpecError(f"job {job_id} is already {status}")
+            raise SpecError(f"job {job_id} is already {status}{NOTHING_TO_CANCEL if status in DONE_STATUSES else ''}")
         if status == "running":
             self.runner.kill(RunHandle(job_id=job_id, container_id=job.get("container_id"), pid=job.get("pid")))
         self.store.set_status(job_id, "cancelled", finished_at=self.clock())
@@ -335,7 +341,7 @@ class Service:
     def _owned_job(self, job_id: int, user: str) -> dict[str, Any]:
         job = self.store.get_job(job_id)
         if job is None or (job.get("owner") != user and not is_admin(user, self.cfg)):
-            raise SpecError(f"no job {job_id}")
+            raise SpecError(f"There is no job {job_id}. See your jobs with: saig-job status")
         return job
 
 

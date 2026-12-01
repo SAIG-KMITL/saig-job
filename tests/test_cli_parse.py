@@ -171,7 +171,7 @@ def test_status_table_has_headers(capsys):
     _print_table([{"id": 6, "status": "running", "owner": "alice", "vram": 4, "name": "train"}])
 
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].split() == ["ID", "STATUS", "OWNER", "VRAM", "NAME"]
+    assert lines[0].split() == ["ID", "STATUS", "OWNER", "VRAM", "(GB)", "NAME"]
     assert lines[1].split() == ["6", "running", "alice", "4", "train"]
 
 
@@ -193,8 +193,18 @@ def test_check_prints_plain_summary(capsys, monkeypatch, tmp_path):
 
     job_file = tmp_path / "job.yaml"
     job_file.write_text("command: echo hi\nvram: 4\n")
-    spec = {"name": "my-train", "vram": 4.0, "cpus": 1.0, "mem_gb": 8.0, "timeout_s": 14400}
+    spec = {
+        "name": "my-train",
+        "vram": 4.0,
+        "cpus": 1.0,
+        "mem_gb": 8.0,
+        "timeout_s": 14400,
+        "workdir": "/home/saigtest/gputest",
+        "mounts": ["datasets:/data:ro"],
+    }
     monkeypatch.setattr(cli, "normalize_spec", lambda *args: spec)
+    monkeypatch.setattr(cli, "resolve_mounts", lambda user, mounts, cfg: ["/srv/datasets:/data:ro"])
+    monkeypatch.setattr(cli, "user_home", lambda user: "/home/saigtest")
     monkeypatch.setattr(cli, "_current_user", lambda: "saigtest")
 
     assert cli.cmd_check(None, SimpleNamespace(file=str(job_file)), []) == 0
@@ -204,4 +214,7 @@ def test_check_prints_plain_summary(capsys, monkeypatch, tmp_path):
         "Job:            my-train\n"
         "Uses:           4 GB GPU memory, 1 CPU, 8 GB RAM\n"
         "Time limit:     4 hours\n"
+        "Folder in job:  /home/saigtest/gputest  ->  /work  (read and write)\n"
+        "Home in job:    /home/saigtest  ->  /home/saigtest  (read and write, saved between jobs)\n"
+        "Extra folder:   /srv/datasets -> /data (read only)\n"
     )

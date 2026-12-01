@@ -12,10 +12,10 @@ from typing import Any, Callable
 
 import yaml
 
-from saig_job.config import Config, load_config
+from saig_job.config import Config, format_duration, load_config
 from saig_job.daemon import TERMINAL_STATUSES, SpecError, config_path, normalize_spec
 from saig_job.runner import WORKDIR_TARGET
-from saig_job.users import RO, RW, username_for_uid
+from saig_job.users import RO, RW, resolve_mounts, user_home, username_for_uid
 
 # ============================
 # Config
@@ -26,9 +26,9 @@ SEPARATOR = "--"
 FOLLOW_POLL_S = 1.0
 SOCKET_TIMEOUT_S = 30.0
 RUN_EXAMPLE = "saig-job run --vram 4 -- <command>"
+RUN_SAMPLE = "saig-job run --vram 4 -- python train.py"
 LABEL_WIDTH = 16
-SECONDS_PER_MINUTE = 60
-SECONDS_PER_HOUR = 3600
+NO_ERROR_TEXT = "saig-jobd returned an error with no message. Check its log: journalctl -u saig-jobd -n 20"
 MOUNT_ACCESS = {RO: "read only", RW: "read and write"}
 FOLDER_MODE = "(read and write)"
 HOME_MODE = "(read and write, saved between jobs)"
@@ -95,7 +95,7 @@ def _load_config(path_arg: Path | None) -> Config:
     except FileNotFoundError as err:
         raise CliError(f"no config at {path}; run the installer, or set SAIG_JOB_CONFIG or pass --config") from err
     except ValueError as err:
-        raise CliError(f"bad config {path}: {err}") from err
+        raise CliError(f"bad config {path}: {_one_line(str(err))}") from err
 
 
 def _current_user() -> str:
@@ -128,13 +128,13 @@ def send(cfg: Config, request: dict[str, Any]) -> dict[str, Any]:
     except OSError as err:
         raise CliError(f"saig-jobd did not answer on {cfg.socket_path}: {_one_line(str(err))}") from err
     if not reply:
-        raise CliError("saig-jobd closed the connection without a reply; check its log")
+        raise CliError("saig-jobd closed the connection without answering. Check its log: journalctl -u saig-jobd -n 20")
     return json.loads(reply)
 
 
 def _checked(reply: dict[str, Any]) -> dict[str, Any]:
     if not reply.get("ok"):
-        raise CliError(reply.get("error", "unknown error"))
+        raise CliError(reply.get("error") or NO_ERROR_TEXT)
     return reply
 
 
@@ -142,7 +142,7 @@ def _print_table(rows: list[dict[str, Any]]) -> None:
     if not rows:
         print(f"No jobs yet. Start one with: {RUN_EXAMPLE}")
         return
-    header = ("ID", "STATUS", "OWNER", "VRAM", "NAME")
+    header = ("ID", "STATUS", "OWNER", "VRAM (GB)", "NAME")
     cells = [header] + [
         (str(row.get("id")), str(row.get("status")), str(row.get("owner")), str(row.get("vram")), str(row.get("name")))
         for row in rows
@@ -205,7 +205,7 @@ def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
 
 def build_run_spec(args: argparse.Namespace, tail: list[str]) -> dict[str, Any]:
     if not tail:
-        raise CliError("run needs a command after --, for example: saig-job run --vram 4 -- python train.py")
+        raise CliError(f"Missing command.\nExample: {RUN_SAMPLE}")
     spec: dict[str, Any] = {"command": shlex.join(tail), "vram": args.vram}
     optional = {
         "name": args.name,
@@ -228,21 +228,21 @@ def _label(text: str) -> str:
     return text.ljust(LABEL_WIDTH)
 
 
-def format_duration(seconds: int) -> str:
-    units = (("hour", SECONDS_PER_HOUR), ("minute", SECONDS_PER_MINUTE), ("second", 1))
-    parts = []
-    rest = seconds
-    for name, size in units:
-        count, rest = divmod(rest, size)
-        if count:
-            parts.append(f"{count} {name}{'' if count == 1 else 's'}")
-    return " ".join(parts) or "0 seconds"
-
-
 def format_mount(entry: str) -> str:
     host, target, mode = entry.rsplit(":", 2)
     access = MOUNT_ACCESS[mode]
     return _label("Extra folder:") + f"{host} -> {target} ({access})"
+
+
+def _plan_lines(spec: dict[str, Any], home: str, mounts: list[str], time_note: str = "") -> list[str]:
+    time_limit = " ".join(part for part in (format_duration(spec["timeout_s"]), time_note) if part)
+    lines = [
+        _label("Uses:") + f"{spec['vram']:g} GB GPU memory, {_count(spec['cpus'], 'CPU')}, {spec['mem_gb']:g} GB RAM",
+        _label("Time limit:") + time_limit,
+        _label("Folder in job:") + f"{spec['workdir']}  ->  {WORKDIR_TARGET}  {FOLDER_MODE}",
+        _label("Home in job:") + f"{home}  ->  {home}  {HOME_MODE}",
+    ]
+    return lines + [format_mount(entry) for entry in mounts]
 
 
 def _submit_lines(reply: dict[str, Any]) -> list[str]:
@@ -250,12 +250,8 @@ def _submit_lines(reply: dict[str, Any]) -> list[str]:
     lines = [
         f"Submitted job {job_id}",
         _label("Job:") + f"{reply['name']} (job {job_id})",
-        _label("Uses:") + f"{reply['vram']:g} GB GPU memory, {_count(reply['cpus'], 'CPU')}, {reply['mem_gb']:g} GB RAM",
-        _label("Time limit:") + f"{format_duration(reply['timeout_s'])} (job stops after this)",
-        _label("Folder in job:") + f"{reply['workdir']}  ->  {WORKDIR_TARGET}  {FOLDER_MODE}",
-        _label("Home in job:") + f"{reply['home']}  ->  {reply['home']}  {HOME_MODE}",
     ]
-    lines += [format_mount(entry) for entry in reply["mounts"]]
+    lines += _plan_lines(reply, reply["home"], reply["mounts"], "(job stops after this)")
     lines += [
         _label("Log file:") + reply["log_path"],
         _label("Follow it:") + f"saig-job logs {job_id} -f",
@@ -283,23 +279,25 @@ def cmd_submit(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
 
 def cmd_check(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
     spec = _read_job_file(Path(args.file))
+    user = _current_user()
     try:
-        normalized = normalize_spec(spec, _current_user(), cfg, os.getcwd())
+        normalized = normalize_spec(spec, user, cfg, os.getcwd())
     except SpecError as err:
         raise CliError(str(err)) from err
+    mounts = resolve_mounts(user, normalized["mounts"], cfg)
     print("Job file is OK. It would run like this:")
     print(_label("Job:") + normalized["name"])
-    print(_label("Uses:") + f"{normalized['vram']:g} GB GPU memory, {_count(normalized['cpus'], 'CPU')}, {normalized['mem_gb']:g} GB RAM")
-    print(_label("Time limit:") + format_duration(normalized["timeout_s"]))
+    print("\n".join(_plan_lines(normalized, str(user_home(user)), mounts)))
     return 0
 
 
 def cmd_init(cfg: Config | None, args: argparse.Namespace, tail: list[str]) -> int:
     path = Path.cwd() / JOB_FILE
     if path.exists():
-        raise CliError(f"{JOB_FILE} already exists here")
+        raise CliError(f"{JOB_FILE} already exists here. Edit it, or delete it to start again.")
     path.write_text(JOB_TEMPLATE)
-    print(f"wrote {path}; edit it, then run: saig-job check")
+    print(f"Created {path}.")
+    print("Next: edit it, then run: saig-job check")
     return 0
 
 
@@ -330,7 +328,7 @@ def cmd_logs(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
 
 def cmd_cancel(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
     _checked(send(cfg, {"op": "cancel", "id": args.id}))
-    print(f"cancelled job {args.id}")
+    print(f"Job {args.id} cancelled.")
     return 0
 
 
@@ -356,13 +354,13 @@ def main(argv: list[str] | None = None) -> int:
             print(GUIDE, end="")
             return 0
         if args.command != "run" and tail:
-            raise CliError("only run takes a command after --")
+            raise CliError(f"Only run takes a command after --. Example: {RUN_SAMPLE}")
         if args.command == "init":
             return cmd_init(None, args, tail)
         cfg = _load_config(args.config)
         return COMMANDS[args.command](cfg, args, tail)
     except CliError as err:
-        print(f"saig-job: {_one_line(str(err))}", file=sys.stderr)
+        print(f"saig-job: {err}", file=sys.stderr)
         return 1
 
 
