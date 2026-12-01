@@ -42,6 +42,7 @@ SYSTEM_CONFIG = Path("/etc/saig-job/config.yaml")
 DB_NAME = "saig-job.db"
 SOCKET_MODE = 0o666
 TICK_INTERVAL_S = 1.0
+STATUS_LIMIT = 5
 
 NAME_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}")
 
@@ -294,6 +295,7 @@ class Service:
         self.ops: dict[str, Callable[[dict[str, Any], str], dict[str, Any]]] = {
             "submit": self._submit,
             "status": self._status,
+            "queue": self._queue,
             "gpu": self._gpu,
             "logs": self._logs,
             "cancel": self._cancel,
@@ -353,7 +355,11 @@ class Service:
 
     def _status(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         owner = None if request.get("all") and is_admin(user, self.cfg) else user
-        jobs = self.store.list_jobs(owner)
+        jobs = self.store.list_jobs(owner)[-STATUS_LIMIT:]
+        return _ok(jobs=[_summary(job) for job in jobs])
+
+    def _queue(self, request: dict[str, Any], user: str) -> dict[str, Any]:
+        jobs = self.store.list_jobs(None, ACTIVE_STATUSES)
         return _ok(jobs=[_summary(job) for job in jobs])
 
     def _gpu(self, request: dict[str, Any], user: str) -> dict[str, Any]:

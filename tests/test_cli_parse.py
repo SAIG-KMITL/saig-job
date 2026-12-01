@@ -100,8 +100,6 @@ SUBMIT_OUTPUT = (
     "Home in job:    /home/saigtest  ->  /home/saigtest  (read and write, saved between jobs)\n"
     "Extra folder:   /srv/datasets -> /data (read only)\n"
     "Extra folder:   /home/saigtest/jobs/saigtest/out -> /out (read and write)\n"
-    "Log file:       /home/saigtest/saig-job-6.log\n"
-    "Follow it:      saig-job logs 6 -f\n"
 )
 
 
@@ -115,6 +113,26 @@ def test_submit_prints_job_summary_home_folder_and_follow_line(capsys, monkeypat
     assert cli._submit(SimpleNamespace(), {"command": "echo hi", "vram": 4}, follow=False) == 0
 
     assert capsys.readouterr().out == SUBMIT_OUTPUT
+
+
+def test_submit_output_has_no_log_lines():
+    from saig_job.cli import _submit_lines
+
+    assert not any("Log file" in line or "Follow it" in line for line in _submit_lines(SUBMIT_REPLY))
+
+
+def test_queue_command_parses_without_args():
+    args, _ = parse_args(["queue"])
+
+    assert args.command == "queue"
+
+
+def test_queue_table_shows_owner_and_empty_text(capsys):
+    from saig_job.cli import NO_QUEUE_TEXT, _print_table
+
+    _print_table([], show_owner=True, empty_text=NO_QUEUE_TEXT)
+
+    assert capsys.readouterr().out == "Nothing is queued or running.\n"
 
 
 def test_submit_without_mounts_has_no_extra_folder_line():

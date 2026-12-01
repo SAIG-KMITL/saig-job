@@ -73,7 +73,7 @@ This finds mistakes in [`job.yaml`](job-yaml.md) without running anything. If a 
 saig-job submit -f
 ```
 
-`-f` means "follow": you see the job's messages live. You get a short summary first:
+`-f` means "follow": you see the job's messages live, and the log file path. You get a short summary first:
 
 ```
 Submitted job 6
@@ -82,8 +82,6 @@ Uses:            12 GB GPU memory, 1 CPU, 8 GB RAM
 Time limit:      4 hours (job stops after this)
 Folder in job:   /home/you/my-project  ->  /work  (read and write)
 Home in job:     /home/you  ->  /home/you  (read and write, saved between jobs)
-Log file:        /home/you/saig-job-6.log
-Follow it:       saig-job logs 6 -f
 ```
 
 

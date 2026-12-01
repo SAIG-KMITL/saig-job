@@ -203,3 +203,32 @@ def test_gpu_op_free_gb_never_below_zero(cfg, tmp_path):
     assert reply["jobs_gb"] == 45.0
     assert reply["free_gb"] == 0
     store.close()
+
+
+def op_reply(cfg, store, request, user=USER):
+    service = daemon.Service(cfg, store, runner=None, scheduler=None)
+    return service.dispatch(json.dumps(request).encode(), user)
+
+
+def test_status_op_returns_only_the_last_five_jobs(cfg, tmp_path):
+    store = Store(tmp_path / "saig.db")
+    for _ in range(7):
+        add_job(store, USER, 1, "done")
+
+    reply = op_reply(cfg, store, {"op": "status"})
+
+    assert [job["id"] for job in reply["jobs"]] == [3, 4, 5, 6, 7]
+    store.close()
+
+
+def test_queue_op_lists_queued_and_running_jobs_of_every_user(cfg, tmp_path):
+    store = Store(tmp_path / "saig.db")
+    add_job(store, USER, 4, "running")
+    add_job(store, "bob", 2, "queued")
+    add_job(store, "carol", 1, "done")
+
+    reply = op_reply(cfg, store, {"op": "queue"}, user="dave")
+
+    assert reply["ok"]
+    assert [(job["owner"], job["status"]) for job in reply["jobs"]] == [(USER, "running"), ("bob", "queued")]
+    store.close()

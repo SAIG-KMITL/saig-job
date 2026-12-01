@@ -8,9 +8,10 @@ Back to [README](../README.md). New? Read [Getting started](getting-started.md) 
 |---|---|
 | `saig-job init` | Make a [`job.yaml`](job-yaml.md) template in this folder. |
 | `saig-job check [file]` | Check [`job.yaml`](job-yaml.md) for mistakes. Does not run it. |
-| `saig-job submit [file] [-f]` | Send [`job.yaml`](job-yaml.md) to the queue. `-f` shows the output live. |
+| `saig-job submit [file] [-f]` | Send [`job.yaml`](job-yaml.md) to the queue. `-f` shows the output and the log file path live. |
 | `saig-job run --vram N [options] [-f] -- <command>` | Quick test without a file. Everything after `--` is your command. For real work use [`job.yaml`](job-yaml.md). |
-| `saig-job status [--all]` | List your jobs. Admins can add `--all` to see everyone's jobs. |
+| `saig-job status [--all]` | List your last 5 jobs. Admins can add `--all` to see everyone's last 5. |
+| `saig-job queue` | List all waiting and running jobs, from every user. |
 | `saig-job gpu` | Show how much GPU memory is used, free, and how many jobs wait. |
 | `saig-job logs [ID] [-f]` | Show a job's output. No ID means your newest job. `-f` keeps showing new lines until the job ends. |
 | `saig-job cancel ID` | Stop a waiting or running job. |
@@ -26,6 +27,14 @@ Back to [README](../README.md). New? Read [Getting started](getting-started.md) 
 ID  STATUS   NAME   VRAM (GB)  TIME                 EXIT
 6   running  train  4          1 minute             -
 5   done     eval   2          1 minute 30 seconds  0
+```
+
+`saig-job queue` adds an `OWNER` column so everyone can see who runs what:
+
+```
+ID  STATUS   OWNER  NAME   VRAM (GB)  TIME                 EXIT
+6   running  alice  train  4          1 minute             -
+7   queued   bob    eval   2          -                    -
 ```
 
 `saig-job gpu`:

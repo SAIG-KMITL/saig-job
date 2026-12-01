@@ -39,6 +39,7 @@ RUNNING = "running"
 DONE = "done"
 FAILED = "failed"
 NO_JOBS_TEXT = f"No jobs yet. Start one with: {RUN_EXAMPLE}"
+NO_QUEUE_TEXT = "Nothing is queued or running."
 GPU_BAR_WIDTH = 30
 GPU_BAR_FILL = "#"
 GPU_BAR_EMPTY = "."
@@ -61,7 +62,8 @@ Start here:
   saig-job check                                check job.yaml without running it
 
 See what is happening:
-  saig-job status                               your jobs
+  saig-job status                               your last 5 jobs
+  saig-job queue                                all waiting and running jobs
   saig-job gpu                                  GPU memory in use and free
   saig-job logs                                 output of your newest job
   saig-job logs 12 -f                           output of job 12, follow it live
@@ -214,9 +216,11 @@ def _pad_and_paint(cell: tuple[str, str], width: int) -> str:
     return paint(text.ljust(width), style, sys.stdout)
 
 
-def _print_table(rows: list[dict[str, Any]], show_owner: bool = False, now: float | None = None) -> None:
+def _print_table(
+    rows: list[dict[str, Any]], show_owner: bool = False, now: float | None = None, empty_text: str = NO_JOBS_TEXT
+) -> None:
     if not rows:
-        print(NO_JOBS_TEXT)
+        print(empty_text)
         return
     clock = time.time() if now is None else now
     header = [(name, "") for name in _table_columns(show_owner)]
@@ -268,8 +272,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("init", help=f"write a {JOB_FILE} template here")
 
-    status = sub.add_parser("status", help="list your jobs")
-    status.add_argument("--all", action="store_true", help="admins: list all users' jobs")
+    status = sub.add_parser("status", help="list your last 5 jobs")
+    status.add_argument("--all", action="store_true", help="admins: list all users' last 5 jobs")
+
+    sub.add_parser("queue", help="list all waiting and running jobs, from every user")
 
     sub.add_parser("gpu", help="show GPU memory in use and free")
 
@@ -352,12 +358,7 @@ def _submit_lines(reply: dict[str, Any]) -> list[str]:
         paint(f"Submitted job {job_id}", "bold green", sys.stdout),
         _label("Job:") + f"{reply['name']} (job {job_id})",
     ]
-    lines += _plan_lines(reply, reply["home"], reply["mounts"], "(job stops after this)")
-    lines += [
-        _label("Log file:") + reply["log_path"],
-        _label("Follow it:") + f"saig-job logs {job_id} -f",
-    ]
-    return lines
+    return lines + _plan_lines(reply, reply["home"], reply["mounts"], "(job stops after this)")
 
 
 def _count(number: float, noun: str) -> str:
@@ -438,6 +439,12 @@ def cmd_status(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
     return 0
 
 
+def cmd_queue(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    rows = _checked(send(cfg, {"op": "queue"}))["jobs"]
+    _print_table(rows, show_owner=True, empty_text=NO_QUEUE_TEXT)
+    return 0
+
+
 def cmd_gpu(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
     reply = _checked(send(cfg, {"op": "gpu"}))
     usable = reply["card_gb"] - reply["reserve_gb"]
@@ -479,6 +486,7 @@ COMMANDS: dict[str, Callable[[Config, argparse.Namespace, list[str]], int]] = {
     "submit": cmd_submit,
     "check": cmd_check,
     "status": cmd_status,
+    "queue": cmd_queue,
     "gpu": cmd_gpu,
     "logs": cmd_logs,
     "cancel": cmd_cancel,
