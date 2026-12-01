@@ -1,0 +1,40 @@
+# saig-job config. Every key is optional; the values shown are the defaults.
+
+state_dir: ~/.local/state/saig-job      # sqlite db and logs
+# socket_path: ~/.local/state/saig-job/saig-job.sock
+
+gpu_total_gb: 32.0
+gpu_reserve_gb: 1.0
+gpu_backend: nvidia-smi                 # nvidia-smi | fake
+
+inference_backend: docker               # docker | fake
+inference_container: basalt
+inference_vram_gb: 28.5
+inference_health_url: http://127.0.0.1:8081/health
+idle_grace_s: 60                        # restart inference after the queue is empty this long
+
+fairshare_halflife_s: 3600              # GPU usage decays by half every hour
+watchdog_factor: 1.05                   # kill a job above vram * factor
+
+runner_backend: docker                  # docker | fake
+jobs_root: /srv/saig-jobs               # per-user job dirs: <jobs_root>/<user>/<name>
+
+defaults:
+  image: ubuntu:24.04
+  cpus: 1
+  mem_gb: 8
+  timeout_s: 4h                         # accepts 30m, 4h, 90s or plain seconds
+
+admins: []                              # Linux user names that may manage other users' jobs
+
+default_limits:
+  max_running: 2
+  max_queued: 20
+  max_vram_gb: 31
+  max_timeout_s: 24h
+
+users: {}                               # per-user overrides, any key from default_limits
+
+mount_allowlist: {}                     # name: host path, mounted read-only
+# mount_allowlist:
+#   datasets: /srv/datasets

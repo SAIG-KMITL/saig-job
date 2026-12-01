@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "saig-job"
+version = "0.1.0"
+description = "Fair-share GPU job queue for a shared single-GPU Linux host"
+requires-python = ">=3.14"
+dependencies = ["pyyaml>=6"]
+
+[project.scripts]
+saig-job = "saig_job.cli:main"
+saig-jobd = "saig_job.daemon:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["saig_job"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
