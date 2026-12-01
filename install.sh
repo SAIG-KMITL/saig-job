@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# Install saig-job for every user on this machine. Run from the project folder: sudo ./install.sh
+# Install saig-job for every user on this machine. Run from the project folder: sudo ./install.sh [--yes]
 set -euo pipefail
 
 # ============================
 # Config
 # ============================
-readonly SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
-readonly APP_DIR=/opt/saig-job
-readonly CONFIG_DIR=/etc/saig-job
-readonly CONFIG_FILE="$CONFIG_DIR/config.yaml"
-readonly PROFILE_FILE=/etc/profile.d/saig-job.sh
-readonly UNIT_FILE=/etc/systemd/system/saig-jobd.service
-readonly PYTHON="${PYTHON:-python3}"
+SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_DIR="${APP_DIR:-/opt/saig-job}"
+CONFIG_DIR="${CONFIG_DIR:-/etc/saig-job}"
+CONFIG_FILE="${CONFIG_FILE:-$CONFIG_DIR/config.yaml}"
+PROFILE_FILE="${PROFILE_FILE:-/etc/profile.d/saig-job.sh}"
+UNIT_FILE="${UNIT_FILE:-/etc/systemd/system/saig-jobd.service}"
+PYTHON="${PYTHON:-python3}"
+ASSUME_YES=0
 
 # ============================
 # Helpers
@@ -25,6 +26,23 @@ require_root() {
     fi
 }
 
+# Ask one question. Reads the terminal, so it works through sudo. --yes or no terminal uses the default.
+ask() {
+    local prompt="$1" default="$2" answer
+    if [[ "$ASSUME_YES" -eq 1 || ! -t 0 ]]; then
+        printf '%s\n' "$default"
+        return
+    fi
+    read -r -p "$prompt [$default]: " answer </dev/tty
+    printf '%s\n' "${answer:-$default}"
+}
+
+# Set one top-level key in the config file, keeping the rest of the file.
+set_key() {
+    local key="$1" value="$2"
+    sed -i "s|^${key}:.*|${key}: ${value}|" "$CONFIG_FILE"
+}
+
 copy_app() {
     log "Copying project to $APP_DIR"
     rm -rf "$APP_DIR"
@@ -34,7 +52,7 @@ copy_app() {
 }
 
 build_venv() {
-    log "Building Python environment in $APP_DIR/.venv"
+    log "Building Python environment in $APP_DIR/.venv (using $PYTHON)"
     "$PYTHON" -m venv "$APP_DIR/.venv"
     "$APP_DIR/.venv/bin/pip" install -q --upgrade pip
     "$APP_DIR/.venv/bin/pip" install -q "$APP_DIR"
@@ -50,10 +68,24 @@ install_config() {
     install -d "$CONFIG_DIR"
     if [[ -f "$CONFIG_FILE" ]]; then
         log "Keeping existing $CONFIG_FILE"
-    else
-        log "Writing $CONFIG_FILE (edit it for this machine)"
-        install -m 644 "$APP_DIR/config.yaml" "$CONFIG_FILE"
+        return
     fi
+    log "Setting up $CONFIG_FILE for this machine"
+    install -m 644 "$APP_DIR/config.yaml" "$CONFIG_FILE"
+    configure_machine
+}
+
+# Questions that differ between machines. Each answer is written into the config.
+configure_machine() {
+    set_key state_dir "$(ask 'Folder for queue state and logs' '/srv/saig-data/state')"
+    set_key jobs_root "$(ask 'Folder for user job folders' '/srv/saig-data/jobs')"
+    set_key gpu_total_gb "$(ask 'GPU memory in GB' '32.0')"
+    set_key gpu_backend "$(ask 'GPU check (nvidia-smi or fake for testing)' 'nvidia-smi')"
+    set_key inference_backend "$(ask 'Inference control (docker or fake)' 'docker')"
+    set_key inference_container "$(ask 'Inference container name' 'basalt')"
+    set_key inference_health_url "$(ask 'Inference health URL' 'http://127.0.0.1:8081/health')"
+    set_key runner_backend "$(ask 'Job runner (docker or fake)' 'docker')"
+    set_key admins "[$(ask 'Admin Linux users, comma separated (may be empty)' '')]"
 }
 
 install_profile() {
@@ -93,6 +125,9 @@ print_next() {
 # Entry point
 # ============================
 main() {
+    if [[ "${1:-}" == "--yes" ]]; then
+        ASSUME_YES=1
+    fi
     require_root
     copy_app
     build_venv
