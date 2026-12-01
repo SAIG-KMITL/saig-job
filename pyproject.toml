@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "saig-job"
 version = "0.1.0"
 description = "Fair-share GPU job queue for a shared single-GPU Linux host"
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = ["pyyaml>=6"]
 
 [project.scripts]
