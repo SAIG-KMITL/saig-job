@@ -74,21 +74,72 @@ def test_run_has_no_image_option():
         parse_args(["run", "--vram", "4", "--image", "my:1", "--", "echo", "hi"])
 
 
-def test_submit_prints_job_id_log_path_and_follow_line(capsys, monkeypatch):
+SUBMIT_REPLY = {
+    "ok": True,
+    "id": 6,
+    "name": "my-train",
+    "vram": 4,
+    "cpus": 1,
+    "mem_gb": 8,
+    "timeout_s": 14400,
+    "workdir": "/home/saigtest/gputest",
+    "home": "/home/saigtest",
+    "log_path": "/home/saigtest/saig-job-6.log",
+    "mounts": [
+        "/srv/datasets:/data:ro",
+        "/home/saigtest/jobs/saigtest/out:/out:rw",
+    ],
+}
+
+SUBMIT_OUTPUT = (
+    "Submitted job 6\n"
+    "Job:            my-train (job 6)\n"
+    "Uses:           4 GB GPU memory, 1 CPU, 8 GB RAM\n"
+    "Time limit:     4 hours (job stops after this)\n"
+    "Folder in job:  /home/saigtest/gputest  ->  /work  (read and write)\n"
+    "Home in job:    /home/saigtest  ->  /home/saigtest  (read and write, saved between jobs)\n"
+    "Extra folder:   /srv/datasets -> /data (read only)\n"
+    "Extra folder:   /home/saigtest/jobs/saigtest/out -> /out (read and write)\n"
+    "Log file:       /home/saigtest/saig-job-6.log\n"
+    "Follow it:      saig-job logs 6 -f\n"
+)
+
+
+def test_submit_prints_job_summary_home_folder_and_follow_line(capsys, monkeypatch):
     from types import SimpleNamespace
 
     from saig_job import cli
 
-    log_path = "/home/saigtest/saig-job-6.log"
-    monkeypatch.setattr(cli, "send", lambda cfg, request: {"ok": True, "id": 6, "log_path": log_path})
+    monkeypatch.setattr(cli, "send", lambda cfg, request: SUBMIT_REPLY)
 
     assert cli._submit(SimpleNamespace(), {"command": "echo hi", "vram": 4}) == 0
 
-    assert capsys.readouterr().out == (
-        "Submitted job 6\n"
-        f"Log file:   {log_path}\n"
-        "Follow it:  saig-job logs 6 -f\n"
-    )
+    assert capsys.readouterr().out == SUBMIT_OUTPUT
+
+
+def test_submit_without_mounts_has_no_extra_folder_line():
+    from saig_job.cli import _submit_lines
+
+    lines = _submit_lines({**SUBMIT_REPLY, "mounts": []})
+
+    assert not any(line.startswith("Extra folder") for line in lines)
+
+
+@pytest.mark.parametrize(
+    ("seconds", "text"),
+    [
+        (14400, "4 hours"),
+        (5400, "1 hour 30 minutes"),
+        (3600, "1 hour"),
+        (1800, "30 minutes"),
+        (90, "1 minute 30 seconds"),
+        (0, "0 seconds"),
+    ],
+)
+def test_format_duration(seconds, text):
+    from saig_job.cli import format_duration
+
+    assert format_duration(seconds) == text
 
 
 def test_logs_prints_log_file_header_to_stderr_and_data_to_stdout(capsys, monkeypatch):

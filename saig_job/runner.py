@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import IO, TYPE_CHECKING, Protocol
 
 from saig_job.log import get_logger
-from saig_job.users import chown_to_owner
+from saig_job.users import chown_to_owner, owner_ids, user_home
 
 if TYPE_CHECKING:
     from saig_job.config import Config, JobDefaults
@@ -82,14 +82,20 @@ def build_run_command(
 ) -> list[str]:
     cpus = job.get("cpus") or defaults.cpus
     mem_gb = job.get("mem") or defaults.mem_gb
+    owner = job["owner"]
+    uid, gid = owner_ids(owner)
+    home = user_home(owner)
     cmd = [
         DOCKER, "run", "--rm",
         "--gpus", GPU_DEVICE,
         "--cpus", f"{cpus:g}",
         "--memory", f"{mem_gb:g}g",
         "--name", name,
+        "--user", f"{uid}:{gid}",
         "-v", f"{workdir}:{WORKDIR_TARGET}",
         "-w", WORKDIR_TARGET,
+        "-v", f"{home}:{home}",
+        "-e", f"HOME={home}",
     ]
     for mount in mounts:
         cmd += ["-v", mount]

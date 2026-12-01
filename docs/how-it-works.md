@@ -26,7 +26,7 @@ flowchart LR
    - picks the next jobs by fair share,
    - stops inference when the first job starts,
    - starts inference again after the queue has been empty for `idle_grace_s`.
-5. The runner starts the container with `docker run --gpus device=0 --cpus N --memory MG`. The daemon's timeout handles `timeout`.
+5. The runner starts the container with `docker run --gpus device=0 --cpus N --memory MG --user UID:GID`. The job runs as the owner's Linux user. Two mounts are added: the current folder at `/work`, and the owner's home folder at the same path inside the container, with `HOME` set to it. The home mount keeps caches such as `~/.cache` and `pip install --user` between jobs. The daemon's timeout handles `timeout`.
 
 ## Fair share
 

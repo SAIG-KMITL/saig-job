@@ -84,9 +84,13 @@ def job_log_path(owner: str, job_id: int) -> Path:
     return home / LOG_NAME_FORMAT.format(job_id=job_id)
 
 
-def chown_to_owner(path: Path, owner: str) -> None:
+def owner_ids(owner: str) -> tuple[int, int]:
     account = pwd.getpwnam(owner)
-    os.chown(path, account.pw_uid, account.pw_gid)
+    return account.pw_uid, account.pw_gid
+
+
+def chown_to_owner(path: Path, owner: str) -> None:
+    os.chown(path, *owner_ids(owner))
 
 
 def peer_uid(conn: socket.socket) -> int:

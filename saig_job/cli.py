@@ -14,7 +14,8 @@ import yaml
 
 from saig_job.config import Config, load_config
 from saig_job.daemon import TERMINAL_STATUSES, SpecError, config_path, normalize_spec
-from saig_job.users import username_for_uid
+from saig_job.runner import WORKDIR_TARGET
+from saig_job.users import RO, RW, username_for_uid
 
 # ============================
 # Config
@@ -25,8 +26,20 @@ SEPARATOR = "--"
 FOLLOW_POLL_S = 1.0
 SOCKET_TIMEOUT_S = 30.0
 RUN_EXAMPLE = "saig-job run --vram 4 -- <command>"
-GUIDE = """\
+LABEL_WIDTH = 16
+SECONDS_PER_MINUTE = 60
+SECONDS_PER_HOUR = 3600
+MOUNT_ACCESS = {RO: "read only", RW: "read and write"}
+FOLDER_MODE = "(read and write)"
+HOME_MODE = "(read and write, saved between jobs)"
+IN_JOB_NOTE = (
+    f"Inside a job, your current folder is at {WORKDIR_TARGET} and your home folder is at the same path, "
+    "so caches such as ~/.cache and pip install --user are kept between jobs."
+)
+GUIDE = f"""\
 saig-job runs your jobs on the shared GPU.
+
+{IN_JOB_NOTE}
 
 Start here:
   saig-job run --vram 4 -- python3 train.py    run one command (4 GB of GPU memory)
@@ -145,7 +158,10 @@ def _print_table(rows: list[dict[str, Any]]) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="saig-job", description="Run GPU jobs on the shared card.")
+    parser = argparse.ArgumentParser(
+        prog="saig-job",
+        description=f"Run GPU jobs on the shared card. {IN_JOB_NOTE}",
+    )
     parser.add_argument("--config", type=Path, default=None, help="config file (or set SAIG_JOB_CONFIG)")
     sub = parser.add_subparsers(dest="command")
 
@@ -208,12 +224,52 @@ def build_run_spec(args: argparse.Namespace, tail: list[str]) -> dict[str, Any]:
 # ============================
 
 
+def _label(text: str) -> str:
+    return text.ljust(LABEL_WIDTH)
+
+
+def format_duration(seconds: int) -> str:
+    units = (("hour", SECONDS_PER_HOUR), ("minute", SECONDS_PER_MINUTE), ("second", 1))
+    parts = []
+    rest = seconds
+    for name, size in units:
+        count, rest = divmod(rest, size)
+        if count:
+            parts.append(f"{count} {name}{'' if count == 1 else 's'}")
+    return " ".join(parts) or "0 seconds"
+
+
+def format_mount(entry: str) -> str:
+    host, target, mode = entry.rsplit(":", 2)
+    access = MOUNT_ACCESS[mode]
+    return _label("Extra folder:") + f"{host} -> {target} ({access})"
+
+
+def _submit_lines(reply: dict[str, Any]) -> list[str]:
+    job_id = reply["id"]
+    lines = [
+        f"Submitted job {job_id}",
+        _label("Job:") + f"{reply['name']} (job {job_id})",
+        _label("Uses:") + f"{reply['vram']:g} GB GPU memory, {_count(reply['cpus'], 'CPU')}, {reply['mem_gb']:g} GB RAM",
+        _label("Time limit:") + f"{format_duration(reply['timeout_s'])} (job stops after this)",
+        _label("Folder in job:") + f"{reply['workdir']}  ->  {WORKDIR_TARGET}  {FOLDER_MODE}",
+        _label("Home in job:") + f"{reply['home']}  ->  {reply['home']}  {HOME_MODE}",
+    ]
+    lines += [format_mount(entry) for entry in reply["mounts"]]
+    lines += [
+        _label("Log file:") + reply["log_path"],
+        _label("Follow it:") + f"saig-job logs {job_id} -f",
+    ]
+    return lines
+
+
+def _count(number: float, noun: str) -> str:
+    return f"{number:g} {noun}" if number == 1 else f"{number:g} {noun}s"
+
+
 def _submit(cfg: Config, spec: Any) -> int:
     reply = _checked(send(cfg, {"op": "submit", "spec": spec, "workdir": os.getcwd()}))
-    job_id = reply["id"]
-    print(f"Submitted job {job_id}")
-    print(f"Log file:   {reply['log_path']}")
-    print(f"Follow it:  saig-job logs {job_id} -f")
+    print("\n".join(_submit_lines(reply)))
     return 0
 
 

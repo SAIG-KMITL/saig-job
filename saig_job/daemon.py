@@ -291,7 +291,18 @@ class Service:
             raise SpecError(f"you already have {len(queued)} queued jobs; your limit is {limits.max_queued}")
         job_id = self.store.add_job(user, spec)
         LOG.info("job %d queued for %s: %s", job_id, user, spec["name"])
-        return _ok(id=job_id, log_path=str(job_log(user, job_id)))
+        return _ok(
+            id=job_id,
+            log_path=str(job_log(user, job_id)),
+            workdir=spec["workdir"],
+            home=str(user_home(user)),
+            name=spec["name"],
+            vram=spec["vram"],
+            cpus=spec["cpus"],
+            mem_gb=spec["mem_gb"],
+            timeout_s=spec["timeout_s"],
+            mounts=resolve_mounts(user, spec["mounts"], self.cfg),
+        )
 
     def _check(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         spec = normalize_spec(request.get("spec"), user, self.cfg, _workdir(request))

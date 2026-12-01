@@ -197,7 +197,7 @@ def test_make_inference_controller_builds_command_controller():
 
 
 def test_build_run_command_exact_list(tmp_path):
-    job = {"id": 3, "command": "python train.py --epochs 20", "cpus": 2, "mem": 6}
+    job = {"id": 3, "owner": OWNER, "command": "python train.py --epochs 20", "cpus": 2, "mem": 6}
     cmd = build_run_command(job, tmp_path, ["/host/data:/data:ro"], DEFAULTS, "saigjob-3")
     assert cmd == [
         "docker", "run", "--rm",
@@ -205,31 +205,43 @@ def test_build_run_command_exact_list(tmp_path):
         "--cpus", "2",
         "--memory", "6g",
         "--name", "saigjob-3",
+        "--user", f"{OWNER_ACCOUNT.pw_uid}:{OWNER_ACCOUNT.pw_gid}",
         "-v", f"{tmp_path}:/work",
         "-w", "/work",
+        "-v", f"{OWNER_HOME}:{OWNER_HOME}",
+        "-e", f"HOME={OWNER_HOME}",
         "-v", "/host/data:/data:ro",
         "base:latest",
         "python", "train.py", "--epochs", "20",
     ]
 
 
+def test_build_run_command_runs_as_owner_with_home_mounted_at_same_path(tmp_path):
+    cmd = build_run_command({"id": 7, "owner": OWNER, "command": "true"}, tmp_path, [], DEFAULTS, "saigjob-7")
+    assert cmd[cmd.index("--user") + 1] == f"{OWNER_ACCOUNT.pw_uid}:{OWNER_ACCOUNT.pw_gid}"
+    assert f"{OWNER_HOME}:{OWNER_HOME}" in cmd
+    assert f"HOME={OWNER_HOME}" in cmd
+    assert cmd[cmd.index("-w") + 1] == "/work"
+    assert f"{tmp_path}:/work" in cmd
+
+
 def test_build_run_command_removes_container_when_it_ends(tmp_path):
-    cmd = build_run_command({"id": 5, "command": "true"}, tmp_path, [], DEFAULTS, "saigjob-5")
+    cmd = build_run_command({"id": 5, "owner": OWNER, "command": "true"}, tmp_path, [], DEFAULTS, "saigjob-5")
     assert cmd[:3] == ["docker", "run", "--rm"]
 
 
 def test_build_run_command_ignores_job_image(tmp_path):
-    job = {"id": 6, "command": "true", "image": "evil:1"}
+    job = {"id": 6, "owner": OWNER, "command": "true", "image": "evil:1"}
     cmd = build_run_command(job, tmp_path, [], DEFAULTS, "saigjob-6")
     assert "evil:1" not in cmd and "base:latest" in cmd
 
 
 def test_build_run_command_uses_defaults_and_env(tmp_path):
-    job = {"id": 4, "command": "echo 'hi there'", "env": {"WANDB_MODE": "offline"}}
+    job = {"id": 4, "owner": OWNER, "command": "echo 'hi there'", "env": {"WANDB_MODE": "offline"}}
     cmd = build_run_command(job, tmp_path, [], DEFAULTS, "saigjob-4")
     assert "--cpus" in cmd and cmd[cmd.index("--cpus") + 1] == "1"
     assert cmd[cmd.index("--memory") + 1] == "4g"
-    assert cmd[cmd.index("-e") + 1] == "WANDB_MODE=offline"
+    assert cmd[cmd.index("WANDB_MODE=offline") - 1] == "-e"
     assert cmd[cmd.index("base:latest") + 1 :] == ["echo", "hi there"]
 
 
@@ -253,6 +265,8 @@ def popen_recorder(procs: list[FakePopen]):
 
 
 OWNER = pwd.getpwuid(os.getuid()).pw_name
+OWNER_ACCOUNT = pwd.getpwnam(OWNER)
+OWNER_HOME = Path(OWNER_ACCOUNT.pw_dir).resolve()
 
 
 def job_in(home: Path, job_id: int) -> dict:

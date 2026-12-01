@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -105,4 +106,26 @@ def test_submit_reply_includes_log_path_from_owner_home(cfg, home, tmp_path):
 
     assert reply["ok"]
     assert reply["log_path"] == str(home / f"saig-job-{reply['id']}.log")
+    assert reply["workdir"] == str(home.resolve())
+    assert reply["home"] == str(home.resolve())
+    assert reply["name"] == home.name
+    assert reply["vram"] == 4.0
+    assert reply["cpus"] == 1.0
+    assert reply["mem_gb"] == 8.0
+    assert reply["timeout_s"] == 14400
+    assert reply["mounts"] == []
+    store.close()
+
+
+def test_submit_reply_resolves_job_file_mounts(cfg, home, tmp_path):
+    (cfg.jobs_root / USER).mkdir(parents=True)
+    store = Store(tmp_path / "saig.db")
+    service = daemon.Service(cfg, store, runner=None, scheduler=None)
+    spec = {"command": "echo hi", "vram": 4, "mounts": ["out:/out"]}
+    request = {"op": "submit", "spec": spec, "workdir": str(home)}
+
+    reply = service.dispatch(json.dumps(request).encode(), USER)
+
+    assert reply["ok"]
+    assert reply["mounts"] == [f"{cfg.jobs_root / USER / 'out'}:/out:rw"]
     store.close()
