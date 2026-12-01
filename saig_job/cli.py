@@ -15,6 +15,7 @@ import yaml
 from saig_job.color import paint, status_style
 from saig_job.config import Config, format_duration, load_config
 from saig_job.daemon import TERMINAL_STATUSES, SpecError, config_path, normalize_spec
+from saig_job.notebook import REQUIREMENTS_FILE
 from saig_job.runner import WORKDIR_TARGET
 from saig_job.users import RO, RW, resolve_mounts, user_home, username_for_uid
 
@@ -70,8 +71,9 @@ See what is happening:
 Add --help after any command for its options.
 """
 JOB_TEMPLATE = """\
-# Only command and vram are required. Run "saig-job check" to validate.
-command: echo hello
+# Only vram and one of notebook / command are required. Run "saig-job check" to validate.
+notebook: train.ipynb        # runs the notebook top to bottom
+# command: python train.py   # or run a command instead
 vram: 4
 # name: my-train          # default is the folder name
 # cpus: 1
@@ -325,6 +327,14 @@ def format_mount(entry: str) -> str:
     return _label("Extra folder:") + f"{host} -> {target} ({access})"
 
 
+def _notebook_line(spec: dict[str, Any]) -> list[str]:
+    if not spec.get("notebook"):
+        return []
+    has_requirements = (Path(spec["workdir"]) / REQUIREMENTS_FILE).is_file()
+    note = f" (packages from {REQUIREMENTS_FILE} installed first)" if has_requirements else ""
+    return [_label("Notebook:") + f"{spec['notebook']}{note}"]
+
+
 def _plan_lines(spec: dict[str, Any], home: str, mounts: list[str], time_note: str = "") -> list[str]:
     time_limit = " ".join(part for part in (format_duration(spec["timeout_s"]), time_note) if part)
     lines = [
@@ -333,7 +343,7 @@ def _plan_lines(spec: dict[str, Any], home: str, mounts: list[str], time_note: s
         _label("Folder in job:") + f"{spec['workdir']}  ->  {WORKDIR_TARGET}  {FOLDER_MODE}",
         _label("Home in job:") + f"{home}  ->  {home}  {HOME_MODE}",
     ]
-    return lines + [format_mount(entry) for entry in mounts]
+    return lines + _notebook_line(spec) + [format_mount(entry) for entry in mounts]
 
 
 def _submit_lines(reply: dict[str, Any]) -> list[str]:

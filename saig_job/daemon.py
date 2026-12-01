@@ -15,6 +15,7 @@ from saig_job.config import Config, format_duration, load_config, parse_duration
 from saig_job.gpu import make_gpu_backend
 from saig_job.inference import make_inference_controller
 from saig_job.log import get_logger
+from saig_job.notebook import NOTEBOOK_SUFFIX, notebook_command
 from saig_job.runner import Runner, RunHandle, make_runner
 from saig_job.scheduler import Scheduler
 from saig_job.store import Store
@@ -49,7 +50,7 @@ DONE_STATUSES = ("done", "failed", "cancelled")
 NOTHING_TO_CANCEL = ". Nothing to cancel."
 TERMINAL_STATUSES = ("done", "failed", "cancelled", "killed", "timeout")
 SUMMARY_KEYS = ("id", "owner", "name", "status", "vram", "exit_code", "started_at", "finished_at")
-SPEC_KEYS = frozenset({"name", "command", "vram", "cpus", "mem", "timeout", "mounts", "env"})
+SPEC_KEYS = frozenset({"name", "command", "notebook", "vram", "cpus", "mem", "timeout", "mounts", "env"})
 IMAGE_KEY = "image"
 IMAGE_ERROR = "image is set by the admin in the config; remove the image line"
 FAKE_SPEC_KEYS = frozenset({"fake_duration_s"})
@@ -103,6 +104,31 @@ def _command(raw: dict[str, Any]) -> str:
     if not isinstance(command, str) or not command.strip():
         raise SpecError("command is required, for example command: python train.py")
     return command
+
+
+def _notebook(raw: dict[str, Any], workdir: Path) -> str:
+    value = raw["notebook"]
+    if not isinstance(value, str) or not value.endswith(NOTEBOOK_SUFFIX):
+        raise SpecError("notebook must be a .ipynb file, for example notebook: train.ipynb")
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        raise SpecError("notebook must be a path inside this folder, like train.ipynb or nb/train.ipynb")
+    if not (workdir / path).is_file():
+        raise SpecError(f"notebook {value} not found in {workdir}")
+    return value
+
+
+def _run_target(raw: dict[str, Any], workdir: Path) -> dict[str, Any]:
+    has_command = raw.get("command") is not None
+    has_notebook = raw.get("notebook") is not None
+    if has_command and has_notebook:
+        raise SpecError("set command or notebook, not both")
+    if has_notebook:
+        path = _notebook(raw, workdir)
+        return {"notebook": path, "command": notebook_command(path)}
+    if not has_command:
+        raise SpecError("set command or notebook, for example notebook: train.ipynb")
+    return {"command": _command(raw)}
 
 
 def _vram(raw: dict[str, Any], user: str, cfg: Config) -> float:
@@ -163,16 +189,17 @@ def normalize_spec(raw: Any, user: str, cfg: Config, workdir: str) -> dict[str, 
     unknown = sorted(set(raw) - allowed)
     if unknown:
         raise SpecError(f"unknown field {', '.join(unknown)}; allowed fields are {', '.join(sorted(allowed))}")
+    checked_workdir = _checked_workdir(workdir, user, cfg)
     spec: dict[str, Any] = {
         "name": _name(raw, workdir),
-        "command": _command(raw),
+        **_run_target(raw, Path(checked_workdir)),
         "vram": _vram(raw, user, cfg),
         "cpus": _number(raw.get("cpus", cfg.defaults.cpus), "cpus"),
         "mem_gb": _number(raw.get("mem", cfg.defaults.mem_gb), "mem"),
         "timeout_s": _timeout(raw, user, cfg),
         "mounts": _mounts(raw, user, cfg),
         "env": _env(raw),
-        "workdir": _checked_workdir(workdir, user, cfg),
+        "workdir": checked_workdir,
     }
     if "fake_duration_s" in raw:
         spec["fake_duration_s"] = _number(raw["fake_duration_s"], "fake_duration_s")
@@ -312,6 +339,7 @@ class Service:
             workdir=spec["workdir"],
             home=str(user_home(user)),
             name=spec["name"],
+            notebook=spec.get("notebook"),
             vram=spec["vram"],
             cpus=spec["cpus"],
             mem_gb=spec["mem_gb"],
