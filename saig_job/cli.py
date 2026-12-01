@@ -1,0 +1,278 @@
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shlex
+import socket
+import sys
+import time
+from pathlib import Path
+from typing import Any, Callable
+
+import yaml
+
+from saig_job.config import Config, load_config
+from saig_job.daemon import TERMINAL_STATUSES, SpecError, config_path, normalize_spec
+from saig_job.users import username_for_uid
+
+# ============================
+# Config
+# ============================
+
+JOB_FILE = "job.yaml"
+SEPARATOR = "--"
+FOLLOW_POLL_S = 1.0
+SOCKET_TIMEOUT_S = 30.0
+JOB_TEMPLATE = """\
+# Only command and vram are required. Run "saig-job check" to validate.
+command: echo hello
+vram: 4
+# name: my-train          # default is the folder name
+# image: my-train:latest  # default from the config
+# cpus: 1
+# mem: 6                  # GB
+# timeout: 4h             # 30m, 4h, 90s
+# mounts: ["datasets:/data:ro"]
+# env: {WANDB_MODE: offline}
+"""
+
+# ============================
+# Types
+# ============================
+
+
+class CliError(Exception):
+    pass
+
+
+# ============================
+# Helpers
+# ============================
+
+
+def _env_pair(text: str) -> tuple[str, str]:
+    if "=" not in text:
+        raise argparse.ArgumentTypeError(f"env must look like KEY=VALUE, got {text!r}")
+    key, value = text.split("=", 1)
+    return key, value
+
+
+def _load_config(path_arg: Path | None) -> Config:
+    path = config_path(path_arg)
+    try:
+        return load_config(path)
+    except FileNotFoundError as err:
+        raise CliError(f"no config at {path}; set SAIG_JOB_CONFIG or pass --config") from err
+    except ValueError as err:
+        raise CliError(f"bad config {path}: {err}") from err
+
+
+def _current_user() -> str:
+    return username_for_uid(os.getuid())
+
+
+def _read_job_file(path: Path) -> Any:
+    if not path.is_file():
+        raise CliError(f"no {path.name} here; run: saig-job init")
+    try:
+        return yaml.safe_load(path.read_text())
+    except yaml.YAMLError as err:
+        raise CliError(f"{path} is not valid YAML: {err}") from err
+
+
+def send(cfg: Config, request: dict[str, Any]) -> dict[str, Any]:
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+            conn.settimeout(SOCKET_TIMEOUT_S)
+            conn.connect(str(cfg.socket_path))
+            conn.sendall(json.dumps(request).encode() + b"\n")
+            with conn.makefile("rb") as reader:
+                reply = reader.readline()
+    except (FileNotFoundError, ConnectionRefusedError) as err:
+        raise CliError(f"saig-jobd is not running (no socket at {cfg.socket_path})") from err
+    return json.loads(reply)
+
+
+def _checked(reply: dict[str, Any]) -> dict[str, Any]:
+    if not reply.get("ok"):
+        raise CliError(reply.get("error", "unknown error"))
+    return reply
+
+
+def _print_table(rows: list[dict[str, Any]]) -> None:
+    header = ("ID", "STATUS", "OWNER", "VRAM", "NAME")
+    cells = [header] + [
+        (str(row.get("id")), str(row.get("status")), str(row.get("owner")), str(row.get("vram")), str(row.get("name")))
+        for row in rows
+    ]
+    widths = [max(len(line[column]) for line in cells) for column in range(len(header))]
+    for line in cells:
+        print("  ".join(value.ljust(width) for value, width in zip(line, widths)).rstrip())
+
+
+# ============================
+# Parsing
+# ============================
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="saig-job", description="Run GPU jobs on the shared card.")
+    parser.add_argument("--config", type=Path, default=None, help="config file (default: $SAIG_JOB_CONFIG or ~/.config/saig-job/config.yaml)")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="run a command as a job: saig-job run --vram 4 -- python train.py")
+    run.add_argument("--vram", type=float, required=True, help="GPU memory in GB")
+    run.add_argument("--name", help="job name")
+    run.add_argument("--image", help="Docker image")
+    run.add_argument("--cpus", type=float, help="CPU count")
+    run.add_argument("--mem", type=float, help="RAM in GB")
+    run.add_argument("--timeout", help="time limit, like 30m, 4h or 90s")
+    run.add_argument("--mount", dest="mounts", action="append", help="NAME:/container/path[:ro], repeatable")
+    run.add_argument("--env", action="append", type=_env_pair, help="KEY=VALUE, repeatable")
+
+    sub.add_parser("submit", help=f"submit {JOB_FILE} from this folder").add_argument("file", nargs="?", default=JOB_FILE)
+    sub.add_parser("init", help=f"write a {JOB_FILE} template here")
+
+    status = sub.add_parser("status", help="list your jobs")
+    status.add_argument("--all", action="store_true", help="admins: list all users' jobs")
+
+    logs = sub.add_parser("logs", help="show a job's output")
+    logs.add_argument("id", type=int)
+    logs.add_argument("-f", "--follow", action="store_true", help="keep reading until the job ends")
+
+    cancel = sub.add_parser("cancel", help="cancel a queued or running job")
+    cancel.add_argument("id", type=int)
+
+    sub.add_parser("check", help=f"validate {JOB_FILE} without submitting").add_argument("file", nargs="?", default=JOB_FILE)
+    return parser
+
+
+def _split_at_separator(argv: list[str]) -> tuple[list[str], list[str]]:
+    if SEPARATOR not in argv:
+        return argv, []
+    index = argv.index(SEPARATOR)
+    return argv[:index], argv[index + 1 :]
+
+
+def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
+    head, tail = _split_at_separator(argv)
+    return build_parser().parse_args(head), tail
+
+
+def build_run_spec(args: argparse.Namespace, tail: list[str]) -> dict[str, Any]:
+    if not tail:
+        raise CliError("run needs a command after --, for example: saig-job run --vram 4 -- python train.py")
+    spec: dict[str, Any] = {"command": shlex.join(tail), "vram": args.vram}
+    optional = {
+        "name": args.name,
+        "image": args.image,
+        "cpus": args.cpus,
+        "mem": args.mem,
+        "timeout": args.timeout,
+        "mounts": args.mounts,
+        "env": dict(args.env) if args.env else None,
+    }
+    spec.update({key: value for key, value in optional.items() if value is not None})
+    return spec
+
+
+# ============================
+# Main logic
+# ============================
+
+
+def _submit(cfg: Config, spec: Any) -> int:
+    reply = _checked(send(cfg, {"op": "submit", "spec": spec, "workdir": os.getcwd()}))
+    print(f"submitted job {reply['id']}; follow it with: saig-job logs {reply['id']} -f")
+    return 0
+
+
+def cmd_run(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    return _submit(cfg, build_run_spec(args, tail))
+
+
+def cmd_submit(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    return _submit(cfg, _read_job_file(Path(args.file)))
+
+
+def cmd_check(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    spec = _read_job_file(Path(args.file))
+    try:
+        normalized = normalize_spec(spec, _current_user(), cfg, os.getcwd())
+    except SpecError as err:
+        raise CliError(str(err)) from err
+    print(
+        f"ok: {normalized['name']} uses {normalized['vram']:g} GB VRAM, {normalized['cpus']:g} CPUs, "
+        f"{normalized['mem_gb']:g} GB RAM, timeout {normalized['timeout_s']}s"
+    )
+    return 0
+
+
+def cmd_init(cfg: Config | None, args: argparse.Namespace, tail: list[str]) -> int:
+    path = Path.cwd() / JOB_FILE
+    if path.exists():
+        raise CliError(f"{JOB_FILE} already exists here")
+    path.write_text(JOB_TEMPLATE)
+    print(f"wrote {path}; edit it, then run: saig-job check")
+    return 0
+
+
+def cmd_status(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    reply = _checked(send(cfg, {"op": "status", "all": args.all}))
+    _print_table(reply["jobs"])
+    return 0
+
+
+def cmd_logs(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    offset = 0
+    while True:
+        reply = _checked(send(cfg, {"op": "logs", "id": args.id, "offset": offset}))
+        sys.stdout.write(reply["data"])
+        sys.stdout.flush()
+        offset = reply["offset"]
+        if not args.follow:
+            return 0
+        if not reply["data"]:
+            if reply["status"] in TERMINAL_STATUSES:
+                return 0
+            time.sleep(FOLLOW_POLL_S)
+
+
+def cmd_cancel(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    _checked(send(cfg, {"op": "cancel", "id": args.id}))
+    print(f"cancelled job {args.id}")
+    return 0
+
+
+COMMANDS: dict[str, Callable[[Config, argparse.Namespace, list[str]], int]] = {
+    "run": cmd_run,
+    "submit": cmd_submit,
+    "check": cmd_check,
+    "status": cmd_status,
+    "logs": cmd_logs,
+    "cancel": cmd_cancel,
+}
+
+# ============================
+# Entry point
+# ============================
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    try:
+        args, tail = parse_args(argv)
+        if args.command != "run" and tail:
+            raise CliError("only run takes a command after --")
+        if args.command == "init":
+            return cmd_init(None, args, tail)
+        cfg = _load_config(args.config)
+        return COMMANDS[args.command](cfg, args, tail)
+    except CliError as err:
+        print(f"saig-job: {err}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

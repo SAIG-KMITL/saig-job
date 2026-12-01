@@ -1,0 +1,17 @@
+[Unit]
+Description=saig-job GPU job daemon
+After=network-online.target docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+# Replace the paths with your install: the venv that has saig-job, and the config file.
+ExecStart=/opt/saig-job/.venv/bin/saig-jobd --config /etc/saig-job/config.yaml
+Restart=on-failure
+User=saig-job
+Group=saig-job
+SupplementaryGroups=docker
+StateDirectory=saig-job
+
+[Install]
+WantedBy=multi-user.target
