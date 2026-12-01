@@ -215,6 +215,10 @@ def _summary(job: dict[str, Any]) -> dict[str, Any]:
     return {key: job.get(key) for key in SUMMARY_KEYS}
 
 
+def _count_owned(jobs: list[dict[str, Any]], user: str) -> int:
+    return sum(1 for job in jobs if job.get("owner") == user)
+
+
 def job_log(owner: str, job_id: int) -> Path:
     try:
         return job_log_path(owner, job_id)
@@ -263,6 +267,7 @@ class Service:
         self.ops: dict[str, Callable[[dict[str, Any], str], dict[str, Any]]] = {
             "submit": self._submit,
             "status": self._status,
+            "gpu": self._gpu,
             "logs": self._logs,
             "cancel": self._cancel,
             "check": self._check,
@@ -322,6 +327,23 @@ class Service:
         owner = None if request.get("all") and is_admin(user, self.cfg) else user
         jobs = self.store.list_jobs(owner)
         return _ok(jobs=[_summary(job) for job in jobs])
+
+    def _gpu(self, request: dict[str, Any], user: str) -> dict[str, Any]:
+        running = self.store.list_jobs(None, ("running",))
+        queued = self.store.list_jobs(None, ("queued",))
+        jobs_gb = sum(float(job["vram"]) for job in running)
+        card_gb = self.cfg.gpu_total_gb
+        reserve_gb = self.cfg.gpu_reserve_gb
+        return _ok(
+            card_gb=card_gb,
+            reserve_gb=reserve_gb,
+            jobs_gb=jobs_gb,
+            free_gb=max(0.0, card_gb - reserve_gb - jobs_gb),
+            running=len(running),
+            queued=len(queued),
+            my_running=_count_owned(running, user),
+            my_queued=_count_owned(queued, user),
+        )
 
     def _logs(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         job_id = _int_field(request, "id")
