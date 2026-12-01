@@ -218,3 +218,16 @@ def test_check_prints_plain_summary(capsys, monkeypatch, tmp_path):
         "Home in job:    /home/saigtest  ->  /home/saigtest  (read and write, saved between jobs)\n"
         "Extra folder:   /srv/datasets -> /data (read only)\n"
     )
+
+
+def test_ctrl_c_exits_quietly_with_130(capsys, monkeypatch):
+    from saig_job import cli
+
+    def interrupted(cfg, args, tail):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "_load_config", lambda path: None)
+    monkeypatch.setitem(cli.COMMANDS, "status", interrupted)
+
+    assert cli.main(["status"]) == 130
+    assert "Traceback" not in capsys.readouterr().err

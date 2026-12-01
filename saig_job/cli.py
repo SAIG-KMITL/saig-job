@@ -24,6 +24,7 @@ from saig_job.users import RO, RW, resolve_mounts, user_home, username_for_uid
 JOB_FILE = "job.yaml"
 SEPARATOR = "--"
 FOLLOW_POLL_S = 1.0
+INTERRUPTED_EXIT = 130
 SOCKET_TIMEOUT_S = 30.0
 RUN_EXAMPLE = "saig-job run --vram 4 -- <command>"
 RUN_SAMPLE = "saig-job run --vram 4 -- python train.py"
@@ -362,6 +363,9 @@ def main(argv: list[str] | None = None) -> int:
     except CliError as err:
         print(f"saig-job: {err}", file=sys.stderr)
         return 1
+    except KeyboardInterrupt:
+        print(file=sys.stderr)
+        return INTERRUPTED_EXIT
 
 
 if __name__ == "__main__":

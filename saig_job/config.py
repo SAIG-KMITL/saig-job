@@ -25,7 +25,7 @@ DEFAULTS: dict[str, Any] = {
     "watchdog_factor": 1.05,
     "runner_backend": "docker",
     "jobs_root": "/srv/saig-jobs",
-    "defaults": {"image": "python:3.12-slim", "cpus": 1.0, "mem_gb": 8.0, "timeout_s": "4h"},
+    "defaults": {"image": "python:3.12", "cpus": 1.0, "mem_gb": 8.0, "timeout_s": "4h"},
     "default_limits": {"max_running": 2, "max_queued": 20, "max_vram_gb": 31.0, "max_timeout_s": "24h"},
 }
 SOCKET_NAME = "saig-job.sock"

@@ -51,3 +51,4 @@ Each user has a score: GPU seconds used, with an older use counting less. The sc
 - The daemon runs one scheduler loop and one lock. Requests and the scheduler take turns.
 - The socket is open to all local users. Only the peer UID is used for identity, so a user cannot act as another user.
 - Anyone who can use the Docker socket can run anything as root. Keep the daemon's user in the `docker` group only if you accept that.
+- The job image comes from `defaults.image` in the config. Use a full image such as `python:3.12`, not a `-slim` one: PyTorch GPU jobs call Triton, which compiles small C helpers at run time and fails with `Failed to find C compiler` when the image has none. Jobs run as the user, so they cannot install a compiler themselves.
