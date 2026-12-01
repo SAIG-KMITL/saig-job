@@ -1,6 +1,6 @@
 # saig-job config. Every key is optional; the values shown are the defaults.
 
-state_dir: ~/.local/state/saig-job      # sqlite db and logs
+state_dir: /srv/saig-data/state        # sqlite db and logs
 # socket_path: ~/.local/state/saig-job/saig-job.sock
 
 gpu_total_gb: 32.0
@@ -17,7 +17,7 @@ fairshare_halflife_s: 3600              # GPU usage decays by half every hour
 watchdog_factor: 1.05                   # kill a job above vram * factor
 
 runner_backend: docker                  # docker | fake
-jobs_root: /srv/saig-jobs               # per-user job dirs: <jobs_root>/<user>/<name>
+jobs_root: /srv/saig-data/jobs          # per-user job dirs: <jobs_root>/<user>/<name>
 
 defaults:
   image: ubuntu:24.04
