@@ -2,6 +2,14 @@
 
 Share one GPU between Linux users. Each job runs in a Docker container and declares how much GPU memory (VRAM) it needs. Jobs wait in a fair-share queue. Inference is paused while jobs run and started again when the queue is empty.
 
+## Install (admin, once)
+
+```bash
+sudo ./install.sh
+```
+
+This copies the program to `/opt/saig-job`, links the commands, writes the config to `/etc/saig-job/config.yaml` (kept if it exists), and starts the `saig-jobd` service.
+
 ## Quick start
 
 ```bash
