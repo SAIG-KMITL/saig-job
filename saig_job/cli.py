@@ -12,6 +12,7 @@ from typing import Any, Callable
 
 import yaml
 
+from saig_job.color import paint, status_style
 from saig_job.config import Config, format_duration, load_config
 from saig_job.daemon import TERMINAL_STATUSES, SpecError, config_path, normalize_spec
 from saig_job.runner import WORKDIR_TARGET
@@ -33,6 +34,15 @@ NO_ERROR_TEXT = "saig-jobd returned an error with no message. Check its log: jou
 MOUNT_ACCESS = {RO: "read only", RW: "read and write"}
 FOLDER_MODE = "(read and write)"
 HOME_MODE = "(read and write, saved between jobs)"
+RUNNING = "running"
+DONE = "done"
+FAILED = "failed"
+NO_JOBS_TEXT = f"No jobs yet. Start one with: {RUN_EXAMPLE}"
+GPU_BAR_WIDTH = 30
+GPU_BAR_FILL = "#"
+GPU_BAR_EMPTY = "."
+FREE_STYLE_OK = "green"
+FREE_STYLE_NONE = "yellow"
 IN_JOB_NOTE = (
     f"Inside a job, your current folder is at {WORKDIR_TARGET} and your home folder is at the same path, "
     "so caches such as ~/.cache and pip install --user are kept between jobs."
@@ -46,10 +56,13 @@ Start here:
   saig-job run --vram 4 -- python3 train.py    run one command (4 GB of GPU memory)
   saig-job init                                 make a job.yaml template here
   saig-job submit                               run the job.yaml in this folder
+  saig-job submit -f                            same, then follow its output live
   saig-job check                                check job.yaml without running it
 
 See what is happening:
   saig-job status                               your jobs
+  saig-job gpu                                  GPU memory in use and free
+  saig-job logs                                 output of your newest job
   saig-job logs 12 -f                           output of job 12, follow it live
   saig-job cancel 12                            stop job 12
 
@@ -139,18 +152,89 @@ def _checked(reply: dict[str, Any]) -> dict[str, Any]:
     return reply
 
 
-def _print_table(rows: list[dict[str, Any]]) -> None:
+def _job_rows(cfg: Config, show_all: bool = False) -> list[dict[str, Any]]:
+    return _checked(send(cfg, {"op": "status", "all": show_all}))["jobs"]
+
+
+def _job_row(cfg: Config, job_id: int) -> dict[str, Any]:
+    return next((row for row in _job_rows(cfg) if row.get("id") == job_id), {})
+
+
+def _newest_job_id(cfg: Config) -> int:
+    rows = _job_rows(cfg)
     if not rows:
-        print(f"No jobs yet. Start one with: {RUN_EXAMPLE}")
-        return
-    header = ("ID", "STATUS", "OWNER", "VRAM (GB)", "NAME")
-    cells = [header] + [
-        (str(row.get("id")), str(row.get("status")), str(row.get("owner")), str(row.get("vram")), str(row.get("name")))
-        for row in rows
+        raise CliError(NO_JOBS_TEXT)
+    return max(row["id"] for row in rows)
+
+
+def _job_id_or_newest(cfg: Config, job_id: int | None) -> int:
+    return _newest_job_id(cfg) if job_id is None else job_id
+
+
+def _exit_text(row: dict[str, Any]) -> str:
+    code = row.get("exit_code")
+    return "-" if code is None else str(code)
+
+
+def _job_time(row: dict[str, Any], now: float) -> str:
+    started = row.get("started_at")
+    if started is None:
+        return "-"
+    if row.get("status") == RUNNING:
+        return format_duration(int(now - started))
+    finished = row.get("finished_at")
+    if row.get("status") in TERMINAL_STATUSES and finished is not None:
+        return format_duration(int(finished - started))
+    return "-"
+
+
+def _table_columns(show_owner: bool) -> list[str]:
+    owner = ["OWNER"] if show_owner else []
+    return ["ID", "STATUS"] + owner + ["NAME", "VRAM (GB)", "TIME", "EXIT"]
+
+
+def _table_cells(row: dict[str, Any], show_owner: bool, now: float) -> list[tuple[str, str]]:
+    status = str(row.get("status"))
+    cells = [(str(row.get("id")), ""), (status, status_style(status))]
+    if show_owner:
+        cells.append((str(row.get("owner")), ""))
+    cells += [
+        (str(row.get("name")), ""),
+        (str(row.get("vram")), ""),
+        (_job_time(row, now), ""),
+        (_exit_text(row), ""),
     ]
-    widths = [max(len(line[column]) for line in cells) for column in range(len(header))]
-    for line in cells:
-        print("  ".join(value.ljust(width) for value, width in zip(line, widths)).rstrip())
+    return cells
+
+
+def _pad_and_paint(cell: tuple[str, str], width: int) -> str:
+    text, style = cell
+    return paint(text.ljust(width), style, sys.stdout)
+
+
+def _print_table(rows: list[dict[str, Any]], show_owner: bool = False, now: float | None = None) -> None:
+    if not rows:
+        print(NO_JOBS_TEXT)
+        return
+    clock = time.time() if now is None else now
+    header = [(name, "") for name in _table_columns(show_owner)]
+    lines = [header] + [_table_cells(row, show_owner, clock) for row in rows]
+    widths = [max(len(line[column][0]) for line in lines) for column in range(len(header))]
+    for line in lines:
+        print("  ".join(_pad_and_paint(cell, width) for cell, width in zip(line, widths)).rstrip())
+
+
+def _job_exit_code(status: str, exit_code: Any) -> int:
+    if status in (DONE, FAILED) and isinstance(exit_code, int):
+        return exit_code
+    return 0 if status == DONE else 1
+
+
+def _gpu_bar(used: float, total: float) -> str:
+    share = used / total if total > 0 else 0
+    filled = round(GPU_BAR_WIDTH * min(max(share, 0), 1))
+    bar = GPU_BAR_FILL * filled + GPU_BAR_EMPTY * (GPU_BAR_WIDTH - filled)
+    return f"[{bar}] {used:g}/{total:g} GB"
 
 
 # ============================
@@ -174,15 +258,21 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--timeout", help="time limit, like 30m, 4h or 90s")
     run.add_argument("--mount", dest="mounts", action="append", help="NAME:/container/path[:ro], repeatable")
     run.add_argument("--env", action="append", type=_env_pair, help="KEY=VALUE, repeatable")
+    run.add_argument("-f", "--follow", action="store_true", help="after submitting, follow the output until the job ends")
 
-    sub.add_parser("submit", help=f"submit {JOB_FILE} from this folder").add_argument("file", nargs="?", default=JOB_FILE)
+    submit = sub.add_parser("submit", help=f"submit {JOB_FILE} from this folder")
+    submit.add_argument("file", nargs="?", default=JOB_FILE)
+    submit.add_argument("-f", "--follow", action="store_true", help="after submitting, follow the output until the job ends")
+
     sub.add_parser("init", help=f"write a {JOB_FILE} template here")
 
     status = sub.add_parser("status", help="list your jobs")
     status.add_argument("--all", action="store_true", help="admins: list all users' jobs")
 
-    logs = sub.add_parser("logs", help="show a job's output")
-    logs.add_argument("id", type=int)
+    sub.add_parser("gpu", help="show GPU memory in use and free")
+
+    logs = sub.add_parser("logs", help="show a job's output (default: your newest job)")
+    logs.add_argument("id", type=int, nargs="?", default=None)
     logs.add_argument("-f", "--follow", action="store_true", help="keep reading until the job ends")
 
     cancel = sub.add_parser("cancel", help="cancel a queued or running job")
@@ -226,7 +316,7 @@ def build_run_spec(args: argparse.Namespace, tail: list[str]) -> dict[str, Any]:
 
 
 def _label(text: str) -> str:
-    return text.ljust(LABEL_WIDTH)
+    return paint(text.ljust(LABEL_WIDTH), "dim", sys.stdout)
 
 
 def format_mount(entry: str) -> str:
@@ -249,7 +339,7 @@ def _plan_lines(spec: dict[str, Any], home: str, mounts: list[str], time_note: s
 def _submit_lines(reply: dict[str, Any]) -> list[str]:
     job_id = reply["id"]
     lines = [
-        f"Submitted job {job_id}",
+        paint(f"Submitted job {job_id}", "bold green", sys.stdout),
         _label("Job:") + f"{reply['name']} (job {job_id})",
     ]
     lines += _plan_lines(reply, reply["home"], reply["mounts"], "(job stops after this)")
@@ -264,18 +354,49 @@ def _count(number: float, noun: str) -> str:
     return f"{number:g} {noun}" if number == 1 else f"{number:g} {noun}s"
 
 
-def _submit(cfg: Config, spec: Any) -> int:
+def _follow(cfg: Config, job_id: int) -> dict[str, Any] | None:
+    try:
+        reply = _read_log_page(cfg, job_id, 0)
+        print(f"Log file: {reply['log_path']}", file=sys.stderr)
+        while True:
+            sys.stdout.write(reply["data"])
+            sys.stdout.flush()
+            if not reply["data"]:
+                if reply["status"] in TERMINAL_STATUSES:
+                    return reply
+                time.sleep(FOLLOW_POLL_S)
+            reply = _read_log_page(cfg, job_id, reply["offset"])
+    except KeyboardInterrupt:
+        return None
+
+
+def _follow_and_report(cfg: Config, job_id: int) -> int:
+    reply = _follow(cfg, job_id)
+    if reply is None:
+        print(f"Stopped following. Job {job_id} keeps running. Cancel it with: saig-job cancel {job_id}", file=sys.stderr)
+        return INTERRUPTED_EXIT
+    row = _job_row(cfg, job_id)
+    status = reply["status"]
+    painted = paint(status, status_style(status), sys.stderr)
+    print(f"Job {job_id} {painted}, exit {_exit_text(row)}, took {_job_time(row, time.time())}", file=sys.stderr)
+    return _job_exit_code(status, row.get("exit_code"))
+
+
+def _submit(cfg: Config, spec: Any, follow: bool) -> int:
     reply = _checked(send(cfg, {"op": "submit", "spec": spec, "workdir": os.getcwd()}))
     print("\n".join(_submit_lines(reply)))
-    return 0
+    if not follow:
+        return 0
+    print()
+    return _follow_and_report(cfg, reply["id"])
 
 
 def cmd_run(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
-    return _submit(cfg, build_run_spec(args, tail))
+    return _submit(cfg, build_run_spec(args, tail), args.follow)
 
 
 def cmd_submit(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
-    return _submit(cfg, _read_job_file(Path(args.file)))
+    return _submit(cfg, _read_job_file(Path(args.file)), args.follow)
 
 
 def cmd_check(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
@@ -303,8 +424,23 @@ def cmd_init(cfg: Config | None, args: argparse.Namespace, tail: list[str]) -> i
 
 
 def cmd_status(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
-    reply = _checked(send(cfg, {"op": "status", "all": args.all}))
-    _print_table(reply["jobs"])
+    _print_table(_job_rows(cfg, args.all), show_owner=args.all)
+    return 0
+
+
+def cmd_gpu(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
+    reply = _checked(send(cfg, {"op": "gpu"}))
+    usable = reply["card_gb"] - reply["reserve_gb"]
+    free = reply["free_gb"]
+    free_style = FREE_STYLE_OK if free > 0 else FREE_STYLE_NONE
+    lines = [
+        _label("GPU:") + f"{reply['card_gb']:g} GB card, {reply['reserve_gb']:g} GB kept back",
+        _label("Jobs use:") + f"{reply['jobs_gb']:g} GB ({reply['running']:g} running)",
+        _label("Free for jobs:") + paint(f"{free:g} GB", free_style, sys.stdout),
+        _label("Waiting:") + f"{reply['queued']:g} jobs ({reply['my_queued']:g} yours)",
+        " " * LABEL_WIDTH + _gpu_bar(reply["jobs_gb"], usable),
+    ]
+    print("\n".join(lines))
     return 0
 
 
@@ -313,18 +449,13 @@ def _read_log_page(cfg: Config, job_id: int, offset: int) -> dict[str, Any]:
 
 
 def cmd_logs(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
-    reply = _read_log_page(cfg, args.id, 0)
+    job_id = _job_id_or_newest(cfg, args.id)
+    if args.follow:
+        return _follow_and_report(cfg, job_id)
+    reply = _read_log_page(cfg, job_id, 0)
     print(f"Log file: {reply['log_path']}", file=sys.stderr)
-    while True:
-        sys.stdout.write(reply["data"])
-        sys.stdout.flush()
-        if not args.follow:
-            return 0
-        if not reply["data"]:
-            if reply["status"] in TERMINAL_STATUSES:
-                return 0
-            time.sleep(FOLLOW_POLL_S)
-        reply = _read_log_page(cfg, args.id, reply["offset"])
+    sys.stdout.write(reply["data"])
+    return 0
 
 
 def cmd_cancel(cfg: Config, args: argparse.Namespace, tail: list[str]) -> int:
@@ -338,6 +469,7 @@ COMMANDS: dict[str, Callable[[Config, argparse.Namespace, list[str]], int]] = {
     "submit": cmd_submit,
     "check": cmd_check,
     "status": cmd_status,
+    "gpu": cmd_gpu,
     "logs": cmd_logs,
     "cancel": cmd_cancel,
 }
@@ -361,7 +493,7 @@ def main(argv: list[str] | None = None) -> int:
         cfg = _load_config(args.config)
         return COMMANDS[args.command](cfg, args, tail)
     except CliError as err:
-        print(f"saig-job: {err}", file=sys.stderr)
+        print(paint(f"saig-job: {err}", "red", sys.stderr), file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print(file=sys.stderr)

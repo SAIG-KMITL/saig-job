@@ -112,7 +112,7 @@ def test_submit_prints_job_summary_home_folder_and_follow_line(capsys, monkeypat
 
     monkeypatch.setattr(cli, "send", lambda cfg, request: SUBMIT_REPLY)
 
-    assert cli._submit(SimpleNamespace(), {"command": "echo hi", "vram": 4}) == 0
+    assert cli._submit(SimpleNamespace(), {"command": "echo hi", "vram": 4}, follow=False) == 0
 
     assert capsys.readouterr().out == SUBMIT_OUTPUT
 
@@ -165,14 +165,156 @@ def test_status_with_no_jobs_says_how_to_start(capsys):
     assert capsys.readouterr().out == "No jobs yet. Start one with: saig-job run --vram 4 -- <command>\n"
 
 
-def test_status_table_has_headers(capsys):
+def test_status_table_has_time_and_exit_and_no_owner(capsys):
     from saig_job.cli import _print_table
 
-    _print_table([{"id": 6, "status": "running", "owner": "alice", "vram": 4, "name": "train"}])
+    rows = [
+        {"id": 6, "status": "running", "owner": "alice", "vram": 4, "name": "train", "started_at": 1000.0},
+        {"id": 5, "status": "done", "owner": "bob", "vram": 2, "name": "eval", "started_at": 0.0, "finished_at": 90.0, "exit_code": 0},
+    ]
+    _print_table(rows, now=1060.0)
 
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].split() == ["ID", "STATUS", "OWNER", "VRAM", "(GB)", "NAME"]
-    assert lines[1].split() == ["6", "running", "alice", "4", "train"]
+    assert lines[0].split() == ["ID", "STATUS", "NAME", "VRAM", "(GB)", "TIME", "EXIT"]
+    assert lines[1].split() == ["6", "running", "train", "4", "1", "minute", "-"]
+    assert lines[2].split() == ["5", "done", "eval", "2", "1", "minute", "30", "seconds", "0"]
+
+
+def test_status_table_shows_owner_with_all(capsys):
+    from saig_job.cli import _print_table
+
+    _print_table([{"id": 6, "status": "queued", "owner": "alice", "vram": 4, "name": "train"}], show_owner=True, now=0.0)
+
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].split() == ["ID", "STATUS", "OWNER", "NAME", "VRAM", "(GB)", "TIME", "EXIT"]
+    assert lines[1].split() == ["6", "queued", "alice", "train", "4", "-", "-"]
+
+
+def test_submit_and_run_take_follow_flag():
+    assert parse_args(["submit", "-f"])[0].follow is True
+    assert parse_args(["submit"])[0].follow is False
+    assert parse_args(["run", "--vram", "4", "-f", "--", "echo", "hi"])[0].follow is True
+
+
+def test_logs_id_is_optional():
+    args, _ = parse_args(["logs"])
+    assert args.id is None
+    assert parse_args(["logs", "12", "-f"])[0].id == 12
+
+
+def test_logs_without_id_and_no_jobs_says_how_to_start(monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    monkeypatch.setattr(cli, "send", lambda cfg, request: {"ok": True, "jobs": []})
+
+    with pytest.raises(CliError, match="No jobs yet. Start one with: saig-job run --vram 4 -- <command>"):
+        cli.cmd_logs(SimpleNamespace(), SimpleNamespace(id=None, follow=False), [])
+
+
+def test_logs_without_id_uses_newest_job(capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    def fake_send(cfg, request):
+        if request["op"] == "status":
+            return {"ok": True, "jobs": [{"id": 3}, {"id": 9}, {"id": 7}]}
+        return {"ok": True, "data": "last\n", "offset": 5, "status": "done", "log_path": "/home/x/saig-job-9.log"}
+
+    monkeypatch.setattr(cli, "send", fake_send)
+
+    assert cli.cmd_logs(SimpleNamespace(), SimpleNamespace(id=None, follow=False), []) == 0
+    assert capsys.readouterr().out == "last\n"
+
+
+def test_follow_prints_final_line_and_returns_job_exit_code(capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    pages = [
+        {"ok": True, "data": "boom\n", "offset": 5, "status": "failed", "log_path": "/home/x/saig-job-6.log"},
+        {"ok": True, "data": "", "offset": 5, "status": "failed", "log_path": "/home/x/saig-job-6.log"},
+    ]
+
+    def fake_send(cfg, request):
+        if request["op"] == "status":
+            return {
+                "ok": True,
+                "jobs": [{"id": 6, "status": "failed", "exit_code": 3, "started_at": 100.0, "finished_at": 3700.0}],
+            }
+        return pages.pop(0)
+
+    monkeypatch.setattr(cli, "send", fake_send)
+
+    assert cli._follow_and_report(SimpleNamespace(), 6) == 3
+
+    captured = capsys.readouterr()
+    assert captured.out == "boom\n"
+    assert captured.err.splitlines()[-1] == "Job 6 failed, exit 3, took 1 hour"
+
+
+def test_follow_final_line_uses_dashes_when_fields_missing(capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    def fake_send(cfg, request):
+        if request["op"] == "status":
+            return {"ok": True, "jobs": [{"id": 6, "status": "killed"}]}
+        return {"ok": True, "data": "", "offset": 0, "status": "killed", "log_path": "/x"}
+
+    monkeypatch.setattr(cli, "send", fake_send)
+
+    assert cli._follow_and_report(SimpleNamespace(), 6) == 1
+    assert capsys.readouterr().err.splitlines()[-1] == "Job 6 killed, exit -, took -"
+
+
+def test_ctrl_c_while_following_returns_130_and_says_job_keeps_running(capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    def fake_send(cfg, request):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "send", fake_send)
+
+    assert cli._follow_and_report(SimpleNamespace(), 6) == 130
+    assert capsys.readouterr().err.splitlines()[-1] == (
+        "Stopped following. Job 6 keeps running. Cancel it with: saig-job cancel 6"
+    )
+
+
+def test_gpu_prints_summary_and_bar(capsys, monkeypatch):
+    from types import SimpleNamespace
+
+    from saig_job import cli
+
+    reply = {
+        "ok": True,
+        "card_gb": 32,
+        "reserve_gb": 1,
+        "jobs_gb": 15,
+        "free_gb": 16,
+        "running": 2,
+        "queued": 3,
+        "my_running": 1,
+        "my_queued": 1,
+    }
+    monkeypatch.setattr(cli, "send", lambda cfg, request: reply)
+
+    assert cli.cmd_gpu(SimpleNamespace(), SimpleNamespace(), []) == 0
+
+    assert capsys.readouterr().out == (
+        "GPU:            32 GB card, 1 GB kept back\n"
+        "Jobs use:       15 GB (2 running)\n"
+        "Free for jobs:  16 GB\n"
+        "Waiting:        3 jobs (1 yours)\n"
+        "                [###############...............] 15/31 GB\n"
+    )
 
 
 def test_missing_config_error_is_one_line_with_next_step(capsys, tmp_path):

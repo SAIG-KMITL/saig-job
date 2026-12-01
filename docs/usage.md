@@ -8,11 +8,52 @@ Back to [README](../README.md).
 |---|---|
 | `saig-job init` | Write a `job.yaml` template in the current folder. |
 | `saig-job check [file]` | Validate `job.yaml` (default). Does not submit. |
-| `saig-job submit [file]` | Send `job.yaml` to the daemon. |
-| `saig-job run --vram N [options] -- <cmd...>` | Submit one command without a file. |
-| `saig-job status [--all]` | List your jobs. Admins can add `--all`. |
-| `saig-job logs ID [-f]` | Print a job's output. `-f` keeps reading until the job ends. The same output is kept in `saig-job-ID.log` in your home folder. |
+| `saig-job submit [file] [-f]` | Send `job.yaml` to the daemon. `-f` then follows the job's output until it ends. |
+| `saig-job run --vram N [options] [-f] -- <cmd...>` | Submit one command without a file. `-f` follows its output too. |
+| `saig-job status [--all]` | List your jobs with status, name, VRAM, time and exit code. Admins can add `--all` to see everyone's jobs, with an OWNER column. |
+| `saig-job gpu` | Show GPU memory in use, free memory and how many jobs are waiting. |
+| `saig-job logs [ID] [-f]` | Print a job's output. Without ID it shows your newest job. `-f` keeps reading until the job ends. The same output is kept in `saig-job-ID.log` in your home folder. |
 | `saig-job cancel ID` | Cancel a queued or running job. |
+
+Ctrl+C while following stops the follow only. The job keeps running, and the CLI prints how to cancel it.
+
+Example of `submit -f`:
+
+```
+Submitted job 6
+Job:             my-train (job 6)
+Uses:            4 GB GPU memory, 1 CPU, 8 GB RAM
+Time limit:      4 hours (job stops after this)
+Folder in job:   /home/saigtest/gputest  ->  /work  (read and write)
+Home in job:     /home/saigtest  ->  /home/saigtest  (read and write, saved between jobs)
+Log file:        /home/saigtest/saig-job-6.log
+Follow it:       saig-job logs 6 -f
+
+<job output>
+Job 6 done, exit 0, took 12 minutes 4 seconds
+```
+
+The last line goes to stderr. Its exit code is the job's exit code when the job finished with one. Otherwise it is 0 for done and 1 for failed, killed, timeout or cancelled.
+
+Example of `gpu`:
+
+```
+GPU:            32 GB card, 1 GB kept back
+Jobs use:       15 GB (2 running)
+Free for jobs:  16 GB
+Waiting:        3 jobs (1 yours)
+                [###############...............] 15/31 GB
+```
+
+Example of `status`:
+
+```
+ID  STATUS   NAME   VRAM (GB)  TIME                 EXIT
+6   running  train  4          1 minute             -
+5   done     eval   2          1 minute 30 seconds  0
+```
+
+Colors: the output is colored only in a terminal. Set `NO_COLOR` (any value) to turn colors off. Set `FORCE_COLOR` (any value) to keep colors in a pipe. If both are set, `NO_COLOR` wins.
 
 Example output of a submit:
 
