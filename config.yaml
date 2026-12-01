@@ -20,7 +20,7 @@ runner_backend: docker                  # docker | fake
 jobs_root: /srv/saig-data/jobs          # per-user job dirs: <jobs_root>/<user>/<name>
 
 defaults:
-  image: ubuntu:24.04
+  image: python:3.12-slim
   cpus: 1
   mem_gb: 8
   timeout_s: 4h                         # accepts 30m, 4h, 90s or plain seconds

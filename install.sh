@@ -96,6 +96,7 @@ configure_machine() {
     set_yaml_string on_free_cmd "$(ask 'Command when the GPU is free again, e.g. start inference (- for none)' 'docker start basalt')"
     set_yaml_string inference_health_cmd "$(ask 'Command that checks inference is healthy (- for none)' 'curl -fsS http://127.0.0.1:8081/health')"
     set_key runner_backend "$(ask 'Job runner (docker or fake)' 'docker')"
+    sed -i "s|^  image:.*|  image: $(ask 'Default Docker image for jobs (must include python3)' 'python:3.12-slim')|" "$CONFIG_FILE"
     set_key admins "[$(ask 'Admin Linux users, comma separated (may be empty)' '')]"
 }
 
