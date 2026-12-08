@@ -1,47 +1,19 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon.svelte';
-  import Bell from '~icons/material-symbols/notifications-outline';
-  import LogOut from '~icons/material-symbols/logout';
-  import Keyboard from '~icons/material-symbols/keyboard-outline';
-  import Moon from '~icons/material-symbols/dark-mode-outline';
   import PanelLeftClose from '~icons/material-symbols/left-panel-close-outline';
   import PanelLeftOpen from '~icons/material-symbols/left-panel-open-outline';
-  import Sun from '~icons/material-symbols/light-mode-outline';
-  import BellRing from '~icons/material-symbols/notifications-active-outline';
-  import { logout } from '$lib/auth';
   import { isActive, visibleNav, type NavItem } from '$lib/nav';
-  import { requestBrowserNotifications } from '$lib/stores/notifications.svelte';
   import { navigate, route } from '$lib/stores/route.svelte';
   import { currentUser } from '$lib/stores/session.svelte';
-  import { theme, toggleTheme } from '$lib/stores/theme.svelte';
   import { toggleSidebar, ui } from '$lib/stores/ui.svelte';
   import Tooltip from '$lib/components/Tooltip.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
-  import Menu from '$lib/components/Menu.svelte';
-  import type { MenuItem } from '$lib/types';
   import GpuMeter from './GpuMeter.svelte';
   import Logo from './Logo.svelte';
 
   const nav = $derived(visibleNav(currentUser()?.is_admin ?? false));
   const currentPath = $derived(route.current?.kind === 'match' ? route.current.path : '/');
-  const user = $derived(currentUser());
   const collapsed = $derived(ui.sidebarCollapsed);
-
-  async function leave(): Promise<void> {
-    await logout();
-    navigate('/login', true);
-  }
-
-  async function enableNotifications(): Promise<void> {
-    await requestBrowserNotifications();
-  }
-
-  const menuItems = $derived<MenuItem[]>([
-    { label: 'Theme', icon: theme.value === 'dark' ? Sun : Moon, hint: theme.value, onselect: toggleTheme },
-    { label: 'Shortcuts', icon: Keyboard, hint: '?', onselect: () => (ui.shortcutsOpen = true) },
-    { label: 'Notifications', icon: BellRing, onselect: enableNotifications },
-    { label: 'Log out', icon: LogOut, danger: true, onselect: leave },
-  ]);
 
   function closeDrawer(): void {
     ui.drawerOpen = false;
@@ -65,6 +37,8 @@
     </span>
   </div>
 
+  {#if !collapsed}<GpuMeter />{/if}
+
   <nav class="nav" aria-label="Main">
     {#each nav.main as item (item.path)}
       {@render link(item)}
@@ -87,7 +61,7 @@
           aria-label={item.label}
           onclick={closeDrawer}
         >
-          <Icon icon={item.icon} size={18} />
+          <Icon icon={item.icon} size={16} />
         </a>
       </Tooltip>
     {:else}
@@ -101,28 +75,11 @@
           go(item.path);
         }}
       >
-        <Icon icon={item.icon} size={18} />
+        <Icon icon={item.icon} size={16} />
         <span class="label">{item.label}</span>
       </a>
     {/if}
   {/snippet}
-
-  <div class="bottom">
-    <GpuMeter />
-    <div class="me">
-      <Menu label="User menu" items={menuItems} align="left" up>
-        {#snippet trigger()}
-          <span class="chip">
-            <span class="avatar" aria-hidden="true">{user?.name.slice(0, 1).toUpperCase() ?? '?'}</span>
-            {#if !collapsed}
-              <span class="name">{user?.name ?? ''}</span>
-              {#if user?.is_admin}<span class="tag">admin</span>{/if}
-            {/if}
-          </span>
-        {/snippet}
-      </Menu>
-    </div>
-  </div>
 </aside>
 
 <style>
@@ -133,7 +90,7 @@
     width: var(--sidebar-w);
     display: flex;
     flex-direction: column;
-    background: var(--bg);
+    background: var(--bg-alt);
     border-right: 1px solid var(--line);
     overflow: hidden;
   }
@@ -145,7 +102,7 @@
     align-items: center;
     justify-content: space-between;
     height: var(--topbar-h);
-    padding: 0 var(--sp-3) 0 var(--sp-4);
+    padding: 0 var(--sp-2) 0 var(--sp-3);
     border-bottom: 1px solid var(--line);
   }
   .collapsed .top {
@@ -158,29 +115,27 @@
   }
   .nav {
     display: grid;
-    gap: 2px;
-    padding: var(--sp-3) var(--sp-2);
+    padding: var(--sp-2) 0;
     flex: 1;
     align-content: start;
   }
   .item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: var(--r-md);
-    color: var(--text-muted);
+    gap: var(--sp-2);
+    height: 28px;
+    padding: 0 var(--sp-3);
+    border-left: 3px solid transparent;
+    color: var(--text);
     text-decoration: none;
-    font-weight: 500;
   }
   .item:hover {
-    background: var(--bg-alt);
-    color: var(--text);
+    background: color-mix(in srgb, var(--line) 40%, transparent);
   }
   .item.active {
-    background: var(--bg-alt);
-    color: var(--accent);
+    font-weight: 600;
+    background: var(--bg);
+    border-left-color: var(--accent);
   }
   .item:focus-visible {
     box-shadow: var(--focus);
@@ -188,58 +143,12 @@
   .collapsed .item {
     justify-content: center;
     padding: 0;
-    width: 40px;
-    margin: 0 auto;
+    height: 36px;
   }
   .divider {
     height: 1px;
-    margin: var(--sp-2) var(--sp-1);
+    margin: var(--sp-2) var(--sp-3);
     background: var(--line);
-  }
-  .bottom {
-    border-top: 1px solid var(--line);
-    padding-bottom: var(--sp-2);
-  }
-  .me {
-    padding: var(--sp-2);
-  }
-  .chip {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    width: 100%;
-    min-width: 0;
-    padding: var(--sp-1);
-    border-radius: var(--r-md);
-  }
-  .chip:hover {
-    background: var(--bg-alt);
-  }
-  .avatar {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--bg-alt);
-    color: var(--accent);
-    font-weight: 600;
-    font-size: var(--fs-sm);
-  }
-  .name {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .tag {
-    padding: 0 6px;
-    border-radius: 999px;
-    font-size: var(--fs-sm);
-    color: var(--warn);
-    background: var(--bg-alt);
   }
   .label {
     white-space: nowrap;
