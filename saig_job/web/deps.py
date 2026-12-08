@@ -19,7 +19,7 @@ DAEMON_DOWN_TEXT = "The job daemon is not reachable. Try again in a moment."
 # ============================
 
 try:
-    from saig_job.web.errors import ApiError, DaemonDown
+    from saig_job.web.errors import ApiError
 except ImportError:
 
     class ApiError(Exception):
@@ -28,6 +28,11 @@ except ImportError:
             self.status = status
             self.code = code
             self.message = message
+
+
+try:
+    from saig_job.daemon.client import DaemonDown
+except ImportError:
 
     class DaemonDown(Exception):
         pass
