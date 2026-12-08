@@ -93,6 +93,13 @@ bun run dev                  # open http://localhost:5173
 bun run format               # Prettier; format:check in CI
 ```
 
+Python code uses ruff (same 120 width):
+
+```bash
+uv run ruff format .
+uv run ruff check .
+```
+
 | Variable | What it does | Default |
 |---|---|---|
 | `SAIG_API_URL` | Server to send `/api` and `/ws` to | `https://127.0.0.1:8443` |
