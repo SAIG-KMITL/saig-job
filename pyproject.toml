@@ -21,7 +21,7 @@ saig-jobw = "saig_job.web.app:main"
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
+    "httpx2>=2.18.1",
     "pytest>=8",
     "ruff>=0.17.6",
 ]
