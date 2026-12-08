@@ -28,7 +28,7 @@ kbd {
 button,
 input,
 select,
-textarea {
+textarea:not(.xterm-helper-textarea) {
   font: inherit;
   color: inherit;
 }
