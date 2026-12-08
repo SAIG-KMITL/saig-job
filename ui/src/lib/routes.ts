@@ -30,7 +30,7 @@ export const ROUTES: RouteDef<PageComponent>[] = [
   {
     path: '/submit',
     load: lazy(() => import('../pages/Submit.svelte')),
-    meta: { title: 'New job', auth: true, shell: true },
+    meta: { title: 'New job', auth: true, shell: true, narrow: true },
   },
   {
     path: '/files',

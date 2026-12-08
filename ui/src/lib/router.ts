@@ -1,6 +1,7 @@
 export interface RouteMeta {
   auth?: boolean;
   full?: boolean;
+  narrow?: boolean;
   admin?: boolean;
   guest?: boolean;
   shell?: boolean;
