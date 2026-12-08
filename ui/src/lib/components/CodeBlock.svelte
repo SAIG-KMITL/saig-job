@@ -44,7 +44,7 @@
 <style>
   .code {
     position: relative;
-    background: var(--term-bg);
+    background: var(--code-bg);
     border: 1px solid var(--brand-line);
     border-radius: var(--r-input);
   }

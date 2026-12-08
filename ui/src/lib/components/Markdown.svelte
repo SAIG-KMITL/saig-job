@@ -171,7 +171,7 @@
     overflow: auto;
     font-family: var(--mono);
     font-size: var(--fs-sm);
-    background: var(--term-bg);
+    background: var(--code-bg);
     color: var(--term-fg);
     border: 1px solid var(--brand-line);
     border-radius: var(--r-input);

@@ -213,13 +213,13 @@
     color: var(--term-fg);
   }
   .end.ok {
-    color: var(--ok);
+    color: var(--ansi-2);
   }
   .end.danger {
-    color: var(--bad);
+    color: var(--ansi-1);
   }
   .end.warn {
-    color: var(--warn);
+    color: var(--ansi-3);
   }
   .end.info {
     color: var(--brand);
