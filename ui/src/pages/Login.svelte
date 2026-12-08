@@ -70,7 +70,7 @@
           <span class="toggle">
             <IconButton
               label={showPassword ? 'Hide password' : 'Show password'}
-              icon={showPassword ? EyeOff : Eye}
+              icon={showPassword ? Eye : EyeOff}
               size={16}
               onclick={() => (showPassword = !showPassword)}
             />
