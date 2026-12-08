@@ -385,7 +385,7 @@
   }
 
   .error {
-    color: var(--danger);
+    color: var(--bad-text);
     margin: 0;
     overflow-wrap: anywhere;
   }
@@ -393,15 +393,16 @@
   .bar {
     position: sticky;
     bottom: 0;
-    margin-top: var(--sp-6);
+    margin-top: var(--sp-5);
     padding: var(--sp-3) 0;
-    background: var(--surface);
-    border-top: 1.5px solid var(--brand-line, var(--border));
+    background: var(--panel);
+    z-index: 10;
+    border-top: 1.5px solid var(--brand-line);
   }
 
   .general {
     margin: 0 0 var(--sp-2);
-    color: var(--danger);
+    color: var(--bad-text);
     overflow-wrap: anywhere;
   }
 
