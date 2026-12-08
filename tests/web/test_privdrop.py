@@ -10,7 +10,15 @@ import pytest
 
 import saig_job.web.privdrop as privdrop
 from saig_job.web.errors import ApiError
-from saig_job.web.privdrop import UserWorker, register
+from saig_job.web.privdrop import UserWorker
+
+
+PROBE_MODULE = "probe_methods"
+PROBE_SOURCE = """
+import os
+import time
+
+from saig_job.web.privdrop import register
 
 
 class Boom(Exception):
@@ -27,8 +35,6 @@ def echo(ctx, value):
 
 @register("test.sleep")
 def sleep_for(ctx, seconds):
-    import time
-
     time.sleep(seconds)
     return "awake"
 
@@ -46,6 +52,7 @@ def boom(ctx):
 @register("test.crash")
 def crash(ctx):
     raise RuntimeError("plain failure")
+"""
 
 
 def fake_user(home: Path):
@@ -54,8 +61,13 @@ def fake_user(home: Path):
 
 
 def start_worker(tmp_path, socket_name="daemon.sock"):
+    # The worker is a fresh interpreter, so test methods must come from a module it can import.
+    (tmp_path / f"{PROBE_MODULE}.py").write_text(PROBE_SOURCE)
     return UserWorker.start(
-        fake_user(tmp_path), daemon_socket=tmp_path / socket_name, drop_privileges=False
+        fake_user(tmp_path),
+        daemon_socket=tmp_path / socket_name,
+        drop_privileges=False,
+        extra_modules=(PROBE_MODULE,),
     )
 
 
@@ -180,3 +192,18 @@ def test_daemon_down_is_daemon_down_error(tmp_path):
 
     assert info.value.status == 502
     assert info.value.code == "daemon_down"
+
+
+def test_worker_is_fresh_process_with_only_std_fds_and_its_socket(tmp_path):
+    worker = start_worker(tmp_path)
+
+    async def go():
+        pid = (await worker.call("test.echo", value=0))["pid"]
+        return {int(name): os.readlink(f"/proc/{pid}/fd/{name}") for name in os.listdir(f"/proc/{pid}/fd")}
+
+    fds = run_closing(worker, go())
+
+    extra = {num: target for num, target in fds.items() if num > 2}
+    assert {0, 1, 2} <= set(fds)
+    assert len(extra) == 1
+    assert next(iter(extra.values())).startswith("socket:")

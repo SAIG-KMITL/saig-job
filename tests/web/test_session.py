@@ -20,6 +20,7 @@ def web_cfg(**overrides):
     values = dict(
         bind="127.0.0.1", port=1, tls_cert="c", tls_key="k", session_idle_s=60, session_max_s=600,
         login_max_fails=2, login_window_s=100, upload_chunk_mb=8, pam_service="login",
+        min_uid=1000, deny_users=(),
     )
     values.update(overrides)
     return WebConfig(**values)

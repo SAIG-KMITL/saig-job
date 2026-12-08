@@ -275,3 +275,81 @@ def test_pam_rejects_empty_password_and_unknown_user_without_backend(monkeypatch
     assert calls == []
     assert pam.authenticate("alice", "secret", "login") is True
     assert calls == [("alice", "secret", "login")]
+
+
+def account(name, uid=1001, shell="/bin/sh"):
+    return pwd.struct_passwd((name, "x", uid, uid, "", "/home/" + name, shell))
+
+
+@pytest.fixture
+def accounts(monkeypatch):
+    table = {
+        "alice": account("alice"),
+        "root": account("root", uid=0, shell="/bin/bash"),
+        "daemon": account("daemon", uid=999),
+        "nobody": account("nobody", uid=1002, shell="/usr/sbin/nologin"),
+        "sysd": account("sysd", uid=1003, shell="/sbin/nologin"),
+        "guest": account("guest", uid=1004, shell="/bin/false"),
+        "mallory": account("mallory", uid=1005),
+    }
+    pam_calls = []
+
+    def fake_pam(username, password, service):
+        pam_calls.append(username)
+        return password == "secret"
+
+    monkeypatch.setattr(auth, "passwd_entry", table.get)
+    monkeypatch.setattr(auth, "authenticate", fake_pam)
+    return pam_calls
+
+
+REFUSED_ACCOUNTS = ["root", "daemon", "nobody", "sysd", "guest"]
+
+
+@pytest.mark.parametrize("name", REFUSED_ACCOUNTS)
+def test_refused_account_gets_generic_error_without_pam(name, cfg, accounts):
+    client = TestClient(make_app(cfg), base_url=BASE_URL)
+
+    reply = login(client, username=name)
+
+    assert reply.status_code == 401
+    assert reply.json()["error"] == {"code": "unauthenticated", "message": auth.BAD_LOGIN_TEXT}
+    assert "set-cookie" not in reply.headers
+    assert accounts == []
+
+
+def test_denied_user_is_refused_without_pam(tmp_path, accounts):
+    cfg = make_cfg(tmp_path, "web: {deny_users: [mallory]}\n")
+    client = TestClient(make_app(cfg), base_url=BASE_URL)
+
+    reply = login(client, username="mallory")
+
+    assert reply.status_code == 401
+    assert accounts == []
+
+
+def test_unknown_user_gets_same_error_as_refused_one(cfg, accounts):
+    client = TestClient(make_app(cfg), base_url=BASE_URL)
+
+    unknown = login(client, username="ghost")
+    refused = login(client, username="root")
+
+    assert unknown.status_code == refused.status_code == 401
+    assert unknown.json() == refused.json()
+
+
+def test_refused_login_counts_toward_rate_limit(tmp_path, accounts):
+    cfg = make_cfg(tmp_path, "web: {login_max_fails: 1, login_window_s: 300}\n")
+    client = TestClient(make_app(cfg), base_url=BASE_URL)
+
+    login(client, username="root")
+    reply = login(client, username="root")
+
+    assert reply.status_code == 429
+
+
+def test_allowed_account_reaches_pam(cfg, accounts):
+    client = TestClient(make_app(cfg), base_url=BASE_URL)
+
+    assert login(client, username="alice").status_code == 200
+    assert accounts == ["alice"]

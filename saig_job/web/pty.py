@@ -8,6 +8,8 @@ from collections import defaultdict
 from contextlib import suppress
 from typing import Any
 
+from saig_job.accounts.identity import Identity, drop_to, identity_for
+
 # ============================
 # Config
 # ============================
@@ -21,6 +23,8 @@ REAP_POLL_S = 0.05
 CHILD_FAILED_EXIT = 127
 PROC_DIR = "/proc"
 STD_FDS = (0, 1, 2)
+FIRST_FREE_FD = 3
+OPEN_MAX_NAME = "SC_OPEN_MAX"
 
 # ============================
 # Types
@@ -42,12 +46,12 @@ _open_shells: defaultdict[int, int] = defaultdict(int)
 # ============================
 
 
-def build_env(pw: Any, lang: str | None) -> dict[str, str]:
+def build_env(identity: Identity, lang: str | None) -> dict[str, str]:
     env = {
-        "HOME": pw.pw_dir,
-        "USER": pw.pw_name,
-        "LOGNAME": pw.pw_name,
-        "SHELL": pw.pw_shell,
+        "HOME": identity.home,
+        "USER": identity.name,
+        "LOGNAME": identity.name,
+        "SHELL": identity.shell,
         "PATH": PATH_VALUE,
         "TERM": TERM_NAME,
     }
@@ -82,20 +86,19 @@ def attach_tty(slave: int) -> None:
         os.close(slave)
 
 
-def drop_to_user(pw: Any) -> None:
-    os.initgroups(pw.pw_name, pw.pw_gid)
-    os.setgid(pw.pw_gid)
-    os.setuid(pw.pw_uid)
+def close_inherited_fds() -> None:
+    os.closerange(FIRST_FREE_FD, os.sysconf(OPEN_MAX_NAME))
 
 
-def run_child(pw: Any, master: int, slave: int, drop_privileges: bool, lang: str | None) -> None:
+def run_child(identity: Identity, master: int, slave: int, drop_privileges: bool, lang: str | None) -> None:
     try:
         os.close(master)
         attach_tty(slave)
+        close_inherited_fds()
         if drop_privileges:
-            drop_to_user(pw)
-        os.chdir(pw.pw_dir)
-        os.execve(pw.pw_shell, [pw.pw_shell, "-l"], build_env(pw, lang))
+            drop_to(identity)
+        os.chdir(identity.home)
+        os.execve(identity.shell, [identity.shell, "-l"], build_env(identity, lang))
     except BaseException:
         os._exit(CHILD_FAILED_EXIT)
 
@@ -231,6 +234,7 @@ def spawn_shell(pw: Any, *, drop_privileges: bool = True, cols: int, rows: int) 
     uid = pw.pw_uid
     if _open_shells[uid] >= MAX_SHELLS_PER_USER:
         raise ShellLimitError(f"at most {MAX_SHELLS_PER_USER} shells per user")
+    identity = identity_for(pw)
     master, slave = os.openpty()
     try:
         set_winsize(slave, cols, rows)
@@ -240,7 +244,7 @@ def spawn_shell(pw: Any, *, drop_privileges: bool = True, cols: int, rows: int) 
         os.close(slave)
         raise
     if pid == 0:
-        run_child(pw, master, slave, drop_privileges, os.environ.get("LANG"))
+        run_child(identity, master, slave, drop_privileges, os.environ.get("LANG"))
     os.close(slave)
     _open_shells[uid] += 1
     return ShellProcess(pid, master, uid)

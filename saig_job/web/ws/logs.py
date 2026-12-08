@@ -9,6 +9,7 @@ from saig_job.core.log import get_logger
 from saig_job.daemon.protocol import TERMINAL_STATUSES
 from saig_job.web.deps import Daemon, get_daemon
 from saig_job.web.errors import ApiError
+from saig_job.web.security import same_origin
 
 # ============================
 # Config
@@ -17,6 +18,7 @@ from saig_job.web.errors import ApiError
 LOG = get_logger("web.logs")
 POLL_INTERVAL_S = 1.0
 CLOSE_POLICY_VIOLATION = 1008
+CLOSE_BAD_ORIGIN = 4403
 START_OFFSET = 0
 
 # ============================
@@ -65,6 +67,9 @@ async def logs_socket(
     daemon: Daemon = Depends(get_daemon),
 ) -> None:
     await websocket.accept()
+    if not same_origin(websocket):
+        await websocket.close(CLOSE_BAD_ORIGIN)
+        return
     try:
         await follow_log(websocket, daemon, job_id, offset)
         await websocket.close()

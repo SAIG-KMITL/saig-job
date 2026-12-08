@@ -39,6 +39,8 @@ DEFAULTS: dict[str, Any] = {
         "login_window_s": 300,
         "upload_chunk_mb": 8,
         "pam_service": "login",
+        "min_uid": 1000,
+        "deny_users": [],
     },
 }
 SOCKET_NAME = "saig-job.sock"
@@ -56,6 +58,7 @@ DURATION_PATTERN = re.compile(r"^\s*(\d+)\s*([smh]?)\s*$")
 SECONDS_PER_MINUTE = 60
 SECONDS_PER_HOUR = 3600
 MAX_PORT = 65535
+MIN_UID_FLOOR = 1
 MIB = 1024 * 1024
 DURATION_UNIT_S = {"": 1, "s": 1, "m": SECONDS_PER_MINUTE, "h": SECONDS_PER_HOUR}
 
@@ -92,6 +95,8 @@ class WebConfig:
     login_window_s: float
     upload_chunk_mb: float
     pam_service: str
+    min_uid: int
+    deny_users: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -195,6 +200,13 @@ def _port(value: Any, key: str) -> int:
     return number
 
 
+def _min_uid(value: Any, key: str) -> int:
+    number = int(value)
+    if number < MIN_UID_FLOOR:
+        raise ValueError(f"{key} must be at least {MIN_UID_FLOOR}; got {value!r}")
+    return number
+
+
 def _web(values: dict[str, Any]) -> WebConfig:
     _reject_unknown(values, WEB_KEYS, "web")
     return WebConfig(
@@ -208,6 +220,8 @@ def _web(values: dict[str, Any]) -> WebConfig:
         login_window_s=_positive(values["login_window_s"], "web.login_window_s"),
         upload_chunk_mb=_positive(values["upload_chunk_mb"], "web.upload_chunk_mb"),
         pam_service=str(values["pam_service"]),
+        min_uid=_min_uid(values["min_uid"], "web.min_uid"),
+        deny_users=tuple(str(name) for name in values["deny_users"]),
     )
 
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 import os
+import pwd
 import secrets
 from typing import Any
 
@@ -10,8 +11,9 @@ from starlette.requests import HTTPConnection
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
+from saig_job.accounts.identity import ROOT_UID
 from saig_job.accounts.pam import authenticate, passwd_entry
-from saig_job.core.config import MIB, Config
+from saig_job.core.config import MIB, Config, WebConfig
 from saig_job.web.errors import ApiError
 from saig_job.web.session import Session
 
@@ -29,6 +31,7 @@ RETRY_AFTER_HEADER = "Retry-After"
 LOGIN_REQUIRED_TEXT = "log in first"
 CSRF_FAILED_TEXT = "bad CSRF token"
 ADMIN_ONLY_TEXT = "admins only"
+NOLOGIN_SHELLS = frozenset({"/usr/sbin/nologin", "/sbin/nologin", "/bin/false"})
 
 router = APIRouter()
 
@@ -58,6 +61,15 @@ def session_reply(session: Session, cfg: Config) -> dict[str, Any]:
     body = {"name": user.name, "uid": user.uid, "home": user.home, "is_admin": user.is_admin}
     config = account_config(cfg, user.name) | {"home": user.home}
     return {"user": body, "csrf": session.csrf, "config": config}
+
+
+def login_allowed(pw: pwd.struct_passwd, web: WebConfig) -> bool:
+    return (
+        pw.pw_uid != ROOT_UID
+        and pw.pw_uid >= web.min_uid
+        and pw.pw_name not in web.deny_users
+        and pw.pw_shell not in NOLOGIN_SHELLS
+    )
 
 
 def client_ip(request: Request) -> str:
@@ -113,14 +125,14 @@ async def login(body: LoginBody, request: Request, response: Response) -> dict[s
     if state.limiter.blocked(key):
         wait = math.ceil(state.limiter.retry_after(key))
         raise ApiError(429, "rate_limited", RATE_LIMIT_TEXT, {RETRY_AFTER_HEADER: str(wait)})
-    passed = await run_in_threadpool(authenticate, body.username, body.password, state.cfg.web.pam_service)
+    pw = passwd_entry(body.username)
+    passed = pw is not None and login_allowed(pw, state.cfg.web)
+    if passed:
+        passed = await run_in_threadpool(authenticate, body.username, body.password, state.cfg.web.pam_service)
     if not passed:
         state.limiter.record_failure(key)
         raise ApiError(401, "unauthenticated", BAD_LOGIN_TEXT)
     state.limiter.reset(key)
-    pw = passwd_entry(body.username)
-    if pw is None:
-        raise ApiError(401, "unauthenticated", BAD_LOGIN_TEXT)
     session = state.sessions.create(pw, is_admin=body.username in state.cfg.admins)
     set_session_cookie(response, request, session)
     return session_reply(session, state.cfg)

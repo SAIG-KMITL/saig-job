@@ -4,16 +4,19 @@ import asyncio
 import json
 import os
 import pwd
-import signal
 import socket
+import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
+from saig_job.accounts.identity import Identity, identity_for
 from saig_job.core.log import get_logger
 from saig_job.daemon.client import DaemonDown
 from saig_job.daemon.client import request as daemon_request
 from saig_job.web.errors import api_error
+from saig_job.web.pty import PATH_VALUE
 
 # ============================
 # Config
@@ -24,6 +27,7 @@ CALL_TIMEOUT_S = 30.0
 DAEMON_TIMEOUT_S = 20.0
 READ_LIMIT_BYTES = 64 * 1024 * 1024
 UMASK = 0o022
+WORKER_MODULE = "saig_job.web.worker"
 BAD_REQUEST = "bad_request"
 INTERNAL = "internal"
 DAEMON_DOWN = "daemon_down"
@@ -41,7 +45,8 @@ log = get_logger("web.worker")
 
 @dataclass(frozen=True)
 class WorkerContext:
-    user: pwd.struct_passwd
+    name: str
+    home: str
     daemon_socket: Path
 
 # ============================
@@ -100,41 +105,40 @@ def handle_line(ctx: WorkerContext, line: bytes) -> dict[str, Any]:
         return failure_reply(req_id, method, err)
 
 
-def drop_to_user(user: pwd.struct_passwd) -> None:
-    os.initgroups(user.pw_name, user.pw_gid)
-    os.setgid(user.pw_gid)
-    os.setuid(user.pw_uid)
-
-
 def serve(ctx: WorkerContext, sock: socket.socket) -> None:
     with sock.makefile("rb") as reader:
         for line in reader:
             sock.sendall(encode(handle_line(ctx, line)))
 
 
-def child_main(ctx: WorkerContext, drop_privileges: bool, parent_sock: socket.socket, child_sock: socket.socket) -> None:
-    code = 1
-    try:
-        parent_sock.close()
-        if drop_privileges:
-            drop_to_user(ctx.user)
-        os.chdir(ctx.user.pw_dir)
-        os.umask(UMASK)
-        serve(ctx, child_sock)
-        code = 0
-    finally:
-        os._exit(code)
+def worker_env(identity: Identity) -> dict[str, str]:
+    env = {"PATH": PATH_VALUE, "HOME": identity.home, "USER": identity.name}
+    lang = os.environ.get("LANG")
+    if lang:
+        env["LANG"] = lang
+    return env
 
 
-def terminate(pid: int) -> None:
-    try:
-        os.kill(pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    try:
-        os.waitpid(pid, 0)
-    except ChildProcessError:
-        pass
+def worker_argv(identity: Identity, daemon_socket: Path, fd: int, extra_modules: tuple[str, ...]) -> list[str]:
+    imports = [arg for name in extra_modules for arg in ("--import", name)]
+    return [
+        sys.executable,
+        "-m",
+        WORKER_MODULE,
+        "--fd",
+        str(fd),
+        "--uid",
+        str(identity.uid),
+        "--gid",
+        str(identity.gid),
+        "--name",
+        identity.name,
+        "--home",
+        identity.home,
+        "--daemon-socket",
+        str(daemon_socket),
+        *imports,
+    ]
 
 # ============================
 # Daemon method
@@ -154,19 +158,28 @@ def daemon_call(ctx: WorkerContext, req: dict[str, Any]) -> dict[str, Any]:
 
 
 class UserWorker:
-    def __init__(self, user: pwd.struct_passwd, daemon_socket: Path, drop_privileges: bool):
-        self._ctx = WorkerContext(user, daemon_socket)
+    def __init__(self, identity: Identity, daemon_socket: Path, drop_privileges: bool, extra_modules: tuple[str, ...]):
+        self._identity = identity
+        self._daemon_socket = daemon_socket
         self._drop_privileges = drop_privileges
+        self._extra_modules = extra_modules
         self._lock = asyncio.Lock()
-        self._pid: int | None = None
+        self._proc: subprocess.Popen[bytes] | None = None
         self._sock: socket.socket | None = None
         self._reader: asyncio.StreamReader | None = None
         self._writer: asyncio.StreamWriter | None = None
         self._next_id = 0
 
     @classmethod
-    def start(cls, user: pwd.struct_passwd, *, daemon_socket: Path, drop_privileges: bool = True) -> UserWorker:
-        worker = cls(user, daemon_socket, drop_privileges)
+    def start(
+        cls,
+        user: pwd.struct_passwd,
+        *,
+        daemon_socket: Path,
+        drop_privileges: bool = True,
+        extra_modules: tuple[str, ...] = (),
+    ) -> UserWorker:
+        worker = cls(identity_for(user), daemon_socket, drop_privileges, extra_modules)
         worker._spawn()
         return worker
 
@@ -184,21 +197,33 @@ class UserWorker:
 
     def _spawn(self) -> None:
         parent_sock, child_sock = socket.socketpair()
-        pid = os.fork()
-        if pid == 0:
-            child_main(self._ctx, self._drop_privileges, parent_sock, child_sock)
-        child_sock.close()
-        self._pid = pid
+        try:
+            self._proc = subprocess.Popen(
+                worker_argv(self._identity, self._daemon_socket, child_sock.fileno(), self._extra_modules),
+                pass_fds=(child_sock.fileno(),),
+                close_fds=True,
+                start_new_session=True,
+                stdin=subprocess.DEVNULL,
+                cwd=self._identity.home,
+                env=worker_env(self._identity),
+                umask=UMASK,
+                **self._drop_options(),
+            )
+        finally:
+            child_sock.close()
         self._sock = parent_sock
 
+    def _drop_options(self) -> dict[str, Any]:
+        if not self._drop_privileges:
+            return {}
+        return {
+            "user": self._identity.uid,
+            "group": self._identity.gid,
+            "extra_groups": list(self._identity.groups),
+        }
+
     def _is_alive(self) -> bool:
-        if self._pid is None:
-            return False
-        try:
-            done, _ = os.waitpid(self._pid, os.WNOHANG)
-        except ChildProcessError:
-            return False
-        return done == 0
+        return self._proc is not None and self._proc.poll() is None
 
     def _ensure_running(self) -> None:
         if not self._is_alive():
@@ -210,9 +235,10 @@ class UserWorker:
             self._writer.close()
         elif self._sock is not None:
             self._sock.close()
-        if self._pid is not None:
-            terminate(self._pid)
-        self._pid = None
+        if self._proc is not None:
+            self._proc.kill()
+            self._proc.wait()
+        self._proc = None
         self._sock = None
         self._reader = None
         self._writer = None
