@@ -31,6 +31,7 @@
   import { readDropped, treeFromFileList, type DroppedTree } from './files/dropEntries';
   import { submitHref, terminalHref } from './files/actions';
   import { extName, isInside, pathFromParam, parentPath } from './files/paths';
+  import { hiddenColumnsFor, isCompactLayout } from './files/layout';
   import { triggerDownload } from './files/download';
   import type { RowHandlers } from './files/rows';
   import { uploadQueue, uploads } from './files/uploadStore.svelte';
@@ -70,6 +71,10 @@
   const config = appConfig();
   const model = new FilesModel(config.home, config.jobs_root);
   let mainPane = $state<HTMLElement | undefined>();
+  let rootWidth = $state(0);
+  let placesOpen = $state(false);
+  const compact = $derived(isCompactLayout(rootWidth));
+  const hiddenColumns = $derived(hiddenColumnsFor(rootWidth));
   let dropTarget = $state<string | null>(null);
   let overlay = $state(false);
   let menu = $state<MenuState | null>(null);
@@ -341,11 +346,22 @@
     const target = pathFromParam(props.params.path, model.home);
     untrack(() => void model.goto(target));
   });
+
+  $effect(() => {
+    model.path;
+    placesOpen = false;
+  });
 </script>
 
 <svelte:window onkeydown={onKeydown} />
 
-<div class="files" class:split={model.tabs.length > 0}>
+<div
+  class="files"
+  class:split={model.tabs.length > 0}
+  class:compact
+  class:places-open={placesOpen}
+  bind:clientWidth={rootWidth}
+>
   <FilesSidebar {model} />
 
   <section
@@ -357,7 +373,14 @@
     ondragover={onPaneDragOver}
     ondrop={onPaneDrop}
   >
-    <FilesToolbar {model} onupload={openPicker} ondragover={onCrumbOver} ondrop={onCrumbDrop} />
+    <FilesToolbar
+      {model}
+      {compact}
+      onupload={openPicker}
+      ontoggleplaces={() => (placesOpen = !placesOpen)}
+      ondragover={onCrumbOver}
+      ondrop={onCrumbDrop}
+    />
 
     <div class="content" role="presentation" onclick={onContentClick}>
       {#if model.listError}
@@ -381,6 +404,7 @@
           selected={model.selection.selected}
           {dropTarget}
           {handlers}
+          {hiddenColumns}
         />
       {:else}
         <FileGrid
@@ -436,8 +460,32 @@
     min-height: 0;
     background: var(--panel);
   }
+  .files {
+    position: relative;
+  }
   .files.split {
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .files.compact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .files.compact.split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .files.compact :global(.side) {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    width: var(--sidebar-w);
+    background: var(--panel);
+    border-right: 1px solid var(--line-grey);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+  .files.compact.places-open :global(.side) {
+    display: flex;
   }
   .main {
     position: relative;
@@ -470,7 +518,6 @@
     pointer-events: none;
   }
   @media (max-width: 767px) {
-    .files,
     .files.split {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);

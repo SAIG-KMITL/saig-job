@@ -1,9 +1,11 @@
 import type { Crumb } from '$lib/types';
+import { crumbsFor, filesHref } from './paths';
 
 // ============================
 // Config
 // ============================
 export const TRAIL_KEEP_TAIL = 2;
+const ROOT_LABEL = '/';
 
 // ============================
 // Helpers
@@ -19,4 +21,9 @@ export function hiddenLabels(items: Crumb[], keepTail = TRAIL_KEEP_TAIL): string
     .slice(1, -keepTail)
     .map((crumb) => crumb.label)
     .join(' / ');
+}
+
+export function trailCrumbs(path: string): Crumb[] {
+  const items = crumbsFor(path).map((crumb) => ({ label: crumb.label, href: `#${filesHref(crumb.path)}` }));
+  return items.length > 0 ? items : [{ label: ROOT_LABEL }];
 }

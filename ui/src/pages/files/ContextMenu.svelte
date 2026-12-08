@@ -65,10 +65,10 @@
     margin: 0;
     padding: var(--sp-1);
     list-style: none;
-    background: var(--brand-wash);
-    border: 1px solid var(--brand-line);
+    background: var(--panel);
+    border: 1px solid var(--line-grey);
     border-radius: var(--r-input);
-    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
   }
   .item {
     display: flex;
