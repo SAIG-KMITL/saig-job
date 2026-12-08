@@ -3,7 +3,6 @@
   import Plus from '~icons/material-symbols/add';
   import { navigate } from '$lib/stores/route.svelte';
   import Button from '$lib/components/Button.svelte';
-  import Checkbox from '$lib/components/Checkbox.svelte';
   import Input from '$lib/components/Input.svelte';
   import { STATUS_CHIPS, type StatusChip } from './jobList';
 
@@ -33,7 +32,7 @@
       {/each}
     </div>
     {#if showEveryone}
-      <Checkbox bind:checked={everyone}>Everyone</Checkbox>
+      <Button variant={everyone ? 'primary' : 'secondary'} onclick={() => (everyone = !everyone)}>Everyone</Button>
     {/if}
   </div>
   <Button variant="primary" onclick={() => navigate('/submit')}>
@@ -62,24 +61,30 @@
     gap: var(--sp-1);
   }
   .chip {
-    height: 28px;
-    padding: 0 var(--sp-3);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-muted);
+    height: 32px;
+    padding: 0 var(--sp-4);
+    border: 1.5px solid var(--brand-strong);
+    border-radius: var(--r-pill);
+    background: var(--panel);
+    color: var(--brand-body);
     font-size: var(--fs-sm);
   }
   .chip:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
+    background: var(--brand-wash);
   }
   .chip.active {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border-color: var(--accent);
+    background: var(--brand-strong);
+    color: var(--accent-fg);
+  }
+  :global([data-theme='dark']) .chip {
+    border-color: var(--brand-line);
+    color: var(--text-muted);
+  }
+  :global([data-theme='dark']) .chip.active {
+    border-color: var(--brand-strong);
+    color: var(--accent-fg);
   }
   .chip:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

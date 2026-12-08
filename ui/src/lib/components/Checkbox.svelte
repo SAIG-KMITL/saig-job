@@ -28,12 +28,23 @@
     cursor: not-allowed;
   }
   input {
-    width: 16px;
-    height: 16px;
+    appearance: none;
+    width: 18px;
+    height: 18px;
     margin: 0;
-    accent-color: var(--accent);
+    border: 1.5px solid var(--brand-line);
+    border-radius: 5px;
+    background: var(--panel);
+    display: grid;
+    place-content: center;
+    cursor: inherit;
+  }
+  input:checked {
+    background: var(--brand-strong);
+    border-color: var(--brand-strong);
+    box-shadow: inset 0 0 0 4px var(--panel);
   }
   input:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

@@ -88,15 +88,15 @@
     overflow: auto;
     background: var(--term-bg);
     color: var(--text);
-    border-radius: var(--r-md);
+    border-radius: var(--r-input);
     font-family: var(--mono);
     font-size: var(--fs-sm);
   }
   .out {
-    background: var(--surface-2);
+    background: var(--brand-wash);
   }
   .out.error {
-    color: var(--danger);
+    color: var(--bad);
   }
   .out-image {
     max-width: 100%;
@@ -109,8 +109,8 @@
   .md :global(pre) {
     overflow: auto;
     padding: var(--sp-3);
-    background: var(--surface-2);
-    border-radius: var(--r-md);
+    background: var(--brand-wash);
+    border-radius: var(--r-input);
   }
   .md :global(img) {
     max-width: 100%;

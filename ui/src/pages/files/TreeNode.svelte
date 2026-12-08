@@ -85,27 +85,27 @@
     align-items: center;
     gap: var(--sp-1);
     min-height: 28px;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-item);
   }
   .row:hover {
-    background: var(--surface-2);
+    background: var(--brand-wash);
   }
   .row.active {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--brand-wash);
+    color: var(--brand);
   }
   .chev {
     display: inline-flex;
     border: 0;
     padding: 0;
     background: none;
-    color: var(--text-faint);
-    border-radius: var(--r-sm);
+    color: var(--text-muted);
+    border-radius: var(--r-item);
   }
   .chev:focus-visible,
   .name:focus-visible {
     outline: none;
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .name {
     display: flex;

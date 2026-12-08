@@ -3,27 +3,23 @@
 
   interface Props {
     padded?: boolean;
-    elevated?: boolean;
     children: Snippet;
   }
 
-  let { padded = true, elevated = false, children }: Props = $props();
+  let { padded = true, children }: Props = $props();
 </script>
 
-<section class="card" class:padded class:elevated>
+<section class="card" class:padded>
   {@render children()}
 </section>
 
 <style>
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    background: var(--panel);
+    border: 1.5px solid var(--brand-line);
+    border-radius: var(--r-panel);
   }
   .padded {
     padding: var(--sp-5);
-  }
-  .elevated {
-    box-shadow: var(--shadow);
   }
 </style>

@@ -5,7 +5,7 @@
   import Table from '$lib/components/Table.svelte';
   import type { Column } from '$lib/types';
   import type { FileEntry } from '$lib/filesApi';
-  import { formatExact, formatRelative, formatSize } from './entries';
+  import { formatExact, formatMode, formatOctal, formatRelative, formatSize, showEdgeSpaces } from './entries';
   import { iconFor } from './icons';
   import type { RowHandlers } from './rows';
 
@@ -74,13 +74,15 @@
   >
     {#snippet cell(row, key)}
       {#if key === 'name'}
-        <span class="name"><Icon icon={iconFor(row)} size={16} /><span class="label">{row.name}</span></span>
+        <span class="name">
+          <Icon icon={iconFor(row)} size={16} /><span class="label" title={row.name}>{showEdgeSpaces(row.name)}</span>
+        </span>
       {:else if key === 'size'}
         <span class="muted tnum">{row.type === 'dir' ? '—' : formatSize(row.size)}</span>
       {:else if key === 'modified'}
         <span class="muted" title={formatExact(row.mtime)}>{formatRelative(row.mtime, Date.now())}</span>
       {:else if key === 'mode'}
-        <span class="mono muted">{row.mode}</span>
+        <span class="mono muted" title={formatOctal(row.mode)}>{formatMode(row.mode, row.type)}</span>
       {:else}
         <IconButton
           label="More actions for {row.name}"
@@ -98,10 +100,10 @@
     min-height: 0;
   }
   .files-list :global(tr[aria-selected='true']) {
-    background: var(--accent-soft);
+    background: var(--brand-wash);
   }
   .files-list :global(tr[data-drop='true']) {
-    outline: 2px dashed var(--accent);
+    outline: 2px dashed var(--brand);
     outline-offset: -2px;
   }
   .name {
@@ -120,7 +122,7 @@
   }
   .mono {
     font-family: var(--mono);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
   }
   .tnum {
     font-variant-numeric: tabular-nums;

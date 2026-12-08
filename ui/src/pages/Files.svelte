@@ -432,9 +432,9 @@
   .files {
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    height: 100%;
+    flex: 1;
     min-height: 0;
-    background: var(--bg);
+    background: var(--panel);
   }
   .files.split {
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr) minmax(0, 1fr);
@@ -448,7 +448,7 @@
     outline: none;
   }
   .main:focus-visible {
-    box-shadow: inset var(--focus);
+    box-shadow: inset 0 0 0 3px var(--brand-subtle);
   }
   .content {
     flex: 1;
@@ -462,10 +462,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px dashed var(--accent);
-    border-radius: var(--r-lg);
-    background: var(--accent-soft);
-    color: var(--accent);
+    border: 2px dashed var(--brand);
+    border-radius: var(--r-input);
+    background: var(--brand-wash);
+    color: var(--brand);
     font-weight: 600;
     pointer-events: none;
   }

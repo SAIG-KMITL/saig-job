@@ -17,7 +17,7 @@
 
 <Card padded={false}>
   <div class="card-body">
-    <h2 class="title">My limits</h2>
+    <h2 class="title">Your limits</h2>
     {#if limits && used}
       <div class="row">
         <div class="head">
@@ -50,7 +50,10 @@
     align-content: start;
   }
   .title {
-    font-size: var(--fs-lg);
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--brand-title);
   }
   .row {
     display: grid;
@@ -59,7 +62,7 @@
   .head {
     display: flex;
     justify-content: space-between;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--text-muted);
   }
   .num {

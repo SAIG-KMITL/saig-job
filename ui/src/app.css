@@ -9,7 +9,7 @@ body {
   margin: 0;
 }
 body {
-  background: var(--bg);
+  background: var(--panel);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs-md);
@@ -39,22 +39,14 @@ button {
   outline: none;
 }
 :focus-visible {
-  box-shadow: var(--focus);
-  border-radius: var(--r-sm);
+  box-shadow: 0 0 0 3px var(--brand-subtle);
+  border-radius: var(--r-item);
 }
 h1,
 h2,
 h3 {
   margin: 0;
   font-weight: 600;
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
 }
 
 /* Static code highlight classes, see lib/highlight.ts */

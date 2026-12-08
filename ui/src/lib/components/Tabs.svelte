@@ -5,9 +5,10 @@
     tabs: Tab[];
     active?: string;
     onchange?: (id: string) => void;
+    underline?: boolean;
   }
 
-  let { tabs, active = $bindable(tabs[0]?.id ?? ''), onchange }: Props = $props();
+  let { tabs, active = $bindable(tabs[0]?.id ?? ''), onchange, underline = false }: Props = $props();
 
   function select(id: string): void {
     active = id;
@@ -23,7 +24,7 @@
   }
 </script>
 
-<div class="tabs" role="tablist" tabindex="-1" onkeydown={onKeydown}>
+<div class="tabs" class:underline role="tablist" tabindex="-1" onkeydown={onKeydown}>
   {#each tabs as tab (tab.id)}
     <button
       role="tab"
@@ -41,28 +42,54 @@
 <style>
   .tabs {
     display: flex;
-    gap: var(--sp-1);
-    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: var(--sp-2);
   }
   .tab {
-    height: 36px;
-    padding: 0 var(--sp-3);
+    height: 32px;
+    padding: 0 var(--sp-4);
+    border: 1.5px solid var(--brand-strong);
+    border-radius: var(--r-pill);
+    background: var(--panel);
+    color: var(--brand-body);
+    font-size: var(--fs-sm);
+  }
+  .tab:hover {
+    background: var(--brand-wash);
+  }
+  .tab.active {
+    background: var(--brand-strong);
+    color: var(--accent-fg);
+  }
+  :global([data-theme='dark']) .tab {
+    border-color: var(--brand-line);
+    color: var(--text-muted);
+  }
+  :global([data-theme='dark']) .tab.active {
+    border-color: var(--brand-strong);
+    color: var(--accent-fg);
+  }
+  .tabs.underline {
+    gap: var(--sp-5);
+    border-bottom: 1px solid var(--brand-line);
+  }
+  .tabs.underline .tab {
+    height: 40px;
+    padding: 0;
     border: 0;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
+    border-radius: 0;
     background: none;
-    color: var(--text-muted);
+    font-size: var(--fs-md);
+  }
+  .tabs.underline .tab.active {
+    background: none;
+    color: var(--brand-title);
     font-weight: 600;
-  }
-  .tab:hover {
-    color: var(--text);
-  }
-  .tab.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
+    border-bottom-color: var(--brand);
   }
   .tab:focus-visible {
-    box-shadow: var(--focus);
-    border-radius: var(--r-sm);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

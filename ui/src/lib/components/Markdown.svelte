@@ -94,7 +94,7 @@
     line-height: 1.6;
   }
   .markdown :global(h1) {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     margin: var(--sp-5) 0 var(--sp-3);
   }
   .markdown :global(h2) {
@@ -116,14 +116,14 @@
     margin: 0 0 var(--sp-3);
   }
   .markdown :global(a) {
-    color: var(--accent);
+    color: var(--brand);
   }
   .markdown :global(code) {
     font-family: var(--mono);
     font-size: var(--fs-sm);
-    background: var(--surface-2);
+    background: var(--brand-wash);
     padding: 1px 4px;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-item);
   }
   .markdown :global(pre code) {
     background: none;
@@ -136,14 +136,14 @@
   }
   .markdown :global(th),
   .markdown :global(td) {
-    border: 1px solid var(--border);
+    border: 1px solid var(--brand-line);
     padding: var(--sp-1) var(--sp-2);
     text-align: left;
   }
   .markdown :global(blockquote) {
     margin: 0 0 var(--sp-3);
     padding-left: var(--sp-3);
-    border-left: 3px solid var(--border-strong);
+    border-left: 3px solid var(--brand-line);
     color: var(--text-muted);
   }
   .markdown :global(img) {
@@ -151,7 +151,7 @@
   }
   .markdown :global(.heading-anchor) {
     margin-left: var(--sp-2);
-    color: var(--text-faint);
+    color: var(--text-muted);
     text-decoration: none;
     opacity: 0;
   }
@@ -173,8 +173,8 @@
     font-size: var(--fs-sm);
     background: var(--term-bg);
     color: var(--term-fg);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
   }
   .markdown :global(.copy-slot) {
     position: absolute;

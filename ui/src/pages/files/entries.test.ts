@@ -1,10 +1,44 @@
 import { describe, expect, it } from 'vitest';
 import type { FileEntry } from '$lib/filesApi';
-import { filterEntries, formatRelative, formatSize, sortEntries, visibleEntries } from './entries';
+import {
+  filterEntries,
+  formatMode,
+  formatOctal,
+  formatRelative,
+  formatSize,
+  showEdgeSpaces,
+  sortEntries,
+  visibleEntries,
+} from './entries';
 
 function entry(name: string, type: FileEntry['type'] = 'file', size = 0): FileEntry {
-  return { name, type, size, mtime: 1000, mode: 'rw-r--r--' };
+  return { name, type, size, mtime: 1000, mode: 0o644 };
 }
+
+describe('mode', () => {
+  it('shows symbolic bits with a d or l prefix for dirs and links', () => {
+    expect(formatMode(493, 'file')).toBe('rwxr-xr-x');
+    expect(formatMode(420, 'file')).toBe('rw-r--r--');
+    expect(formatMode(493, 'dir')).toBe('drwxr-xr-x');
+    expect(formatMode(511, 'link')).toBe('lrwxrwxrwx');
+  });
+
+  it('shows octal for the tooltip', () => {
+    expect(formatOctal(493)).toBe('755');
+    expect(formatOctal(420)).toBe('644');
+  });
+});
+
+describe('edge spaces', () => {
+  it('shows spaces at the ends as a visible mark', () => {
+    expect(showEdgeSpaces('Downloads ')).toBe('Downloads␣');
+    expect(showEdgeSpaces(' a  b ')).toBe('␣a  b␣');
+  });
+
+  it('leaves names without edge spaces unchanged', () => {
+    expect(showEdgeSpaces('Downloads')).toBe('Downloads');
+  });
+});
 
 describe('formatting', () => {
   it('formats sizes with units', () => {

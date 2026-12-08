@@ -3,7 +3,7 @@
   import EllipsisVertical from '~icons/material-symbols/more-vert';
   import IconButton from '$lib/components/IconButton.svelte';
   import type { FileEntry } from '$lib/filesApi';
-  import { formatSize } from './entries';
+  import { formatSize, showEdgeSpaces } from './entries';
   import { iconFor } from './icons';
   import type { RowHandlers } from './rows';
 
@@ -55,7 +55,7 @@
         ondrop={(event) => handlers.drop(entry, event)}
       >
         <Icon icon={iconFor(entry)} size={32} />
-        <span class="label" title={entry.name}>{entry.name}</span>
+        <span class="label" title={entry.name}>{showEdgeSpaces(entry.name)}</span>
         <span class="muted">{entry.type === 'dir' ? 'Folder' : formatSize(entry.size)}</span>
       </button>
       <span class="more">
@@ -92,27 +92,27 @@
     min-width: 0;
     box-sizing: border-box;
     padding: var(--sp-3);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    background: var(--panel);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
   }
   .card:hover {
-    background: var(--surface-2);
+    background: var(--brand-wash);
   }
   .card:focus-visible {
     outline: none;
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .card[aria-pressed='true'] {
-    background: var(--accent-soft);
-    border-color: var(--accent);
+    background: var(--brand-wash);
+    border-color: var(--brand);
   }
   .card[data-drop='true'] {
-    outline: 2px dashed var(--accent);
+    outline: 2px dashed var(--brand);
     outline-offset: -2px;
   }
   .more {
@@ -129,6 +129,6 @@
   }
   .muted {
     color: var(--text-muted);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
   }
 </style>

@@ -157,8 +157,8 @@
     padding: 0;
     max-height: 360px;
     overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
   }
 
   .row {
@@ -176,11 +176,11 @@
   }
 
   .row:hover {
-    background: var(--surface-2);
+    background: var(--brand-wash);
   }
   .row:focus-visible {
     outline: none;
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 
   .name {
@@ -190,7 +190,7 @@
   }
 
   .error {
-    color: var(--danger);
+    color: var(--bad);
     margin: 0;
   }
 </style>

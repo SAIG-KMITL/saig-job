@@ -53,8 +53,8 @@
     min-height: 0;
     overflow: auto;
     padding: var(--sp-3);
-    background: var(--surface);
-    border-right: 1px solid var(--border);
+    background: var(--panel);
+    border-right: 1px solid var(--brand-line);
   }
   section {
     display: flex;
@@ -63,7 +63,7 @@
   }
   .heading {
     margin: 0;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -96,10 +96,10 @@
     text-decoration: none;
   }
   .pin a:hover {
-    color: var(--accent);
+    color: var(--brand);
   }
   .hint {
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-size: var(--fs-sm);
     padding-left: var(--sp-2);
   }

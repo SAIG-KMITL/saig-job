@@ -140,20 +140,20 @@
   .page {
     display: block;
     padding: var(--sp-2) var(--sp-3);
-    border-radius: var(--r-md);
+    border-radius: var(--r-input);
     color: var(--text-muted);
     text-decoration: none;
   }
   .page:hover {
-    background: var(--surface-2);
+    background: var(--brand-wash);
     color: var(--text);
   }
   .page.active {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--brand-wash);
+    color: var(--brand);
   }
   .page:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .note {
     margin: 0;
@@ -161,7 +161,7 @@
     font-size: var(--fs-sm);
   }
   .title {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     margin: 0 0 var(--sp-4);
   }
   .article {

@@ -2,27 +2,16 @@
   let { compact = false }: { compact?: boolean } = $props();
 </script>
 
-<span class="logo">
-  <span class="mark" aria-hidden="true"></span>
-  {#if !compact}<span class="name">saig-job</span>{/if}
-</span>
+{#if compact}
+  <img class="mark" src="/brand/favicon.png" alt="SAIG" width="32" height="32" />
+{:else}
+  <img class="logo" src="/brand/logo.png" srcset="/brand/logo@2x.png 2x" alt="SAIG" height="48" />
+{/if}
 
 <style>
-  .logo {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-2);
-    font-weight: 600;
-    white-space: nowrap;
-  }
+  .logo,
   .mark {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    background: var(--accent);
-    flex: none;
-  }
-  .name {
-    font-size: var(--fs-md);
+    display: block;
+    margin: 0 auto;
   }
 </style>

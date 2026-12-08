@@ -59,11 +59,14 @@
     align-items: baseline;
   }
   .title {
-    font-size: var(--fs-lg);
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--brand-title);
   }
   .more {
     font-size: var(--fs-sm);
-    color: var(--accent);
+    color: var(--brand);
     text-decoration: none;
   }
   .mono {

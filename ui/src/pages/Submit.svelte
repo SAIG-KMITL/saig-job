@@ -276,7 +276,7 @@
 
 <style>
   .title {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     margin-bottom: var(--sp-4);
   }
 
@@ -304,7 +304,7 @@
   }
 
   .error {
-    color: var(--danger);
+    color: var(--bad);
     margin: 0;
     overflow-wrap: anywhere;
   }

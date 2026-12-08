@@ -88,8 +88,8 @@
 <style>
   .term-page {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    height: 100%;
     min-height: 0;
     background: var(--term-bg);
     color: var(--term-fg);
@@ -100,7 +100,7 @@
     justify-content: space-between;
     gap: var(--sp-3);
     padding: var(--sp-2) var(--sp-3);
-    background: var(--danger-soft);
+    background: var(--brand-wash);
     color: var(--text);
     font-size: var(--fs-sm);
   }

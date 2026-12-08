@@ -6,6 +6,7 @@
     size?: 'sm' | 'md';
     loading?: boolean;
     full?: boolean;
+    filled?: boolean;
     type?: 'button' | 'submit';
     disabled?: boolean;
     onclick?: (event: MouseEvent) => void;
@@ -17,6 +18,7 @@
     size = 'md',
     loading = false,
     full = false,
+    filled = false,
     type = 'button',
     disabled = false,
     onclick,
@@ -27,13 +29,13 @@
 <button
   class="btn {variant} {size}"
   class:full
+  class:filled
   class:loading
   {type}
   disabled={disabled || loading}
   aria-busy={loading}
   {onclick}
 >
-  {#if loading}<span class="spinner" aria-hidden="true"></span>{/if}
   {@render children?.()}
 </button>
 
@@ -43,76 +45,62 @@
     align-items: center;
     justify-content: center;
     gap: var(--sp-2);
-    border: 1px solid transparent;
-    border-radius: var(--r-md);
+    border: 1.5px solid transparent;
+    border-radius: var(--r-pill);
     white-space: nowrap;
-    font-weight: 600;
-    transition:
-      background var(--dur) var(--ease),
-      border-color var(--dur) var(--ease);
+    font-weight: 500;
+    font-size: var(--fs-md);
+    padding: 0 var(--sp-5);
   }
   .sm {
-    height: 28px;
-    padding: 0 var(--sp-3);
+    height: 32px;
+    padding: 0 var(--sp-4);
     font-size: var(--fs-sm);
   }
   .md {
-    height: 34px;
-    padding: 0 var(--sp-4);
-    font-size: var(--fs-md);
+    height: 40px;
   }
   .full {
     width: 100%;
   }
   .primary {
-    background: var(--accent);
+    border-color: var(--brand-strong);
+    background: var(--brand-strong);
     color: var(--accent-fg);
   }
-  .primary:hover:not(:disabled) {
-    background: var(--accent-hover);
-  }
   .secondary {
-    background: var(--surface-2);
-    border-color: var(--border);
-    color: var(--text);
+    border-color: var(--brand-strong);
+    background: var(--panel);
+    color: var(--brand-body);
   }
   .secondary:hover:not(:disabled) {
-    border-color: var(--border-strong);
-    background: var(--surface-3);
+    background: var(--brand-wash);
+  }
+  :global([data-theme='dark']) .secondary {
+    border-color: var(--brand-line);
+    color: var(--text-muted);
   }
   .ghost {
     background: transparent;
-    color: var(--text-muted);
+    color: var(--brand-body);
   }
   .ghost:hover:not(:disabled) {
-    background: var(--surface-2);
-    color: var(--text);
+    background: var(--brand-wash);
   }
   .danger {
-    background: var(--danger);
-    color: #fff;
+    border-color: var(--bad);
+    background: var(--panel);
+    color: var(--bad-text);
   }
-  .danger:hover:not(:disabled) {
-    filter: brightness(1.08);
+  .danger.filled {
+    background: var(--bad);
+    color: var(--accent-fg);
   }
   .btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
   .btn:focus-visible {
-    box-shadow: var(--focus);
-  }
-  .spinner {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    animation: spin 0.7s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

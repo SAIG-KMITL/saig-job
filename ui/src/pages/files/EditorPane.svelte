@@ -102,25 +102,25 @@
     flex-direction: column;
     min-width: 0;
     min-height: 0;
-    border-left: 1px solid var(--border);
-    background: var(--bg);
+    border-left: 1px solid var(--brand-line);
+    background: var(--panel);
   }
   .tabs {
     display: flex;
     gap: 0;
     overflow-x: auto;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    border-bottom: 1px solid var(--brand-line);
+    background: var(--panel);
   }
   .tab {
     display: flex;
     align-items: center;
     gap: var(--sp-1);
     padding-right: var(--sp-1);
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--brand-line);
   }
   .tab.active {
-    background: var(--bg);
+    background: var(--panel);
   }
   .tab-name {
     display: flex;
@@ -140,7 +140,7 @@
   }
   .tab-name:focus-visible {
     outline: none;
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .label {
     max-width: 180px;
@@ -151,7 +151,7 @@
     width: 7px;
     height: 7px;
     border-radius: 999px;
-    background: var(--accent);
+    background: var(--brand);
   }
   .bar {
     display: flex;
@@ -159,15 +159,15 @@
     justify-content: space-between;
     gap: var(--sp-2);
     padding: var(--sp-2) var(--sp-3);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--brand-line);
   }
   .path {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-family: var(--mono);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     min-width: 0;
   }
   .actions {
@@ -185,6 +185,6 @@
     color: var(--text-muted);
   }
   .status.error {
-    color: var(--danger);
+    color: var(--bad);
   }
 </style>

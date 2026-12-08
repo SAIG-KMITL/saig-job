@@ -68,9 +68,9 @@
 <style>
   .table-wrap {
     overflow: auto;
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    background: var(--surface);
+    border: 1.5px solid var(--brand-line);
+    border-radius: var(--r-panel);
+    background: var(--panel);
   }
   .table {
     width: 100%;
@@ -81,23 +81,21 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: var(--sp-2) var(--sp-4);
+    height: 40px;
+    padding: 0 var(--sp-4);
     text-align: left;
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--text-muted);
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    color: var(--text-caption);
+    background: var(--panel);
   }
   td {
-    padding: var(--sp-3) var(--sp-4);
-    border-bottom: 1px solid var(--border);
-  }
-  tbody tr:last-child td {
-    border-bottom: 0;
+    height: 72px;
+    padding: 0 var(--sp-4);
+    text-align: left;
   }
   tbody tr:hover {
-    background: var(--surface-2);
+    background: var(--brand-wash);
   }
   .clickable {
     cursor: pointer;
@@ -113,54 +111,12 @@
     color: inherit;
   }
   .sort:focus-visible {
-    box-shadow: var(--focus);
-    border-radius: var(--r-sm);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .empty-cell {
+    height: auto;
+    padding: var(--sp-5) var(--sp-4);
     text-align: center;
     color: var(--text-muted);
-  }
-  @media (max-width: 767px) {
-    .table-wrap {
-      overflow: visible;
-      background: none;
-      border: 0;
-    }
-    thead {
-      display: none;
-    }
-    table,
-    tbody,
-    tr,
-    td {
-      display: block;
-      width: 100%;
-    }
-    tr {
-      margin-bottom: var(--sp-3);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--r-lg);
-    }
-    td {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--sp-3);
-      border-bottom: 1px solid var(--border);
-    }
-    td:last-child {
-      border-bottom: 0;
-    }
-    td::before {
-      content: attr(data-label);
-      color: var(--text-muted);
-      font-size: var(--fs-xs);
-    }
-    .empty-cell {
-      display: block;
-    }
-    .empty-cell::before {
-      content: none;
-    }
   }
 </style>

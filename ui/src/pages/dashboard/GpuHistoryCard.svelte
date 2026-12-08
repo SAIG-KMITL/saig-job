@@ -57,6 +57,9 @@
     padding: var(--sp-4);
   }
   .title {
-    font-size: var(--fs-lg);
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--brand-title);
   }
 </style>

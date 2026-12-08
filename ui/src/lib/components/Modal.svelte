@@ -87,37 +87,37 @@
     display: grid;
     place-items: center;
     padding: var(--sp-4);
-    background: rgb(0 0 0 / 0.45);
+    background: color-mix(in srgb, var(--text) 45%, transparent);
   }
   .dialog {
     width: min(480px, 100%);
     max-height: calc(100vh - 2 * var(--sp-4));
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
-    box-shadow: var(--shadow);
+    background: var(--panel);
+    border: 1.5px solid var(--brand-line);
+    border-radius: var(--r-panel);
+    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
   }
   .head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: var(--sp-4) var(--sp-5);
-    border-bottom: 1px solid var(--border);
+    padding: var(--sp-5) var(--sp-5) 0;
   }
   .title {
     font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--brand-title);
   }
   .body {
-    padding: var(--sp-5);
+    padding: var(--sp-4) var(--sp-5) var(--sp-5);
     overflow: auto;
   }
   .foot {
     display: flex;
     justify-content: flex-end;
     gap: var(--sp-2);
-    padding: var(--sp-4) var(--sp-5);
-    border-top: 1px solid var(--border);
+    padding: 0 var(--sp-5) var(--sp-5);
   }
 </style>

@@ -82,7 +82,7 @@
     onpointermove={onPointerMove}
     onpointerleave={onPointerLeave}
   >
-    {#each yLabels as value (value)}
+    {#each yLabels as value, index (index)}
       <line
         class="grid"
         x1={CHART_PAD.left}
@@ -124,35 +124,35 @@
     overflow: visible;
   }
   .grid {
-    stroke: var(--border);
+    stroke: var(--line-grey);
     stroke-width: 1;
   }
   .total {
-    stroke: var(--border-strong);
+    stroke: var(--brand-line);
     stroke-width: 1;
     stroke-dasharray: 4 4;
   }
   .cross {
-    stroke: var(--border-strong);
+    stroke: var(--brand-line);
     stroke-width: 1;
   }
   .line {
     fill: none;
-    stroke: var(--accent);
+    stroke: var(--brand);
     stroke-width: 2;
     stroke-linejoin: round;
   }
   .fill {
-    fill: var(--accent-soft);
+    fill: color-mix(in srgb, var(--brand) 8%, transparent);
     stroke: none;
   }
   .dot {
-    fill: var(--accent);
-    stroke: var(--surface);
+    fill: var(--brand);
+    stroke: var(--panel);
     stroke-width: 2;
   }
   .tick {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     fill: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -167,11 +167,11 @@
     position: absolute;
     transform: translateY(-50%);
     padding: var(--sp-1) var(--sp-2);
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    box-shadow: var(--shadow);
-    font-size: var(--fs-xs);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-item);
+    background: var(--brand-wash);
+    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
+    font-size: var(--fs-sm);
     white-space: nowrap;
     pointer-events: none;
   }

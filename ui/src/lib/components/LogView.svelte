@@ -8,14 +8,17 @@
   import { downloadName, isNearBottom } from '$lib/logView';
   import Button from './Button.svelte';
   import Input from './Input.svelte';
+  import type { StatusTone } from '$lib/status';
 
   interface Props {
     text: string;
     filename: string;
     endText?: string;
+    endTone?: StatusTone;
+    empty?: string;
   }
 
-  let { text, filename, endText = '' }: Props = $props();
+  let { text, filename, endText = '', endTone = 'idle', empty = '' }: Props = $props();
 
   // ============================
   // State
@@ -100,6 +103,7 @@
   </div>
 
   <div class="viewport" bind:this={viewport} onscroll={onScroll}>
+    {#if text === '' && empty !== ''}<p class="empty">{empty}</p>{/if}
     <div class="lines" class:wrap>
       {#each rows as row, index (index)}
         <div class="line">
@@ -116,7 +120,7 @@
             </span>{:else}&nbsp;{/each}
         </div>
       {/each}
-      {#if endText !== ''}<div class="end">{endText}</div>{/if}
+      {#if endText !== ''}<div class="end {endTone}">{endText}</div>{/if}
     </div>
   </div>
 
@@ -129,15 +133,15 @@
   .log {
     position: relative;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    height: 100%;
     background: var(--term-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
   }
   .log:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .toolbar {
     display: flex;
@@ -146,7 +150,7 @@
     justify-content: space-between;
     gap: var(--sp-2);
     padding: var(--sp-2) var(--sp-3);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--brand-line);
   }
   .search {
     display: flex;
@@ -154,8 +158,8 @@
     gap: var(--sp-2);
   }
   .count {
-    font-size: var(--fs-xs);
-    color: var(--text-faint);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
@@ -164,7 +168,7 @@
     gap: var(--sp-2);
   }
   .viewport {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
     padding: var(--sp-3) var(--sp-4);
@@ -184,7 +188,7 @@
     overflow-wrap: anywhere;
   }
   .hit {
-    background: var(--warn-soft);
+    background: var(--brand-wash);
     color: var(--warn);
     border-radius: 2px;
   }
@@ -200,10 +204,25 @@
   .underline {
     text-decoration: underline;
   }
+  .empty {
+    margin: 0;
+    color: var(--term-fg);
+  }
   .end {
     margin-top: var(--sp-2);
-    color: var(--text-muted);
-    font-style: italic;
+    color: var(--term-fg);
+  }
+  .end.ok {
+    color: var(--ok);
+  }
+  .end.danger {
+    color: var(--bad);
+  }
+  .end.warn {
+    color: var(--warn);
+  }
+  .end.info {
+    color: var(--brand);
   }
   .jump {
     position: absolute;
@@ -214,14 +233,14 @@
     gap: var(--sp-2);
     padding: 0 var(--sp-3);
     height: 30px;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--brand-line);
     border-radius: 999px;
-    background: var(--surface-2);
+    background: var(--brand-wash);
     color: var(--text);
     font-size: var(--fs-sm);
-    box-shadow: var(--shadow);
+    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
   }
   .jump:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

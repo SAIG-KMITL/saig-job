@@ -32,30 +32,33 @@
 <style>
   .meter {
     display: grid;
-    gap: 6px;
+    gap: var(--sp-1);
   }
   .head {
     display: flex;
     justify-content: space-between;
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    color: var(--text-caption);
+  }
+  .head .num {
+    font-weight: 500;
+    color: var(--brand-title);
   }
   .track {
-    height: 6px;
-    border-radius: 999px;
-    background: var(--surface-3);
+    height: 8px;
+    border-radius: var(--r-pill);
+    background: var(--brand-wash);
     overflow: hidden;
   }
   .fill {
     height: 100%;
-    border-radius: inherit;
-    background: var(--accent);
-    transition: width var(--dur) var(--ease);
+    transition: width 150ms;
+    background: var(--brand);
   }
   .fill.warn {
     background: var(--warn);
   }
   .fill.danger {
-    background: var(--danger);
+    background: var(--bad);
   }
 </style>

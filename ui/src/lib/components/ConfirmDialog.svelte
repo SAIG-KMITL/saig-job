@@ -37,7 +37,7 @@
   <p class="message">{message}</p>
   {#snippet footer()}
     <Button onclick={cancel}>Cancel</Button>
-    <Button variant={danger ? 'danger' : 'primary'} onclick={confirm}>{confirmLabel}</Button>
+    <Button variant={danger ? 'danger' : 'primary'} filled={danger} onclick={confirm}>{confirmLabel}</Button>
   {/snippet}
 </Modal>
 

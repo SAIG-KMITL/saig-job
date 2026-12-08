@@ -71,7 +71,7 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--accent);
+    color: var(--brand);
     font: inherit;
     text-align: left;
   }
@@ -79,8 +79,8 @@
     text-decoration: underline;
   }
   .link:focus-visible {
-    box-shadow: var(--focus);
-    border-radius: var(--r-sm);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
+    border-radius: var(--r-item);
   }
   .mounts {
     margin: 0;
@@ -89,6 +89,6 @@
     white-space: pre-wrap;
   }
   .error {
-    color: var(--danger);
+    color: var(--bad);
   }
 </style>

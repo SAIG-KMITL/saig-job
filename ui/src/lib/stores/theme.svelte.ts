@@ -3,7 +3,7 @@ export type Theme = 'dark' | 'light';
 const THEME_KEY = 'saig.theme';
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
-export const theme = $state<{ value: Theme }>({ value: 'dark' });
+export const theme = $state<{ value: Theme }>({ value: 'light' });
 
 export function systemTheme(): Theme {
   return window.matchMedia(DARK_QUERY).matches ? 'dark' : 'light';

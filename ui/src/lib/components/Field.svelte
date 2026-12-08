@@ -34,10 +34,10 @@
   }
   .msg {
     margin: 0;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--text-muted);
   }
   .error {
-    color: var(--danger);
+    color: var(--bad);
   }
 </style>

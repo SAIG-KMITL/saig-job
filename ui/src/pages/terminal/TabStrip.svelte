@@ -91,8 +91,8 @@
     gap: var(--sp-1);
     height: 32px;
     padding: 0 var(--sp-2);
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    border-bottom: 1px solid var(--brand-line);
     overflow-x: auto;
   }
   .tab {
@@ -105,10 +105,10 @@
   }
   .tab.active {
     color: var(--text);
-    border-bottom-color: var(--accent);
+    border-bottom-color: var(--brand);
   }
   .tab:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .name {
     border: 0;
@@ -124,10 +124,10 @@
     width: 120px;
     font: inherit;
     font-size: var(--fs-sm);
-    background: var(--surface-2);
+    background: var(--brand-wash);
     color: var(--text);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--r-sm);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-item);
     padding: 0 var(--sp-1);
   }
 </style>

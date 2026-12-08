@@ -112,7 +112,7 @@
     justify-content: space-between;
     gap: var(--sp-2);
     padding: var(--sp-2) var(--sp-3);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--brand-line);
   }
   .crumbs {
     display: flex;

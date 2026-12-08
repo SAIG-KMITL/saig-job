@@ -82,9 +82,9 @@
   }
   .splitter:hover::after,
   .splitter.dragging::after {
-    background: var(--accent);
+    background: var(--brand);
   }
   .splitter:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

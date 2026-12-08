@@ -60,7 +60,7 @@
 
 <style>
   .title {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     margin-bottom: var(--sp-4);
   }
   .tabs {

@@ -38,6 +38,6 @@
     color: var(--text);
   }
   .sep {
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
 </style>

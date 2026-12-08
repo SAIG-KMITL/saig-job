@@ -1,61 +1,41 @@
 <script lang="ts">
   import type { JobStatus } from '$lib/types';
-  import { isPulsing, statusTone } from '$lib/status';
+  import { statusTone } from '$lib/status';
 
   let { status }: { status: JobStatus } = $props();
   const tone = $derived(statusTone(status));
 </script>
 
-<span class="badge {tone}">
-  {#if isPulsing(status)}<span class="dot" aria-hidden="true"></span>{/if}
-  {status}
-</span>
+<span class="badge {tone}">■ {status}</span>
 
 <style>
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: var(--fs-xs);
-    font-weight: 600;
+    height: 24px;
+    padding: 0 10px;
+    border: 1.5px solid currentColor;
+    border-radius: var(--r-pill);
+    font-size: var(--fs-sm);
+    font-weight: 500;
     white-space: nowrap;
   }
   .queued {
-    color: var(--queued);
-    background: var(--queued-soft);
+    color: var(--text-muted);
   }
   .info {
-    color: var(--info);
-    background: var(--accent-soft);
+    color: var(--brand);
   }
   .ok {
     color: var(--ok);
-    background: var(--ok-soft);
   }
   .danger {
-    color: var(--danger);
-    background: var(--danger-soft);
+    color: var(--bad-text);
   }
   .idle {
-    color: var(--idle);
-    background: var(--surface-3);
+    color: var(--text-caption);
   }
   .warn {
     color: var(--warn);
-    background: var(--warn-soft);
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-    animation: pulse 1.4s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    50% {
-      opacity: 0.3;
-    }
   }
 </style>

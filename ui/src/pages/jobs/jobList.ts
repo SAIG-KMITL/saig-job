@@ -25,8 +25,8 @@ export interface JobFilter {
 
 export const STATUS_CHIPS: StatusChipDef[] = [
   { id: 'all', label: 'All' },
-  { id: 'queued', label: 'Queued' },
   { id: 'running', label: 'Running' },
+  { id: 'queued', label: 'Waiting' },
   { id: 'done', label: 'Done' },
   { id: 'failed', label: 'Failed' },
   { id: 'stopped', label: 'Stopped' },
@@ -78,7 +78,7 @@ export function toggleId(selected: ReadonlySet<number>, id: number, on: boolean)
 export function jobColumns(includeOwner: boolean): Column<JobSummary>[] {
   const base: Column<JobSummary>[] = [
     { key: 'select', label: '' },
-    { key: 'id', label: '#', sortable: true, value: (job) => job.id },
+    { key: 'id', label: 'No.', sortable: true, value: (job) => job.id },
     { key: 'name', label: 'Name', sortable: true, value: (job) => job.name },
     { key: 'status', label: 'Status', sortable: true, value: (job) => job.status },
     { key: 'vram', label: 'VRAM GB', sortable: true, align: 'right', value: (job) => job.vram },

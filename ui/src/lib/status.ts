@@ -16,6 +16,6 @@ export function statusTone(status: JobStatus): StatusTone {
   return STATUS_TONE[status];
 }
 
-export function isPulsing(status: JobStatus): boolean {
-  return status === 'running';
+export function emptyLogText(status: JobStatus): string {
+  return status === 'running' || status === 'queued' ? 'Waiting for output…' : 'This job printed nothing.';
 }

@@ -31,11 +31,21 @@ export async function logout(): Promise<void> {
   }
 }
 
-export const BAD_CREDENTIALS = 'Wrong username or password.';
+export const BAD_CREDENTIALS = 'Wrong user name or password.';
+export const EMPTY_CREDENTIALS = 'Enter your user name and password.';
+
+export function credentialsError(username: string, password: string): string | null {
+  return username.trim() && password ? null : EMPTY_CREDENTIALS;
+}
+
+export function retryText(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  return `Too many tries. Try again in ${minutes} min ${seconds % 60} s.`;
+}
 
 export function loginErrorText(err: unknown): string {
   if (!(err instanceof ApiError)) return 'Could not reach the server.';
-  if (err.status === 429) return `Too many tries, wait ${err.retryAfter ?? 0} s.`;
+  if (err.status === 429) return retryText(err.retryAfter ?? 0);
   if (err.status === 401) return BAD_CREDENTIALS;
   return err.message;
 }

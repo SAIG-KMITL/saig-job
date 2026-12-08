@@ -267,6 +267,6 @@
   .slider {
     flex: 1;
     min-width: 160px;
-    accent-color: var(--accent);
+    accent-color: var(--brand);
   }
 </style>

@@ -136,8 +136,6 @@
 </script>
 
 <div class="page">
-  <h1 class="title">Jobs</h1>
-
   <JobsToolbar bind:q bind:chip bind:everyone showEveryone={isAdmin} />
 
   {#if selected.size > 0}
@@ -212,19 +210,15 @@
     display: flex;
     flex-direction: column;
   }
-  .title {
-    font-size: var(--fs-2xl);
-    margin-bottom: var(--sp-4);
-  }
   .bulk {
     display: flex;
     align-items: center;
     gap: var(--sp-3);
     margin-bottom: var(--sp-3);
     padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    background: var(--accent-soft);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
+    background: var(--brand-wash);
     font-size: var(--fs-sm);
   }
   .mono {
@@ -235,7 +229,7 @@
   }
   .muted {
     color: var(--text-muted);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
   }
   .stop {
     display: inline-flex;
