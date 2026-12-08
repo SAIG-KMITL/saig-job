@@ -48,9 +48,11 @@
 
   async function highlightBlocks(root: HTMLElement): Promise<void> {
     const { highlightInto } = await import('$lib/highlight');
-    root.querySelectorAll<HTMLElement>('pre > code').forEach((code) => {
-      highlightInto(code, code.textContent ?? '', toCodeLanguage(codeLanguageOf(code)));
-    });
+    await Promise.all(
+      [...root.querySelectorAll<HTMLElement>('pre > code')].map((code) =>
+        highlightInto(code, code.textContent ?? '', toCodeLanguage(codeLanguageOf(code))),
+      ),
+    );
   }
 
   function scrollToInPageLink(event: Event): void {

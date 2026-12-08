@@ -1,5 +1,5 @@
 import { highlightCode, tagHighlighter } from '@lezer/highlight';
-import { languageSupport, type CodeLanguage } from './codeLanguages';
+import { loadLanguageSupport, type CodeLanguage } from './codeLanguages';
 import { CODE_TAG_TOKENS, tokenClass } from './codeTheme';
 
 // ============================
@@ -48,8 +48,8 @@ function spanElement(span: CodeSpan, doc: Document): HTMLSpanElement {
 // Main logic
 // ============================
 
-export function highlightLines(code: string, language: CodeLanguage): CodeSpan[][] {
-  const support = languageSupport(language);
+export async function highlightLines(code: string, language: CodeLanguage): Promise<CodeSpan[][]> {
+  const support = await loadLanguageSupport(language);
   if (!support) return plainLines(code);
   const lines: CodeSpan[][] = [[]];
   const putBreak = (): void => {
@@ -65,6 +65,6 @@ export function highlightLines(code: string, language: CodeLanguage): CodeSpan[]
   return lines;
 }
 
-export function highlightInto(target: HTMLElement, code: string, language: CodeLanguage): void {
-  target.replaceChildren(fragmentFor(highlightLines(code, language), target.ownerDocument));
+export async function highlightInto(target: HTMLElement, code: string, language: CodeLanguage): Promise<void> {
+  target.replaceChildren(fragmentFor(await highlightLines(code, language), target.ownerDocument));
 }

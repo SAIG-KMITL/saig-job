@@ -28,7 +28,7 @@
     target.textContent = text;
     let stale = false;
     void import('$lib/highlight').then(({ highlightInto }) => {
-      if (!stale) highlightInto(target, text, language);
+      if (!stale) return highlightInto(target, text, language);
     });
     return () => {
       stale = true;

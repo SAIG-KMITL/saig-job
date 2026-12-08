@@ -11,12 +11,12 @@ describe('toCodeLanguage', () => {
 });
 
 describe('highlightLines', () => {
-  it('returns plain lines for text', () => {
-    expect(highlightLines('a\nb', 'text')).toEqual([[{ text: 'a', cls: '' }], [{ text: 'b', cls: '' }]]);
+  it('returns plain lines for text', async () => {
+    expect(await highlightLines('a\nb', 'text')).toEqual([[{ text: 'a', cls: '' }], [{ text: 'b', cls: '' }]]);
   });
 
-  it('keeps one entry per source line and only token classes', () => {
-    const lines = highlightLines('import os\nx = 1  # note\n', 'python');
+  it('keeps one entry per source line and only token classes', async () => {
+    const lines = await highlightLines('import os\nx = 1  # note\n', 'python');
     expect(lines).toHaveLength(3);
     const classes = new Set(lines.flat().map((span) => span.cls));
     expect(classes).toContain('tok-keyword');
@@ -25,8 +25,8 @@ describe('highlightLines', () => {
     expect(lines.map((line) => line.map((span) => span.text).join('')).join('\n')).toBe('import os\nx = 1  # note\n');
   });
 
-  it('colors yaml keys as attributes', () => {
-    const [first] = highlightLines('name: 3', 'yaml');
+  it('colors yaml keys as attributes', async () => {
+    const [first] = await highlightLines('name: 3', 'yaml');
     expect(first.find((span) => span.text === 'name')?.cls).toBe('tok-attr');
   });
 });

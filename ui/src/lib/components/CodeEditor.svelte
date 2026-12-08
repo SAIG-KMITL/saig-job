@@ -4,7 +4,7 @@
   import { Compartment, EditorState, type Extension } from '@codemirror/state';
   import { keymap } from '@codemirror/view';
   import { codeExtensions } from '$lib/codeTheme';
-  import { languageSupport, type CodeLanguage } from '$lib/codeLanguages';
+  import { loadLanguageSupport, type CodeLanguage } from '$lib/codeLanguages';
 
   // ============================
   // Types
@@ -21,10 +21,6 @@
   // ============================
   // Helpers
   // ============================
-
-  function languageExtension(name: CodeLanguage): Extension {
-    return languageSupport(name)?.extension ?? [];
-  }
 
   // ============================
   // Main logic
@@ -71,7 +67,7 @@
         codeExtensions(),
         saveKeymap(),
         listener(),
-        languageSlot.of(languageExtension(language)),
+        languageSlot.of([]),
         readonlySlot.of(readonlyExtension(readonly)),
       ],
     });
@@ -89,7 +85,16 @@
   });
 
   $effect(() => {
-    view?.dispatch({ effects: languageSlot.reconfigure(languageExtension(language)) });
+    const target = view;
+    const name = language;
+    if (!target) return;
+    let stale = false;
+    void loadLanguageSupport(name).then((support) => {
+      if (!stale) target.dispatch({ effects: languageSlot.reconfigure(support?.extension ?? []) });
+    });
+    return () => {
+      stale = true;
+    };
   });
 
   $effect(() => {

@@ -1,7 +1,3 @@
-import { json } from '@codemirror/lang-json';
-import { markdown } from '@codemirror/lang-markdown';
-import { python } from '@codemirror/lang-python';
-import { yaml } from '@codemirror/lang-yaml';
 import type { LanguageSupport } from '@codemirror/language';
 
 // ============================
@@ -10,16 +6,18 @@ import type { LanguageSupport } from '@codemirror/language';
 
 export type CodeLanguage = 'yaml' | 'python' | 'markdown' | 'json' | 'text';
 
+type LanguageLoader = () => Promise<LanguageSupport>;
+
 // ============================
 // Config
 // ============================
 
-const SUPPORT: Record<CodeLanguage, () => LanguageSupport | null> = {
-  yaml: () => yaml(),
-  python: () => python(),
-  markdown: () => markdown(),
-  json: () => json(),
-  text: () => null,
+const LOADERS: Record<CodeLanguage, LanguageLoader | null> = {
+  yaml: () => import('@codemirror/lang-yaml').then((mod) => mod.yaml()),
+  python: () => import('@codemirror/lang-python').then((mod) => mod.python()),
+  markdown: () => import('@codemirror/lang-markdown').then((mod) => mod.markdown()),
+  json: () => import('@codemirror/lang-json').then((mod) => mod.json()),
+  text: null,
 };
 
 const ALIASES: Record<string, CodeLanguage> = {
@@ -40,6 +38,7 @@ export function toCodeLanguage(name: string | null | undefined): CodeLanguage {
   return ALIASES[(name ?? '').toLowerCase()] ?? 'text';
 }
 
-export function languageSupport(language: CodeLanguage): LanguageSupport | null {
-  return SUPPORT[language]();
+export async function loadLanguageSupport(language: CodeLanguage): Promise<LanguageSupport | null> {
+  const load = LOADERS[language];
+  return load ? load() : null;
 }
