@@ -7,14 +7,22 @@ name = "saig-job"
 version = "0.1.0"
 description = "Fair-share GPU job queue for a shared single-GPU Linux host"
 requires-python = ">=3.12"
-dependencies = ["pyyaml>=6"]
+dependencies = [
+    "fastapi>=0.165.2",
+    "python-pam>=2.1.1",
+    "pyyaml>=6",
+    "uvicorn[standard]>=0.56.0",
+]
 
 [project.scripts]
 saig-job = "saig_job.cli.main:main"
 saig-jobd = "saig_job.daemon.server:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=8",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["saig_job"]
