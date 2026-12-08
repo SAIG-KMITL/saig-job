@@ -125,7 +125,7 @@
     border-radius: 12px;
   }
   .body:focus-within {
-    box-shadow: inset 0 0 0 2px var(--accent);
+    box-shadow: inset 0 0 0 2px var(--brand);
   }
   .body :global(.term-host) {
     height: 100%;

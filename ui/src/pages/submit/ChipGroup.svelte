@@ -96,7 +96,7 @@
     font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
-    transition: background-color var(--dur) var(--ease);
+    transition: background-color var(--t-fast) var(--ease-out);
   }
 
   .chip:hover:not(:disabled):not(.on) {
@@ -115,6 +115,6 @@
 
   .chip:focus-visible {
     outline: none;
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

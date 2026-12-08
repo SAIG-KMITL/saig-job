@@ -69,7 +69,7 @@
   }
 
   .toggle input {
-    accent-color: var(--accent);
+    accent-color: var(--brand);
   }
 
   .muted {
@@ -87,7 +87,7 @@
   .range {
     flex: 1;
     min-width: 0;
-    accent-color: var(--accent);
+    accent-color: var(--brand);
   }
 
   .value {
