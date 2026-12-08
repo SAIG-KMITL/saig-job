@@ -9,7 +9,9 @@ You tell it what command to run and how much GPU memory it needs. It puts your j
 
 ## Quick start
 
-Run a Jupyter notebook on the GPU:
+Use the web UI: open `https://<server>:8443` in a browser and log in with your Linux user name and password. See the [web UI guide](docs/web-ui.md).
+
+Or use the command line. Run a Jupyter notebook on the GPU:
 
 ```bash
 cd my-project        # has train.ipynb and requirements.txt
@@ -36,12 +38,16 @@ A plain script works too: `command: python train.py`.
 sudo ./install.sh
 ```
 
-This puts the program in `/opt/saig-job`, adds the `saig-job` command, writes the settings file to `/etc/saig-job/config.yaml` (an existing one is kept), and starts the background service `saig-jobd`.
+This puts the program in `/opt/saig-job`, adds the `saig-job` command, writes the settings file to `/etc/saig-job/config.yaml` (an existing one is kept), and starts the background services `saig-jobd` (jobs) and `saig-jobw` (web UI, port 8443 by default). It also makes a self-signed certificate for the web UI if none exists.
+
+Installing from source builds the web UI, so the machine needs [bun](https://bun.sh). If the web UI files are already built, bun is not needed. Without bun and without built files, the installer stops with a message.
 
 ## More
 
 | Page | Read it when |
 |---|---|
+| [Web UI guide](docs/web-ui.md) | You want to use saig-job in a browser |
+| [Web UI admin](docs/web-admin.md) | You set up the web UI, its port, certificate or login |
 | [Getting started](docs/getting-started.md) | You want to run your first job |
 | [Getting your files onto the server](docs/copy-files.md) | Your notebook is on your own computer (scp, GitHub, Kaggle) |
 | [job.yaml explained](docs/job-yaml.md) | You want to know each setting in the job file |

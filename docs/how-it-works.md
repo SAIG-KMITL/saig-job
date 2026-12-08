@@ -4,16 +4,20 @@ Back to [README](../README.md). Unknown word? See [Words used here](glossary.md)
 
 ## Big picture
 
-There are two parts:
+There are three parts:
 
 - **`saig-job`**: the command you type.
 - **`saig-jobd`**: a background program (daemon) that owns the queue and starts jobs.
+- **`saig-jobw`**: the web UI. It serves the web page over HTTPS, checks logins, and runs each user's work as that user. See [Web UI admin](web-admin.md).
 
-They talk through a special file called a **Unix socket** (a way for programs on the same machine to send messages to each other).
+`saig-job` and `saig-jobw` talk to `saig-jobd` through a special file called a **Unix socket** (a way for programs on the same machine to send messages to each other).
 
 ```mermaid
 flowchart LR
-    U1[User A: saig-job] -->|message over socket| D[saig-jobd]
+    B[Browser] -->|HTTPS| W[saig-jobw web UI, root]
+    W -->|per user, setuid| WK[User worker, runs as you]
+    WK -->|message over socket| D[saig-jobd]
+    U1[User A: saig-job] -->|message over socket| D
     U2[User B: saig-job] -->|message over socket| D
     D --> DB[(Database: jobs, GPU use)]
     D --> S[Check every 1 second]
@@ -47,17 +51,26 @@ Your own jobs run in the order you sent them. One exception: if your next job do
 |---|---|
 | `saig_job/cli/` | The `saig-job` command: parse, format, send to the daemon |
 | `saig_job/daemon/` | Socket server (`server.py`), checks (`service.py`), reply format (`protocol.py`) |
+| `saig_job/web/app.py` | The `saig-jobw` web server: HTTPS, routes, startup |
+| `saig_job/web/auth.py`, `session.py` | Login with PAM and the session timeouts |
+| `saig_job/web/privdrop.py` | The per-user worker: runs as the logged-in user |
+| `saig_job/web/api/` | JSON API for jobs, GPU, files and admin |
+| `saig_job/web/ws/` | Live logs (`logs.py`) and the terminal (`terminal.py`) |
+| `saig_job/web/pty.py`, `fileops.py` | Shell (pty) and file operations, run as the user |
+| `saig_job/web/static/` | The built web page (made from `ui/`) |
 | `saig_job/jobs/` | Job spec checks (`spec.py`), job database (`store.py`), notebook jobs |
 | `saig_job/scheduling/` | Queue (`scheduler.py`), who goes next (`fairshare.py`), VRAM limit (`watchdog.py`) |
 | `saig_job/runtime/runner.py` | Starts jobs with Docker (or a fake runner for tests) |
 | `saig_job/gpu/` | GPU memory reading (`gpu.py`) and inference stop/start/health (`inference.py`) |
-| `saig_job/accounts/users.py` | User names, limits, folder checks |
+| `saig_job/accounts/` | User names, limits, folder checks (`users.py`), password checks with PAM (`pam.py`) |
 | `saig_job/core/` | Config (`config.py`), logging (`log.py`), colors (`color.py`) |
+| `ui/` | Source of the web page (Svelte, built with bun) |
 
 ## Notes for admins
 
 - The daemon has one main loop and one lock, so requests and the scheduler take turns.
 - Any local user can talk to the socket, but identity comes from Linux, not from the message.
+- The web UI runs as root, but every action (jobs, files, terminal) runs as the logged-in user. See [Web UI admin](web-admin.md).
 - The GPU is locked to root, so only jobs (started by the root daemon) can use it. `install.sh` writes `/etc/modprobe.d/saig-job-gpu.conf` to do this.
 - A reboot (or reloading the `nvidia` module) is needed for the lock to apply. Check with `ls -l /dev/nvidia*`: it should show `crw------- root root`.
 - Keep users out of the `docker` group. Anyone in it can do anything as root and can reach the GPU without a job. `install.sh` lists the members it finds and how to remove them. Only put the daemon's user there if you accept that.
