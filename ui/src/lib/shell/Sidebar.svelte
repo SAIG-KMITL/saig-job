@@ -126,7 +126,7 @@
   {#snippet link(item: NavItem)}
     {@const active = isActive(item.path, currentPath)}
     {#if collapsed}
-      <Tooltip text={item.label}>
+      <Tooltip text={item.label} side="right">
         <a
           class="item"
           class:active
@@ -173,6 +173,8 @@
   .sidebar.collapsed {
     width: var(--sidebar-w-collapsed);
     padding: var(--sp-3) var(--sp-2);
+    overflow: visible;
+    z-index: 20;
   }
   .top {
     display: flex;
