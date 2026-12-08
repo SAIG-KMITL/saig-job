@@ -1,4 +1,4 @@
-import type { Me, SessionUser } from '../types';
+import type { AppConfig, Me, SessionUser } from '../types';
 
 export const session = $state<{ me: Me | null }>({ me: null });
 
@@ -12,6 +12,11 @@ export function clearSession(): void {
 
 export function currentUser(): SessionUser | null {
   return session.me?.user ?? null;
+}
+
+export function appConfig(): AppConfig {
+  if (session.me === null) throw new Error('not logged in');
+  return session.me.config;
 }
 
 export function csrfToken(): string {

@@ -5,7 +5,7 @@
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';
   import type { FileEntry } from '$lib/filesApi';
-  import { currentUser } from '$lib/stores/session.svelte';
+  import { appConfig, currentUser } from '$lib/stores/session.svelte';
   import { navigate } from '$lib/stores/route.svelte';
   import { toast } from '$lib/stores/toasts.svelte';
   import type { MenuItem, PageProps } from '$lib/types';
@@ -32,7 +32,6 @@
   // ============================
   // Config
   // ============================
-  const ROOT = '/';
   const TYPING_TAGS = ['INPUT', 'TEXTAREA', 'SELECT'];
   const PLAIN_MODS = { ctrl: false, shift: false };
   const FOLDER_PICKER: Record<string, string> = { webkitdirectory: '' };
@@ -52,8 +51,8 @@
   // State
   // ============================
   let props: PageProps = $props();
-  const me = currentUser();
-  const model = new FilesModel(me?.home ?? ROOT, jobsRootFor(me?.name ?? ''));
+  const config = appConfig();
+  const model = new FilesModel(config.home, jobsRootFor(config.jobs_root, currentUser()?.name ?? ''));
   let dropTarget = $state<string | null>(null);
   let overlay = $state(false);
   let menu = $state<MenuState | null>(null);

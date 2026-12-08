@@ -18,7 +18,6 @@ import { uploadQueue } from './uploadStore.svelte';
 export const PINS_KEY = 'saig.files.pins';
 export const VIEW_KEY = 'saig.files.view';
 export const HIDDEN_KEY = 'saig.files.hidden';
-export const JOBS_ROOT = '/srv/saig-jobs';
 const CONFLICT_STATUS = 409;
 const ROOT = '/';
 const PLAIN: Modifiers = { ctrl: false, shift: false };
@@ -84,8 +83,8 @@ export function isDirty(tab: EditorTab): boolean {
   return tab.kind !== 'image' && tab.kind !== 'notebook' && tab.text !== tab.savedText;
 }
 
-export function jobsRootFor(user: string): string {
-  return `${JOBS_ROOT}/${user}`;
+export function jobsRootFor(jobsRoot: string, user: string): string {
+  return `${jobsRoot}/${user}`;
 }
 
 function readList(key: string): string[] {

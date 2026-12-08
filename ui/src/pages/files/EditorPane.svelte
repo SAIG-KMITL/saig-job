@@ -6,7 +6,8 @@
   import { extName } from './paths';
   import { isDirty, type FilesModel } from './model.svelte';
   import Preview from './Preview.svelte';
-  import TextEditor from './TextEditor.svelte';
+  import CodeEditor from '$lib/components/CodeEditor.svelte';
+  import { toCodeLanguage } from '$lib/codeLanguages';
   import { triggerDownload } from './download';
 
   // ============================
@@ -65,9 +66,9 @@
         {:else if tab.error}
           <p class="status error">{tab.error}</p>
         {:else}
-          <TextEditor
+          <CodeEditor
             bind:value={() => tab.text, (text) => model.setTabText(tab.path, text)}
-            language={languageFor(extName(tab.name))}
+            language={toCodeLanguage(languageFor(extName(tab.name)))}
             onSave={() => model.saveTab(tab.path)}
           />
         {/if}

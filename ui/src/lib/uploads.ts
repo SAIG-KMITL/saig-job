@@ -2,7 +2,6 @@
 // Config
 // ============================
 export const UPLOAD_CONCURRENCY = 3;
-export const UPLOAD_CHUNK_BYTES = 8 * 1024 * 1024;
 const UPLOAD_PREFIX = '/api/files/upload';
 const CSRF_HEADER = 'X-CSRF-Token';
 const GONE_STATUS = 404;
@@ -32,11 +31,12 @@ export interface UploadTransport {
   init(path: string, size: number): Promise<string>;
   put(uploadId: string, offset: number, chunk: Blob, signal: AbortSignal): Promise<number>;
   done(uploadId: string): Promise<void>;
+  cancel(uploadId: string): Promise<void>;
 }
 
 export interface UploadOptions {
   concurrency: number;
-  chunkBytes: number;
+  chunkBytes: () => number;
 }
 
 export class UploadError extends Error {
@@ -108,6 +108,14 @@ export function createHttpTransport(fetchFn: typeof fetch, csrf: () => string): 
       });
       await failIfNotOk(res);
     },
+    async cancel(uploadId) {
+      const res = await fetchFn(`${UPLOAD_PREFIX}/${encodeURIComponent(uploadId)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { [CSRF_HEADER]: csrf() },
+      });
+      await failIfNotOk(res);
+    },
   };
 }
 
@@ -124,7 +132,7 @@ export class UploadQueue {
   private idleWaiters: Array<() => void> = [];
   private nextId = 1;
 
-  constructor(transport: UploadTransport, options: UploadOptions = { concurrency: UPLOAD_CONCURRENCY, chunkBytes: UPLOAD_CHUNK_BYTES }) {
+  constructor(transport: UploadTransport, options: UploadOptions) {
     this.transport = transport;
     this.options = options;
   }
@@ -154,6 +162,7 @@ export class UploadQueue {
     if (!item || (item.status !== 'queued' && item.status !== 'uploading')) return;
     item.status = 'cancelled';
     this.controllers.get(id)?.abort();
+    if (item.uploadId !== null) void this.transport.cancel(item.uploadId).catch(() => undefined);
     this.notify();
     this.pump();
   }
@@ -226,7 +235,7 @@ export class UploadQueue {
     if (item.uploadId === null) item.uploadId = await this.transport.init(source.path, source.size);
     while (item.sent < source.size) {
       if (item.status !== 'uploading') return;
-      const end = nextChunkEnd(item.sent, source.size, this.options.chunkBytes);
+      const end = nextChunkEnd(item.sent, source.size, this.options.chunkBytes());
       const received = await this.transport.put(item.uploadId, item.sent, source.data.slice(item.sent, end), signal);
       if (received <= item.sent) throw new UploadError(0, `upload stalled at byte ${item.sent}`);
       item.sent = Math.min(received, source.size);

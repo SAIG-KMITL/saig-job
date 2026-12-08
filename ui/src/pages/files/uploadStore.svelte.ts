@@ -1,5 +1,5 @@
-import { csrfToken } from '$lib/stores/session.svelte';
-import { createHttpTransport, speedBps, UploadQueue, type UploadItem } from '$lib/uploads';
+import { appConfig, csrfToken } from '$lib/stores/session.svelte';
+import { createHttpTransport, speedBps, UPLOAD_CONCURRENCY, UploadQueue, type UploadItem } from '$lib/uploads';
 
 // ============================
 // Types
@@ -22,6 +22,7 @@ const samples = new Map<number, Sample>();
 
 export const uploadQueue = new UploadQueue(
   createHttpTransport((input, init) => fetch(input, init), csrfToken),
+  { concurrency: UPLOAD_CONCURRENCY, chunkBytes: () => appConfig().upload_chunk_bytes },
 );
 
 // ============================
