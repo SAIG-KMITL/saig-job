@@ -233,6 +233,16 @@ def test_upload_done_with_short_data_is_bad_request(env):
 def test_upload_unknown_id_is_not_found(env):
     assert_error("not_found", "upload_chunk", upload_id="missing", offset=0, data_b64="")
 
+
+def test_upload_abort_removes_temp_and_forgets_id(env):
+    target = os.path.join(env.home, "gone.bin")
+    upload_id = run("upload_init", path=target, size=10, roots=env.roots)["upload_id"]
+    run("upload_chunk", upload_id=upload_id, offset=0, data_b64=base64.b64encode(b"abc").decode("ascii"))
+
+    assert run("upload_abort", upload_id=upload_id) == {}
+    assert os.listdir(env.home) == []
+    assert_error("not_found", "upload_chunk", upload_id=upload_id, offset=3, data_b64="")
+
 # ============================
 # Download
 # ============================

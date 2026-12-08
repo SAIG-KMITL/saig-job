@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from saig_job.core.config import MIB
 from saig_job.web.auth import current_session, require_csrf
 from saig_job.web.errors import ApiError
 from saig_job.web.fileops import register_operations
@@ -19,7 +20,6 @@ from saig_job.web.privdrop import register
 # Config
 # ============================
 
-MIB = 1024 * 1024
 API_PREFIX = "/api/files"
 ATTACHMENT = "attachment; filename=\"{ascii}\"; filename*=UTF-8''{quoted}"
 ASCII_FALLBACK = "download"
@@ -193,3 +193,8 @@ async def upload_chunk(
 @router.post("/upload/{upload_id}/done", dependencies=[Depends(require_csrf)])
 async def upload_done(upload_id: str, request: Request, session: Any = Depends(current_session)) -> dict[str, Any]:
     return await call(request, session, "files.upload_done", upload_id=upload_id)
+
+
+@router.delete("/upload/{upload_id}", dependencies=[Depends(require_csrf)])
+async def upload_abort(upload_id: str, request: Request, session: Any = Depends(current_session)) -> dict[str, Any]:
+    return await call(request, session, "files.upload_abort", scoped=False, upload_id=upload_id)

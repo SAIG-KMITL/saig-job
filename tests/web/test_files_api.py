@@ -164,6 +164,19 @@ def test_upload_in_three_chunks_then_wrong_offset_is_409(env):
         assert handle.read() == data
 
 
+def test_delete_upload_aborts_and_removes_temp(env):
+    target = os.path.join(env.home, "aborted.bin")
+    upload_id = env.client.post("/api/files/upload/init", json={"path": target, "size": 10}).json()["upload_id"]
+    env.client.put(f"/api/files/upload/{upload_id}", params={"offset": 0}, content=b"abc")
+
+    reply = env.client.delete(f"/api/files/upload/{upload_id}")
+
+    assert reply.status_code == 200
+    assert reply.json() == {}
+    assert os.listdir(env.home) == []
+    assert "files.upload_abort" in env.worker.calls
+
+
 def test_chunk_larger_than_limit_is_413(env):
     target = os.path.join(env.home, "limit.bin")
     upload_id = env.client.post("/api/files/upload/init", json={"path": target, "size": 100}).json()["upload_id"]
