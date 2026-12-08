@@ -47,7 +47,6 @@
   const CHECK_DEBOUNCE_MS = 400;
   const YAML_EXT = ['.yaml', '.yml'];
   const FALLBACK_HOME = '/';
-  const MORE_OPTIONS_KEY = 'saig.submit.moreOptions';
 
   // ============================
   // Types
@@ -100,7 +99,6 @@
   let planError = $state('');
   let queued = $state<number | null>(null);
   let yamlPickerOpen = $state(false);
-  let moreOpen = $state(readMoreOptions());
   let touched = $state<Touched>({});
   let attempted = $state(false);
 
@@ -120,10 +118,6 @@
 
   function errorMessage(caught: unknown): string {
     return caught instanceof Error ? caught.message : 'Something went wrong.';
-  }
-
-  function readMoreOptions(): boolean {
-    return localStorage.getItem(MORE_OPTIONS_KEY) === 'true';
   }
 
   function yamlCanonicalOrNull(text: string): string | null {
@@ -235,7 +229,6 @@
 
   async function revealError(key: FieldKey): Promise<void> {
     yamlMode = false;
-    if (key === 'env' || key === 'mounts') moreOpen = true;
     await tick();
     focusField(key);
   }
@@ -288,10 +281,6 @@
     return () => clearTimeout(timer);
   });
 
-  $effect(() => {
-    localStorage.setItem(MORE_OPTIONS_KEY, String(moreOpen));
-  });
-
   onMount(() => {
     void loadLimits();
     void prefill();
@@ -317,7 +306,7 @@
         <p class="error" role="alert">{yamlError}</p>
       {/if}
     {:else}
-      <FormPane bind:form {limits} {home} {messages} bind:moreOpen ontouch={touch}>
+      <FormPane bind:form {limits} {home} {messages} ontouch={touch}>
         {#snippet trailing()}
           <Button variant="ghost" size="sm" onclick={toggleYaml}>Edit as YAML</Button>
         {/snippet}

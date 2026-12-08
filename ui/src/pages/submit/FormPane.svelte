@@ -50,7 +50,6 @@
     limits: SubmitLimits | null;
     home: string;
     messages: FieldMessages;
-    moreOpen?: boolean;
     ontouch: (key: FieldKey) => void;
   }
 
@@ -58,7 +57,7 @@
   // State
   // ============================
 
-  let { form = $bindable(), trailing, limits, home, messages, moreOpen = $bindable(false), ontouch }: Props = $props();
+  let { form = $bindable(), trailing, limits, home, messages, ontouch }: Props = $props();
 
   let notebookPickerOpen = $state(false);
   let folderPickerOpen = $state(false);
@@ -122,124 +121,136 @@
 </script>
 
 <div class="form">
-  <div class="kind-row">
-    <ChipGroup label="Run type" options={RUN_KIND_OPTIONS} selected={form.kind} onselect={chooseKind} />
-    {@render trailing()}
-  </div>
-
-  {#if form.kind === 'command'}
-    <div oninput={() => ontouch('command')}>
-      <Field label="Command" id={FIELD_IDS.command} hint="Runs in the working folder." error={messages.command}>
-        <div class="tall">
-          <Input
-            id={FIELD_IDS.command}
-            mono
-            autofocus
-            bind:value={form.command}
-            placeholder="python train.py"
-            invalid={messages.command !== undefined}
-          />
-        </div>
-      </Field>
-    </div>
-  {:else}
-    <div oninput={() => ontouch('notebook')}>
-      <Field
-        label="Notebook"
-        id={FIELD_IDS.notebook}
-        hint="Path inside the working folder, like train.ipynb"
-        error={messages.notebook}
-      >
-        <div class="row">
-          <div class="grow tall">
-            <Input
-              id={FIELD_IDS.notebook}
-              mono
-              bind:value={form.notebook}
-              placeholder="train.ipynb"
-              invalid={messages.notebook !== undefined}
-            />
-          </div>
-          <Button onclick={() => (notebookPickerOpen = true)}>
-            <Icon icon={Folder} size={16} /> Browse
-          </Button>
-        </div>
-      </Field>
-    </div>
-  {/if}
-
-  <div oninput={() => ontouch('workdir')}>
-    <Field label="Working folder" id={FIELD_IDS.workdir} error={messages.workdir}>
-      <div class="row">
-        <div class="grow">
-          <Input
-            id={FIELD_IDS.workdir}
-            mono
-            bind:value={form.workdir}
-            placeholder={home}
-            invalid={messages.workdir !== undefined}
-          />
-        </div>
-        <Button onclick={() => (folderPickerOpen = true)}>
-          <Icon icon={Folder} size={16} /> Browse
-        </Button>
+  <section class="group" aria-labelledby="run-heading">
+    <h2 id="run-heading">What to run</h2>
+    <div class="fields">
+      <div class="kind-row">
+        <ChipGroup label="Run type" options={RUN_KIND_OPTIONS} selected={form.kind} onselect={chooseKind} />
+        {@render trailing()}
       </div>
-    </Field>
-  </div>
 
-  <div oninput={() => ontouch('vram')}>
-    <Field label="GPU memory" hint={vramHint} error={messages.vram}>
-      <ChipGroup label="GPU memory" options={vramOptions} selected={vramSelection} onselect={chooseVram} />
-      {#if showOtherVram}
-        <div class="other no-spin">
-          <Input
-            id={FIELD_IDS.vram}
-            type="number"
-            width="120px"
-            bind:value={form.vram}
-            placeholder="GB"
-            invalid={messages.vram !== undefined}
-          />
-          <span class="unit">GB</span>
+      {#if form.kind === 'command'}
+        <div oninput={() => ontouch('command')}>
+          <Field label="Command" id={FIELD_IDS.command} hint="Runs in the working folder." error={messages.command}>
+            <div class="tall">
+              <Input
+                id={FIELD_IDS.command}
+                mono
+                autofocus
+                bind:value={form.command}
+                placeholder="python train.py"
+                invalid={messages.command !== undefined}
+              />
+            </div>
+          </Field>
+        </div>
+      {:else}
+        <div oninput={() => ontouch('notebook')}>
+          <Field
+            label="Notebook"
+            id={FIELD_IDS.notebook}
+            hint="Path inside the working folder, like train.ipynb"
+            error={messages.notebook}
+          >
+            <div class="row">
+              <div class="grow tall">
+                <Input
+                  id={FIELD_IDS.notebook}
+                  mono
+                  bind:value={form.notebook}
+                  placeholder="train.ipynb"
+                  invalid={messages.notebook !== undefined}
+                />
+              </div>
+              <Button onclick={() => (notebookPickerOpen = true)}>
+                <Icon icon={Folder} size={16} /> Browse
+              </Button>
+            </div>
+          </Field>
         </div>
       {/if}
-    </Field>
-  </div>
 
-  <details class="more" bind:open={moreOpen}>
-    <summary>More options</summary>
-    <div class="more-body">
+      <div oninput={() => ontouch('workdir')}>
+        <Field label="Working folder" id={FIELD_IDS.workdir} error={messages.workdir}>
+          <div class="row">
+            <div class="grow">
+              <Input
+                id={FIELD_IDS.workdir}
+                mono
+                bind:value={form.workdir}
+                placeholder={home}
+                invalid={messages.workdir !== undefined}
+              />
+            </div>
+            <Button onclick={() => (folderPickerOpen = true)}>
+              <Icon icon={Folder} size={16} /> Browse
+            </Button>
+          </div>
+        </Field>
+      </div>
+
       <Field label="Name" id="submit-name" hint="Default is the folder name">
         <Input id="submit-name" bind:value={form.name} placeholder={folderName(form.workdir) || 'folder name'} />
       </Field>
+    </div>
+  </section>
 
-      <OptionalRange
-        id="submit-cpus"
-        label="Custom CPUs"
-        bind:value={form.cpus}
-        min={CPU_MIN}
-        max={CPU_MAX}
-        step={UNIT_STEP}
-      />
-      <OptionalRange
-        id="submit-mem"
-        label="Custom memory"
-        bind:value={form.mem}
-        min={MEM_MIN_GB}
-        max={MEM_MAX_GB}
-        step={UNIT_STEP}
-        format={memoryText}
-      />
-      <OptionalRange
-        id="submit-time"
-        label="Custom time limit"
-        bind:value={form.timeoutS}
-        min={TIME_MIN_S}
-        max={timeMax}
-        step={TIME_STEP_S}
-        format={formatLongDuration}
-      />
+  <section class="group" aria-labelledby="resources-heading">
+    <h2 id="resources-heading">Resources</h2>
+    <div class="fields">
+      <div oninput={() => ontouch('vram')}>
+        <Field label="GPU memory" hint={vramHint} error={messages.vram}>
+          <ChipGroup label="GPU memory" options={vramOptions} selected={vramSelection} onselect={chooseVram} />
+          {#if showOtherVram}
+            <div class="other no-spin">
+              <Input
+                id={FIELD_IDS.vram}
+                type="number"
+                width="120px"
+                bind:value={form.vram}
+                placeholder="GB"
+                invalid={messages.vram !== undefined}
+              />
+              <span class="unit">GB</span>
+            </div>
+          {/if}
+        </Field>
+      </div>
 
+      <div class="resource-grid">
+        <OptionalRange
+          id="submit-cpus"
+          label="Custom CPUs"
+          bind:value={form.cpus}
+          min={CPU_MIN}
+          max={CPU_MAX}
+          step={UNIT_STEP}
+        />
+        <OptionalRange
+          id="submit-mem"
+          label="Custom memory"
+          bind:value={form.mem}
+          min={MEM_MIN_GB}
+          max={MEM_MAX_GB}
+          step={UNIT_STEP}
+          format={memoryText}
+        />
+        <OptionalRange
+          id="submit-time"
+          label="Custom time limit"
+          bind:value={form.timeoutS}
+          min={TIME_MIN_S}
+          max={timeMax}
+          step={TIME_STEP_S}
+          format={formatLongDuration}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="group" aria-labelledby="environment-heading">
+    <h2 id="environment-heading">Environment</h2>
+    <div class="pair-grid">
       <div id={FIELD_IDS.env} oninput={() => ontouch('env')}>
         <Field label="Environment" hint={ENV_HINT} error={messages.env}>
           <div class="editor">
@@ -256,7 +267,7 @@
         </Field>
       </div>
     </div>
-  </details>
+  </section>
 </div>
 
 <PathPicker
@@ -281,6 +292,38 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-5);
+  }
+
+  .group + .group {
+    border-top: 1px solid var(--line-grey);
+    padding-top: var(--sp-5);
+  }
+
+  .group h2 {
+    margin: 0 0 var(--sp-4);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--brand-title);
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+
+  .resource-grid,
+  .pair-grid {
+    display: grid;
+    gap: var(--sp-4);
+  }
+
+  .resource-grid {
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+
+  .pair-grid {
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   }
 
   .kind-row {
@@ -327,20 +370,6 @@
   .unit {
     color: var(--text-muted);
     font-size: var(--fs-sm);
-  }
-
-  .more summary {
-    cursor: pointer;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--text-muted);
-  }
-
-  .more-body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sp-4);
-    padding-top: var(--sp-4);
   }
 
   .editor {

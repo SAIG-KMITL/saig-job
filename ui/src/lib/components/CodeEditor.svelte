@@ -114,8 +114,13 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
+    border: 1.5px solid var(--brand-line);
     border-radius: var(--r-input);
-    border: 1px solid var(--brand-line);
+  }
+
+  .code-editor:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 
   .code-editor :global(.cm-editor) {
