@@ -37,25 +37,23 @@
   .head {
     display: flex;
     justify-content: space-between;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--text-muted);
   }
   .track {
     height: 6px;
-    border-radius: 999px;
-    background: var(--surface-3);
+    background: var(--bg-alt);
     overflow: hidden;
   }
   .fill {
     height: 100%;
-    border-radius: inherit;
+    transition: width 150ms;
     background: var(--accent);
-    transition: width var(--dur) var(--ease);
   }
   .fill.warn {
     background: var(--warn);
   }
   .fill.danger {
-    background: var(--danger);
+    background: var(--bad);
   }
 </style>

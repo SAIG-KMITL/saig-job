@@ -28,8 +28,8 @@
     align-items: center;
     gap: var(--sp-2);
     padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
     border-left: 3px solid var(--accent);
     border-radius: var(--r-md);
     box-shadow: var(--shadow);
@@ -42,7 +42,7 @@
     border-left-color: var(--warn);
   }
   .toast.danger {
-    border-left-color: var(--danger);
+    border-left-color: var(--bad);
   }
   .text {
     flex: 1;

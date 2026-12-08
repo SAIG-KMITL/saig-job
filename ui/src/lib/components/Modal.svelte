@@ -94,9 +94,9 @@
     max-height: calc(100vh - 2 * var(--sp-4));
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
     box-shadow: var(--shadow);
   }
   .head {
@@ -104,7 +104,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--sp-4) var(--sp-5);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
   }
   .title {
     font-size: var(--fs-lg);
@@ -118,6 +118,6 @@
     justify-content: flex-end;
     gap: var(--sp-2);
     padding: var(--sp-4) var(--sp-5);
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
   }
 </style>

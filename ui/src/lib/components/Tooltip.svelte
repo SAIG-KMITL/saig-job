@@ -21,15 +21,14 @@
     transform: translateX(-50%);
     padding: 3px 8px;
     white-space: nowrap;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--text);
-    background: var(--surface-3);
-    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
     border-radius: var(--r-sm);
     box-shadow: var(--shadow);
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--dur) var(--ease);
     z-index: 50;
   }
   .tip:hover::after,

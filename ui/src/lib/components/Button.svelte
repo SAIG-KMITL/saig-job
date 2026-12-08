@@ -47,9 +47,6 @@
     border-radius: var(--r-md);
     white-space: nowrap;
     font-weight: 600;
-    transition:
-      background var(--dur) var(--ease),
-      border-color var(--dur) var(--ease);
   }
   .sm {
     height: 28px;
@@ -69,27 +66,27 @@
     color: var(--accent-fg);
   }
   .primary:hover:not(:disabled) {
-    background: var(--accent-hover);
+    background: var(--accent);
   }
   .secondary {
-    background: var(--surface-2);
-    border-color: var(--border);
+    background: var(--bg-alt);
+    border-color: var(--line);
     color: var(--text);
   }
   .secondary:hover:not(:disabled) {
-    border-color: var(--border-strong);
-    background: var(--surface-3);
+    border-color: var(--line);
+    background: var(--bg-alt);
   }
   .ghost {
     background: transparent;
     color: var(--text-muted);
   }
   .ghost:hover:not(:disabled) {
-    background: var(--surface-2);
+    background: var(--bg-alt);
     color: var(--text);
   }
   .danger {
-    background: var(--danger);
+    background: var(--bad);
     color: #fff;
   }
   .danger:hover:not(:disabled) {
@@ -108,11 +105,5 @@
     border-radius: 50%;
     border: 2px solid currentColor;
     border-right-color: transparent;
-    animation: spin 0.7s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 </style>

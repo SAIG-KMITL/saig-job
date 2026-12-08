@@ -88,10 +88,10 @@
     border-radius: var(--r-sm);
   }
   .row:hover {
-    background: var(--surface-2);
+    background: var(--bg-alt);
   }
   .row.active {
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     color: var(--accent);
   }
   .chev {
@@ -99,7 +99,7 @@
     border: 0;
     padding: 0;
     background: none;
-    color: var(--text-faint);
+    color: var(--text-muted);
     border-radius: var(--r-sm);
   }
   .chev:focus-visible,

@@ -42,7 +42,7 @@
     width: 24px;
     height: 24px;
     border-radius: 999px;
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     color: var(--accent);
     font-size: var(--fs-sm);
     font-weight: 600;

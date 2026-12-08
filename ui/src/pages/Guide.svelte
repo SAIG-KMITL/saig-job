@@ -145,11 +145,11 @@
     text-decoration: none;
   }
   .page:hover {
-    background: var(--surface-2);
+    background: var(--bg-alt);
     color: var(--text);
   }
   .page.active {
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     color: var(--accent);
   }
   .page:focus-visible {
@@ -161,7 +161,7 @@
     font-size: var(--fs-sm);
   }
   .title {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     margin: 0 0 var(--sp-4);
   }
   .article {

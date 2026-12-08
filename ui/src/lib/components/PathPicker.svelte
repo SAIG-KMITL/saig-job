@@ -157,7 +157,7 @@
     padding: 0;
     max-height: 360px;
     overflow: auto;
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: var(--r-md);
   }
 
@@ -176,7 +176,7 @@
   }
 
   .row:hover {
-    background: var(--surface-2);
+    background: var(--bg-alt);
   }
   .row:focus-visible {
     outline: none;
@@ -190,7 +190,7 @@
   }
 
   .error {
-    color: var(--danger);
+    color: var(--bad);
     margin: 0;
   }
 </style>

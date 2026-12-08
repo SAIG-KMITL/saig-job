@@ -222,7 +222,7 @@
   }
   h1 {
     margin: 0;
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     overflow-wrap: anywhere;
   }
   .actions {

@@ -124,16 +124,16 @@
     overflow: visible;
   }
   .grid {
-    stroke: var(--border);
+    stroke: var(--line);
     stroke-width: 1;
   }
   .total {
-    stroke: var(--border-strong);
+    stroke: var(--line);
     stroke-width: 1;
     stroke-dasharray: 4 4;
   }
   .cross {
-    stroke: var(--border-strong);
+    stroke: var(--line);
     stroke-width: 1;
   }
   .line {
@@ -143,16 +143,16 @@
     stroke-linejoin: round;
   }
   .fill {
-    fill: var(--accent-soft);
+    fill: var(--bg-alt);
     stroke: none;
   }
   .dot {
     fill: var(--accent);
-    stroke: var(--surface);
+    stroke: var(--bg);
     stroke-width: 2;
   }
   .tick {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     fill: var(--text-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -167,11 +167,11 @@
     position: absolute;
     transform: translateY(-50%);
     padding: var(--sp-1) var(--sp-2);
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: var(--r-sm);
-    background: var(--surface-2);
+    background: var(--bg-alt);
     box-shadow: var(--shadow);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     white-space: nowrap;
     pointer-events: none;
   }

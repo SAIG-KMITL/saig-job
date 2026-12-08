@@ -74,8 +74,8 @@
     margin: 0;
     padding: var(--sp-1);
     list-style: none;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
     border-radius: var(--r-md);
     box-shadow: var(--shadow);
   }
@@ -104,17 +104,17 @@
   }
   .item:hover,
   .item:focus-visible {
-    background: var(--surface-3);
+    background: var(--bg-alt);
     outline: none;
   }
   .item.danger {
-    color: var(--danger);
+    color: var(--bad);
   }
   .label {
     flex: 1;
   }
   .hint {
-    font-size: var(--fs-xs);
-    color: var(--text-faint);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
   }
 </style>

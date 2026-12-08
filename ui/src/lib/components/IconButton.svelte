@@ -29,11 +29,11 @@
     color: var(--text-muted);
   }
   .icon-btn:hover {
-    background: var(--surface-2);
+    background: var(--bg-alt);
     color: var(--text);
   }
   .icon-btn.active {
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     color: var(--accent);
   }
   .icon-btn:focus-visible {

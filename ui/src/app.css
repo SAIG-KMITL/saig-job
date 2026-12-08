@@ -48,14 +48,6 @@ h3 {
   margin: 0;
   font-weight: 600;
 }
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-}
 
 /* Static code highlight classes, see lib/highlight.ts */
 .tok-keyword {

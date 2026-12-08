@@ -213,7 +213,7 @@
     flex-direction: column;
   }
   .title {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     margin-bottom: var(--sp-4);
   }
   .bulk {
@@ -222,9 +222,9 @@
     gap: var(--sp-3);
     margin-bottom: var(--sp-3);
     padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: var(--r-md);
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     font-size: var(--fs-sm);
   }
   .mono {
@@ -235,7 +235,7 @@
   }
   .muted {
     color: var(--text-muted);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
   }
   .stop {
     display: inline-flex;

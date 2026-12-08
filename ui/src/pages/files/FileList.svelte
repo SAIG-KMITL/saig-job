@@ -98,7 +98,7 @@
     min-height: 0;
   }
   .files-list :global(tr[aria-selected='true']) {
-    background: var(--accent-soft);
+    background: var(--bg-alt);
   }
   .files-list :global(tr[data-drop='true']) {
     outline: 2px dashed var(--accent);
@@ -120,7 +120,7 @@
   }
   .mono {
     font-family: var(--mono);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
   }
   .tnum {
     font-variant-numeric: tabular-nums;

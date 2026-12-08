@@ -47,23 +47,22 @@
     height: 34px;
     padding: 0 var(--sp-3);
     width: 100%;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
     border-radius: var(--r-md);
-    transition: border-color var(--dur) var(--ease);
   }
   .input::placeholder {
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
   .input:hover {
-    border-color: var(--border-strong);
+    border-color: var(--line);
   }
   .input:focus-visible {
     border-color: var(--accent);
     box-shadow: var(--focus);
   }
   .input.invalid {
-    border-color: var(--danger);
+    border-color: var(--bad);
   }
   .input:disabled {
     opacity: 0.5;

@@ -42,7 +42,7 @@
   .tabs {
     display: flex;
     gap: var(--sp-1);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
   }
   .tab {
     height: 36px;

@@ -93,10 +93,10 @@
     font-size: var(--fs-sm);
   }
   .out {
-    background: var(--surface-2);
+    background: var(--bg-alt);
   }
   .out.error {
-    color: var(--danger);
+    color: var(--bad);
   }
   .out-image {
     max-width: 100%;
@@ -109,7 +109,7 @@
   .md :global(pre) {
     overflow: auto;
     padding: var(--sp-3);
-    background: var(--surface-2);
+    background: var(--bg-alt);
     border-radius: var(--r-md);
   }
   .md :global(img) {

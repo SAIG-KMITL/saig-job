@@ -463,8 +463,8 @@
     align-items: center;
     justify-content: center;
     border: 2px dashed var(--accent);
-    border-radius: var(--r-lg);
-    background: var(--accent-soft);
+    border-radius: var(--r-md);
+    background: var(--bg-alt);
     color: var(--accent);
     font-weight: 600;
     pointer-events: none;

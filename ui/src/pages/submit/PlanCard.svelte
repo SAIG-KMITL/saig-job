@@ -110,7 +110,7 @@
 
   .error {
     margin: 0;
-    color: var(--danger);
+    color: var(--bad);
     overflow-wrap: anywhere;
   }
 

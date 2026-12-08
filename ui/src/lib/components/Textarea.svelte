@@ -19,23 +19,23 @@
     width: 100%;
     padding: var(--sp-2) var(--sp-3);
     resize: vertical;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
     border-radius: var(--r-md);
     line-height: var(--lh);
   }
   .textarea::placeholder {
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
   .textarea:hover {
-    border-color: var(--border-strong);
+    border-color: var(--line);
   }
   .textarea:focus-visible {
     border-color: var(--accent);
     box-shadow: var(--focus);
   }
   .textarea.invalid {
-    border-color: var(--danger);
+    border-color: var(--bad);
   }
   .mono {
     font-family: var(--mono);

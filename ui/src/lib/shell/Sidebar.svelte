@@ -133,8 +133,8 @@
     width: var(--sidebar-w);
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border-right: 1px solid var(--border);
+    background: var(--bg);
+    border-right: 1px solid var(--line);
     overflow: hidden;
   }
   .sidebar.collapsed {
@@ -146,7 +146,7 @@
     justify-content: space-between;
     height: var(--topbar-h);
     padding: 0 var(--sp-3) 0 var(--sp-4);
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--line);
   }
   .collapsed .top {
     justify-content: center;
@@ -175,11 +175,11 @@
     font-weight: 500;
   }
   .item:hover {
-    background: var(--surface-2);
+    background: var(--bg-alt);
     color: var(--text);
   }
   .item.active {
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     color: var(--accent);
   }
   .item:focus-visible {
@@ -194,10 +194,10 @@
   .divider {
     height: 1px;
     margin: var(--sp-2) var(--sp-1);
-    background: var(--border);
+    background: var(--line);
   }
   .bottom {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--line);
     padding-bottom: var(--sp-2);
   }
   .me {
@@ -213,7 +213,7 @@
     border-radius: var(--r-md);
   }
   .chip:hover {
-    background: var(--surface-2);
+    background: var(--bg-alt);
   }
   .avatar {
     display: grid;
@@ -222,7 +222,7 @@
     height: 28px;
     flex: none;
     border-radius: 50%;
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     color: var(--accent);
     font-weight: 600;
     font-size: var(--fs-sm);
@@ -237,9 +237,9 @@
   .tag {
     padding: 0 6px;
     border-radius: 999px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--warn);
-    background: var(--warn-soft);
+    background: var(--bg-alt);
   }
   .label {
     white-space: nowrap;
@@ -252,7 +252,6 @@
       z-index: 40;
       width: var(--sidebar-w);
       transform: translateX(-100%);
-      transition: transform var(--dur) var(--ease);
     }
     .sidebar.open {
       transform: none;

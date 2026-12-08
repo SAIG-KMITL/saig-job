@@ -25,11 +25,11 @@
     display: grid;
     justify-items: center;
     gap: var(--sp-2);
-    padding: var(--sp-6) var(--sp-4);
+    padding: var(--sp-5) var(--sp-4);
     text-align: center;
   }
   .empty :global(.icon) {
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
   .title {
     font-size: var(--fs-lg);

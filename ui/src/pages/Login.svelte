@@ -91,7 +91,7 @@
     gap: var(--sp-4);
   }
   .inner {
-    padding: var(--sp-6) var(--sp-5);
+    padding: var(--sp-5) var(--sp-5);
     display: grid;
     gap: var(--sp-2);
   }
@@ -119,13 +119,13 @@
   }
   .error {
     margin: 0;
-    color: var(--danger);
+    color: var(--bad);
     font-size: var(--fs-sm);
   }
   .foot {
     margin: 0;
     text-align: center;
-    font-size: var(--fs-xs);
-    color: var(--text-faint);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
   }
 </style>

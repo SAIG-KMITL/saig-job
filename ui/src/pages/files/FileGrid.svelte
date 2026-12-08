@@ -92,23 +92,23 @@
     min-width: 0;
     box-sizing: border-box;
     padding: var(--sp-3);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
   }
   .card:hover {
-    background: var(--surface-2);
+    background: var(--bg-alt);
   }
   .card:focus-visible {
     outline: none;
     box-shadow: var(--focus);
   }
   .card[aria-pressed='true'] {
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     border-color: var(--accent);
   }
   .card[data-drop='true'] {
@@ -129,6 +129,6 @@
   }
   .muted {
     color: var(--text-muted);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
   }
 </style>

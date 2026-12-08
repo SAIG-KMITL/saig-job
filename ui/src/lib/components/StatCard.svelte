@@ -30,7 +30,7 @@
     color: var(--text-muted);
   }
   .value {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-xl);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }

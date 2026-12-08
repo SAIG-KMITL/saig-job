@@ -16,9 +16,9 @@
 
 <style>
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-lg);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
   }
   .padded {
     padding: var(--sp-5);

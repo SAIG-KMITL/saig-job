@@ -89,6 +89,6 @@
     white-space: pre-wrap;
   }
   .error {
-    color: var(--danger);
+    color: var(--bad);
   }
 </style>

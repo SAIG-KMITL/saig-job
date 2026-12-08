@@ -12,10 +12,10 @@
     min-width: 20px;
     padding: 1px 6px;
     text-align: center;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--text-muted);
-    background: var(--surface-3);
-    border: 1px solid var(--border-strong);
+    background: var(--bg-alt);
+    border: 1px solid var(--line);
     border-bottom-width: 2px;
     border-radius: var(--r-sm);
   }

@@ -115,7 +115,7 @@
     min-height: 0;
     overflow: hidden;
     border-radius: var(--r-md);
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
   }
 
   .code-editor :global(.cm-editor) {

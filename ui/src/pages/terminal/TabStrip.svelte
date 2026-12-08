@@ -91,8 +91,8 @@
     gap: var(--sp-1);
     height: 32px;
     padding: 0 var(--sp-2);
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
     overflow-x: auto;
   }
   .tab {
@@ -124,9 +124,9 @@
     width: 120px;
     font: inherit;
     font-size: var(--fs-sm);
-    background: var(--surface-2);
+    background: var(--bg-alt);
     color: var(--text);
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--line);
     border-radius: var(--r-sm);
     padding: 0 var(--sp-1);
   }

@@ -68,7 +68,7 @@
     gap: var(--sp-3);
   }
   .load-error {
-    color: var(--danger);
+    color: var(--bad);
     padding: var(--sp-5);
   }
 </style>

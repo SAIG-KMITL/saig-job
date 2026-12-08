@@ -64,18 +64,18 @@
   .chip {
     height: 28px;
     padding: 0 var(--sp-3);
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--surface);
+    background: var(--bg);
     color: var(--text-muted);
     font-size: var(--fs-sm);
   }
   .chip:hover {
     color: var(--text);
-    border-color: var(--border-strong);
+    border-color: var(--line);
   }
   .chip.active {
-    background: var(--accent-soft);
+    background: var(--bg-alt);
     color: var(--accent);
     border-color: var(--accent);
   }
