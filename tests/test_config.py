@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from saig_job.config import UserLimits, load_config, parse_duration
+from saig_job.core.config import UserLimits, load_config, parse_duration
 
 
 def write_config(tmp_path: Path, text: str) -> Path:

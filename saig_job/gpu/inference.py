@@ -2,10 +2,10 @@ import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
-from saig_job.log import get_logger
+from saig_job.core.log import get_logger
 
 if TYPE_CHECKING:
-    from saig_job.config import Config
+    from saig_job.core.config import Config
 
 # ============================
 # Config

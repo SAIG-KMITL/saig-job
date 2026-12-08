@@ -2,7 +2,7 @@ import sqlite3
 
 import pytest
 
-from saig_job.store import Store
+from saig_job.jobs.store import Store
 
 
 @pytest.fixture

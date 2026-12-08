@@ -2,7 +2,7 @@ import io
 
 import pytest
 
-from saig_job.color import paint, status_style
+from saig_job.core.color import paint, status_style
 
 
 class FakeStream(io.StringIO):
@@ -21,14 +21,14 @@ def clean_env(monkeypatch):
 
 
 def test_enabled_only_on_tty(monkeypatch):
-    from saig_job.color import enabled
+    from saig_job.core.color import enabled
 
     assert enabled(FakeStream(tty=True)) is True
     assert enabled(FakeStream(tty=False)) is False
 
 
 def test_no_color_disables_on_tty(monkeypatch):
-    from saig_job.color import enabled
+    from saig_job.core.color import enabled
 
     monkeypatch.setenv("NO_COLOR", "1")
 
@@ -36,7 +36,7 @@ def test_no_color_disables_on_tty(monkeypatch):
 
 
 def test_force_color_enables_without_tty(monkeypatch):
-    from saig_job.color import enabled
+    from saig_job.core.color import enabled
 
     monkeypatch.setenv("FORCE_COLOR", "1")
 
@@ -44,7 +44,7 @@ def test_force_color_enables_without_tty(monkeypatch):
 
 
 def test_no_color_wins_over_force_color(monkeypatch):
-    from saig_job.color import enabled
+    from saig_job.core.color import enabled
 
     monkeypatch.setenv("NO_COLOR", "1")
     monkeypatch.setenv("FORCE_COLOR", "1")

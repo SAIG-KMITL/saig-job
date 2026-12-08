@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import saig_job.users as users
-from saig_job.users import (
+import saig_job.accounts.users as users
+from saig_job.accounts.users import (
     chown_to_owner,
     is_admin,
     job_log_path,

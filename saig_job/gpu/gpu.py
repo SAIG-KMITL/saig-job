@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
-    from saig_job.config import Config
+    from saig_job.core.config import Config
 
 # ============================
 # Config

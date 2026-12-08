@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from saig_job.gpu import (
+from saig_job.gpu.gpu import (
     APPS_QUERY,
     MEMORY_QUERY,
     FakeGpu,
@@ -15,8 +15,8 @@ from saig_job.gpu import (
     parse_apps,
     parse_memory,
 )
-from saig_job.inference import CommandInference, FakeInference, make_inference_controller
-from saig_job.runner import (
+from saig_job.gpu.inference import CommandInference, FakeInference, make_inference_controller
+from saig_job.runtime.runner import (
     DockerRunner,
     FakeRunner,
     RunHandle,

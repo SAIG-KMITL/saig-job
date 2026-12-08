@@ -1,4 +1,4 @@
-from saig_job.fairshare import decayed_usage, pick_next
+from saig_job.scheduling.fairshare import decayed_usage, pick_next
 
 HALF = 3600.0
 NOW = 10_000.0

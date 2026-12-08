@@ -4,9 +4,9 @@ from types import SimpleNamespace
 import pytest
 
 import saig_job.daemon as daemon
-import saig_job.users as users
-from saig_job.config import JobDefaults, UserLimits
-from saig_job.store import Store
+import saig_job.accounts.users as users
+from saig_job.core.config import JobDefaults, UserLimits
+from saig_job.jobs.store import Store
 
 USER = "alice"
 LIMITS = UserLimits(max_running=2, max_queued=20, max_vram_gb=31.0, max_timeout_s=86400)

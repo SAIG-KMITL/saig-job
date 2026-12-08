@@ -11,15 +11,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from saig_job.config import Config, format_duration, load_config, parse_duration
-from saig_job.gpu import make_gpu_backend
-from saig_job.inference import make_inference_controller
-from saig_job.log import get_logger
-from saig_job.notebook import NOTEBOOK_SUFFIX, notebook_command
-from saig_job.runner import Runner, RunHandle, make_runner
-from saig_job.scheduler import Scheduler
-from saig_job.store import Store
-from saig_job.users import (
+from saig_job.core.config import Config, format_duration, load_config, parse_duration
+from saig_job.gpu.gpu import make_gpu_backend
+from saig_job.gpu.inference import make_inference_controller
+from saig_job.core.log import get_logger
+from saig_job.jobs.notebook import NOTEBOOK_SUFFIX, notebook_command
+from saig_job.runtime.runner import Runner, RunHandle, make_runner
+from saig_job.scheduling.scheduler import Scheduler
+from saig_job.jobs.store import Store
+from saig_job.accounts.users import (
     is_admin,
     job_log_path,
     limits_for,

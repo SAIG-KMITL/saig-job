@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from saig_job.gpu import GpuState
+    from saig_job.gpu.gpu import GpuState
 
 
 def over_budget(job: dict, gpu: GpuState, pid_to_job: dict[int, int], factor: float) -> list[int]:

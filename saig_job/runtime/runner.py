@@ -5,11 +5,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Protocol
 
-from saig_job.log import get_logger
-from saig_job.users import chown_to_owner, owner_ids, user_home
+from saig_job.core.log import get_logger
+from saig_job.accounts.users import chown_to_owner, owner_ids, user_home
 
 if TYPE_CHECKING:
-    from saig_job.config import Config, JobDefaults
+    from saig_job.core.config import Config, JobDefaults
 
 # ============================
 # Config

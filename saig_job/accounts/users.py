@@ -6,7 +6,7 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from saig_job.config import Config, UserLimits
+    from saig_job.core.config import Config, UserLimits
 
 # ============================
 # Config

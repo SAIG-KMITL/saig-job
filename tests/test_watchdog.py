@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from saig_job.watchdog import over_budget
+from saig_job.scheduling.watchdog import over_budget
 
 FACTOR = 1.05
 

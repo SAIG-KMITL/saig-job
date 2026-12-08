@@ -3,11 +3,11 @@ from types import SimpleNamespace
 
 import pytest
 
-import saig_job.users as users
-from saig_job.gpu import GpuState
-from saig_job.runner import RunHandle
-from saig_job.scheduler import DONE, FAILED, KILLED, QUEUED, RUNNING, TIMEOUT, Scheduler
-from saig_job.store import Store
+import saig_job.accounts.users as users
+from saig_job.gpu.gpu import GpuState
+from saig_job.runtime.runner import RunHandle
+from saig_job.scheduling.scheduler import DONE, FAILED, KILLED, QUEUED, RUNNING, TIMEOUT, Scheduler
+from saig_job.jobs.store import Store
 
 T0 = 1_000_000.0
 PID_BASE = 1000
