@@ -9,8 +9,9 @@ export interface RouteMeta {
 
 export interface RouteDef<C> {
   path: string;
-  component: C;
   meta: RouteMeta;
+  component?: C;
+  load?: () => Promise<C>;
 }
 
 export interface RouteContext {

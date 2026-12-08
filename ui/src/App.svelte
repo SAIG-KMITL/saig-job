@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import CommandPalette from '$lib/components/CommandPalette.svelte';
+  import Skeleton from '$lib/components/Skeleton.svelte';
   import Toasts from '$lib/components/Toasts.svelte';
   import { loadSession } from '$lib/auth';
   import { ROUTES } from '$lib/routes';
@@ -31,17 +32,35 @@
   });
 </script>
 
+{#snippet pageBody(current: Extract<NonNullable<typeof route.current>, { kind: 'match' }>)}
+  {#if route.component}
+    {@const Page = route.component}
+    <Page params={current.params} query={current.query} />
+  {:else if route.failed}
+    <p class="load-error" role="alert">This page failed to load. Reload to try again.</p>
+  {:else}
+    <div class="page-loading" aria-busy="true" aria-label="Loading page">
+      <Skeleton width="40%" height="28px" />
+      <Skeleton height="180px" />
+    </div>
+  {/if}
+{/snippet}
+
 {#if route.current?.kind === 'match'}
   {@const current = route.current}
-  {@const Page = current.route.component}
   {#if current.route.meta.shell}
     <AppShell full={current.route.meta.full}>
-      <Page params={current.params} query={current.query} />
+      {@render pageBody(current)}
     </AppShell>
   {:else}
-    <Page params={current.params} query={current.query} />
+    {@render pageBody(current)}
   {/if}
 {/if}
+
+<style>
+  .page-loading { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .load-error { color: var(--danger); padding: var(--sp-5); }
+</style>
 
 <Toasts />
 <CommandPalette />
