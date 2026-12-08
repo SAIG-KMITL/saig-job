@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api } from '$lib/api';
   import { buildItems, type PaletteItem } from '$lib/palette';
+  import { EXIT_MS, glide } from './motion';
   import { fuzzyFilter } from '$lib/fuzzy';
   import { logout } from '$lib/auth';
   import { currentUser } from '$lib/stores/session.svelte';
@@ -56,7 +57,15 @@
 {#if ui.paletteOpen}
   <div class="backdrop">
     <button class="scrim" tabindex="-1" aria-label="Close search" onclick={close}></button>
-    <div class="palette" role="dialog" tabindex="-1" aria-modal="true" aria-label="Search or run">
+    <div
+      class="palette"
+      role="dialog"
+      tabindex="-1"
+      aria-modal="true"
+      aria-label="Search or run"
+      in:glide={{ token: '--t-fast', scale: 0.97 }}
+      out:glide={{ duration: EXIT_MS, scale: 0.97 }}
+    >
       <input
         bind:this={input}
         class="search"

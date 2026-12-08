@@ -52,7 +52,7 @@
   }
   .fill {
     height: 100%;
-    transition: width 150ms;
+    transition: width var(--t-slow) var(--ease-in-out);
     background: var(--brand);
   }
   .fill.warn {

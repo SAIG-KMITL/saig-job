@@ -27,6 +27,13 @@
     border-radius: var(--r-input);
     background: transparent;
     color: var(--text-muted);
+    transition:
+      background-color var(--t-fast),
+      color var(--t-fast),
+      transform var(--t-fast);
+  }
+  .icon-btn:active {
+    transform: scale(0.97);
   }
   .icon-btn:hover {
     background: var(--brand-wash);

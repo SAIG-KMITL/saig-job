@@ -103,4 +103,39 @@
   --ansi-13: #d670d6;
   --ansi-14: #29b8db;
   --ansi-15: #ffffff;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
+  --t-slow: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0.01ms;
+    --t-med: 0.01ms;
+    --t-slow: 0.01ms;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .skeleton {
+    animation: none !important;
+  }
+  button:active,
+  a:active {
+    transform: none !important;
+  }
+  input[type='range']:hover::-webkit-slider-thumb,
+  input[type='range']:active::-webkit-slider-thumb {
+    transform: none !important;
+  }
+  input[type='range']:hover::-moz-range-thumb,
+  input[type='range']:active::-moz-range-thumb {
+    transform: none !important;
+  }
 }

@@ -1,6 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { glide } from '$lib/components/motion';
   import { ui } from '$lib/stores/ui.svelte';
+  import { route } from '$lib/stores/route.svelte';
   import Sidebar from './Sidebar.svelte';
   import Topbar from './Topbar.svelte';
 
@@ -15,7 +17,11 @@
   <div class="panel">
     <Topbar />
     <main class="content" class:full>
-      {@render children()}
+      {#key route.current}
+        <div class="page" in:glide={{ token: '--t-med', y: 6 }}>
+          {@render children()}
+        </div>
+      {/key}
     </main>
   </div>
 </div>
@@ -28,6 +34,14 @@
     height: 100vh;
     padding: var(--sp-3);
     background: var(--page);
+    transition: grid-template-columns var(--t-med) var(--ease-out);
+  }
+  .page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
   }
   .shell.collapsed {
     grid-template-columns: var(--sidebar-w-collapsed) minmax(0, 1fr);

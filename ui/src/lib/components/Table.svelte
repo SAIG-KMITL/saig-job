@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import { nextSort, sortRows, type SortState } from '$lib/table';
   import type { Column } from '$lib/types';
+  import { flash } from './motion';
 
   interface Props {
     columns: Column<T>[];
@@ -49,7 +50,7 @@
     </thead>
     <tbody>
       {#each sorted as row (rowKey(row))}
-        <tr class:clickable={!!onrowclick} {...rowAttrs?.(row)} onclick={(event) => onrowclick?.(row, event)}>
+        <tr class:clickable={!!onrowclick} in:flash {...rowAttrs?.(row)} onclick={(event) => onrowclick?.(row, event)}>
           {#each columns as column (column.key)}
             <td class:right={column.align === 'right'} data-label={column.label}>{@render cell(row, column.key)}</td>
           {/each}
