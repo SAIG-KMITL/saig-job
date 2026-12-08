@@ -424,8 +424,9 @@
     font-family: var(--mono);
     font-size: var(--fs-sm);
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-x: auto;
+    padding-block: 6px;
+    scrollbar-width: thin;
   }
 
   .actions {
