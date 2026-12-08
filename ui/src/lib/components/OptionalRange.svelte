@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Checkbox from './Checkbox.svelte';
   // ============================
   // Types
   // ============================
@@ -38,10 +39,7 @@
 </script>
 
 <div class="optional">
-  <label class="toggle" for={id}>
-    <input {id} type="checkbox" checked={value !== null} onchange={(event) => toggle(event.currentTarget.checked)} />
-    <span>{label}</span>
-  </label>
+  <Checkbox {id} checked={value !== null} onchange={toggle}>{label}</Checkbox>
   {#if value === null}
     <p class="muted">{defaultText()}</p>
   {:else}
@@ -56,20 +54,6 @@
   .optional {
     display: grid;
     gap: var(--sp-2);
-  }
-
-  .toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-2);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    cursor: pointer;
-    justify-self: start;
-  }
-
-  .toggle input {
-    accent-color: var(--brand);
   }
 
   .muted {

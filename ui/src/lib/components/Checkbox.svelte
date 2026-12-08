@@ -7,6 +7,7 @@
     id?: string;
     disabled?: boolean;
     children?: Snippet;
+    onchange?: (checked: boolean) => void;
   }
 
   let {
@@ -15,12 +16,13 @@
     id,
     disabled = false,
     children,
+    onchange,
   }: Props = $props();
 </script>
 
 <label class="check" class:disabled>
   <span class="box">
-    <input {id} type="checkbox" {disabled} bind:checked bind:indeterminate />
+    <input {id} type="checkbox" {disabled} bind:checked bind:indeterminate onchange={() => onchange?.(checked)} />
     <svg class="mark" viewBox="0 0 20 20" aria-hidden="true">
       <path class="tick" pathLength="1" d="M5.5 10.5 8.5 13.5 14.5 7" />
       <path class="dash" pathLength="1" d="M5.5 10h9" />

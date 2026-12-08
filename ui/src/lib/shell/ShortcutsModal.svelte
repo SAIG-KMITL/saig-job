@@ -11,7 +11,7 @@
       <li class="row">
         <span>{item.text}</span>
         <span class="keys">
-          {#each item.keys as key (key)}<Kbd>{key}</Kbd>{/each}
+          {#each item.keys as key, index (index)}<Kbd>{key}</Kbd>{/each}
         </span>
       </li>
     {/each}
