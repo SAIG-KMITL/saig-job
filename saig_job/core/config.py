@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +30,9 @@ DEFAULTS: dict[str, Any] = {
     "default_limits": {"max_running": 2, "max_queued": 20, "max_vram_gb": 31.0, "max_timeout_s": "24h"},
 }
 SOCKET_NAME = "saig-job.sock"
+CONFIG_ENV = "SAIG_JOB_CONFIG"
+USER_CONFIG = Path.home() / ".config" / "saig-job" / "config.yaml"
+SYSTEM_CONFIG = Path("/etc/saig-job/config.yaml")
 EXTRA_TOP_LEVEL_KEYS = ("socket_path", "admins", "users", "mount_allowlist")
 TOP_LEVEL_KEYS = frozenset(DEFAULTS) | frozenset(EXTRA_TOP_LEVEL_KEYS)
 GPU_BACKENDS = ("nvidia-smi", "fake")
@@ -208,3 +212,12 @@ def load_config(path: Path) -> Config:
         jobs_root=_expand(values["jobs_root"]),
         runner_backend=_choice(values["runner_backend"], RUNNER_BACKENDS, "runner_backend"),
     )
+
+
+def config_path(arg: Path | None) -> Path:
+    if arg is not None:
+        return arg
+    if os.environ.get(CONFIG_ENV):
+        return Path(os.environ[CONFIG_ENV])
+    # Non-login shells (ssh host cmd, cron) skip /etc/profile.d, so fall back to the installed config
+    return USER_CONFIG if USER_CONFIG.exists() else SYSTEM_CONFIG

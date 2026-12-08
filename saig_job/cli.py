@@ -14,7 +14,9 @@ import yaml
 
 from saig_job.core.color import paint, status_style
 from saig_job.core.config import Config, format_duration, load_config
-from saig_job.daemon import TERMINAL_STATUSES, SpecError, config_path, normalize_spec
+from saig_job.daemon.protocol import TERMINAL_STATUSES
+from saig_job.jobs.spec import SpecError, normalize_spec
+from saig_job.core.config import config_path
 from saig_job.jobs.notebook import REQUIREMENTS_FILE
 from saig_job.runtime.runner import WORKDIR_TARGET
 from saig_job.accounts.users import RO, RW, resolve_mounts, user_home, username_for_uid

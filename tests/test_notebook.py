@@ -8,10 +8,12 @@ import pytest
 import yaml
 
 import saig_job.cli as cli
-import saig_job.daemon as daemon
 import saig_job.accounts.users as users
+import saig_job.daemon.service as daemon_service
+import saig_job.jobs.spec as job_spec
 from saig_job.core.config import JobDefaults, UserLimits
 from saig_job.jobs.notebook import NOTEBOOK_SUFFIX, RUN_SCRIPT, SCRIPT_NAME, notebook_command
+from saig_job.jobs.spec import SpecError, normalize_spec
 from saig_job.runtime.runner import build_run_command
 
 USER = "alice"
@@ -40,13 +42,14 @@ def project(tmp_path, monkeypatch):
     home = tmp_path / "home" / USER
     folder = home / "proj"
     folder.mkdir(parents=True)
-    monkeypatch.setattr(daemon, "user_home", lambda user: home.resolve())
+    monkeypatch.setattr(job_spec, "user_home", lambda user: home.resolve())
+    monkeypatch.setattr(daemon_service, "user_home", lambda user: home.resolve())
     monkeypatch.setattr(users, "user_home", lambda user: home.resolve())
     return folder
 
 
 def normalize(raw, cfg, workdir):
-    return daemon.normalize_spec(raw, USER, cfg, str(workdir))
+    return normalize_spec(raw, USER, cfg, str(workdir))
 
 
 def notebook_job(**extra):
@@ -74,14 +77,14 @@ def test_command_spec_has_no_notebook_key(cfg, project):
 
 
 def test_neither_command_nor_notebook_is_rejected(cfg, project):
-    with pytest.raises(daemon.SpecError) as err:
+    with pytest.raises(SpecError) as err:
         normalize({"vram": 4}, cfg, project)
     assert str(err.value) == "set command or notebook, for example notebook: train.ipynb"
 
 
 def test_command_and_notebook_together_are_rejected(cfg, project):
     (project / NOTEBOOK).write_text("{}")
-    with pytest.raises(daemon.SpecError) as err:
+    with pytest.raises(SpecError) as err:
         normalize(notebook_job(command="echo hi"), cfg, project)
     assert str(err.value) == "set command or notebook, not both"
 
@@ -89,32 +92,32 @@ def test_command_and_notebook_together_are_rejected(cfg, project):
 @pytest.mark.parametrize("name", ["train.py", "train", "train.ipynb.txt"])
 def test_wrong_suffix_is_rejected(cfg, project, name):
     (project / name).write_text("{}")
-    with pytest.raises(daemon.SpecError) as err:
+    with pytest.raises(SpecError) as err:
         normalize(notebook_job(notebook=name), cfg, project)
     assert str(err.value) == "notebook must be a .ipynb file, for example notebook: train.ipynb"
 
 
 def test_non_text_notebook_is_rejected(cfg, project):
-    with pytest.raises(daemon.SpecError, match="must be a .ipynb file"):
+    with pytest.raises(SpecError, match="must be a .ipynb file"):
         normalize(notebook_job(notebook=5), cfg, project)
 
 
 @pytest.mark.parametrize("name", ["/etc/train.ipynb", "../train.ipynb", "nb/../../train.ipynb"])
 def test_path_outside_folder_is_rejected(cfg, project, name):
-    with pytest.raises(daemon.SpecError) as err:
+    with pytest.raises(SpecError) as err:
         normalize(notebook_job(notebook=name), cfg, project)
     assert str(err.value) == "notebook must be a path inside this folder, like train.ipynb or nb/train.ipynb"
 
 
 def test_missing_notebook_is_rejected(cfg, project):
-    with pytest.raises(daemon.SpecError) as err:
+    with pytest.raises(SpecError) as err:
         normalize(notebook_job(), cfg, project)
     assert str(err.value) == f"notebook {NOTEBOOK} not found in {project.resolve()}"
 
 
 def test_notebook_folder_is_not_a_file(cfg, project):
     (project / NOTEBOOK).mkdir()
-    with pytest.raises(daemon.SpecError, match="not found in"):
+    with pytest.raises(SpecError, match="not found in"):
         normalize(notebook_job(), cfg, project)
 
 

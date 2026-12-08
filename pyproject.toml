@@ -11,7 +11,7 @@ dependencies = ["pyyaml>=6"]
 
 [project.scripts]
 saig-job = "saig_job.cli:main"
-saig-jobd = "saig_job.daemon:main"
+saig-jobd = "saig_job.daemon.server:main"
 
 [dependency-groups]
 dev = ["pytest>=8"]

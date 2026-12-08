@@ -95,17 +95,17 @@ def test_parse_duration_rejects_bad_values(text):
 
 
 def test_config_path_order(tmp_path, monkeypatch):
-    from saig_job import daemon
+    import saig_job.core.config as core_config
 
-    monkeypatch.delenv(daemon.CONFIG_ENV, raising=False)
-    monkeypatch.setattr(daemon, "USER_CONFIG", tmp_path / "missing.yaml")
-    assert daemon.config_path(None) == daemon.SYSTEM_CONFIG
+    monkeypatch.delenv(core_config.CONFIG_ENV, raising=False)
+    monkeypatch.setattr(core_config, "USER_CONFIG", tmp_path / "missing.yaml")
+    assert core_config.config_path(None) == core_config.SYSTEM_CONFIG
 
     user = tmp_path / "user.yaml"
     user.write_text("")
-    monkeypatch.setattr(daemon, "USER_CONFIG", user)
-    assert daemon.config_path(None) == user
+    monkeypatch.setattr(core_config, "USER_CONFIG", user)
+    assert core_config.config_path(None) == user
 
-    monkeypatch.setenv(daemon.CONFIG_ENV, str(tmp_path / "env.yaml"))
-    assert daemon.config_path(None) == tmp_path / "env.yaml"
-    assert daemon.config_path(tmp_path / "arg.yaml") == tmp_path / "arg.yaml"
+    monkeypatch.setenv(core_config.CONFIG_ENV, str(tmp_path / "env.yaml"))
+    assert core_config.config_path(None) == tmp_path / "env.yaml"
+    assert core_config.config_path(tmp_path / "arg.yaml") == tmp_path / "arg.yaml"
