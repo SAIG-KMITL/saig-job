@@ -1,7 +1,8 @@
 export interface WsHandlers {
+  onOpen?: () => void;
   onMessage?: (data: unknown) => void;
   onBinary?: (data: ArrayBuffer) => void;
-  onClose?: () => void;
+  onClose?: (event: CloseEvent) => void;
   reconnect?: boolean;
 }
 
@@ -27,13 +28,14 @@ export function openWs(path: string, handlers: WsHandlers): WsHandle {
     socket.binaryType = 'arraybuffer';
     socket.onopen = () => {
       attempt = 0;
+      handlers.onOpen?.();
     };
     socket.onmessage = (event: MessageEvent) => {
       if (event.data instanceof ArrayBuffer) handlers.onBinary?.(event.data);
       else handlers.onMessage?.(JSON.parse(event.data as string));
     };
-    socket.onclose = () => {
-      if (closed || !handlers.reconnect) return handlers.onClose?.();
+    socket.onclose = (event: CloseEvent) => {
+      if (closed || !handlers.reconnect) return handlers.onClose?.(event);
       const delay = RECONNECT_DELAYS_MS[Math.min(attempt, RECONNECT_DELAYS_MS.length - 1)];
       attempt += 1;
       setTimeout(connect, delay);
