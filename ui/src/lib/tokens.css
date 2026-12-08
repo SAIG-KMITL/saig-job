@@ -6,7 +6,7 @@
   --ok: #3ecf8e; --warn: #f2b54a; --danger: #f2555a; --info: #6d8cff; --queued: #a78bfa; --idle: #8f97a6;
   --ok-soft: rgb(62 207 142 / .14); --warn-soft: rgb(242 181 74 / .14); --danger-soft: rgb(242 85 90 / .14); --queued-soft: rgb(167 139 250 / .14);
   --shadow: 0 8px 24px rgb(0 0 0 / .35);
-  --term-bg: #0b0d11;
+  --term-bg: #0b0d11; --term-fg: #e7eaf0; --term-selection: rgb(109 140 255 / 0.3);
 }
 [data-theme="light"] {
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --surface-3: #e8ebf0;
