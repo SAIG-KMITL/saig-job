@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-import json
 import os
-import socket
 from typing import Any
 
 from saig_job.accounts.users import username_for_uid
 from saig_job.cli.format import NO_JOBS_TEXT, one_line
 from saig_job.core.config import Config
+from saig_job.daemon.client import DaemonDown
+from saig_job.daemon.client import request as daemon_request
 
 # ============================
 # Config
 # ============================
 
-SOCKET_TIMEOUT_S = 30.0
 NO_ERROR_TEXT = "saig-jobd returned an error with no message. Check its log: journalctl -u saig-jobd -n 20"
 
 # ============================
@@ -39,19 +38,9 @@ def current_user() -> str:
 
 def send(cfg: Config, request: dict[str, Any]) -> dict[str, Any]:
     try:
-        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
-            conn.settimeout(SOCKET_TIMEOUT_S)
-            conn.connect(str(cfg.socket_path))
-            conn.sendall(json.dumps(request).encode() + b"\n")
-            with conn.makefile("rb") as reader:
-                reply = reader.readline()
-    except (FileNotFoundError, ConnectionRefusedError) as err:
-        raise CliError(f"saig-jobd is not running (no socket at {cfg.socket_path}); start the daemon and try again") from err
-    except OSError as err:
-        raise CliError(f"saig-jobd did not answer on {cfg.socket_path}: {one_line(str(err))}") from err
-    if not reply:
-        raise CliError("saig-jobd closed the connection without answering. Check its log: journalctl -u saig-jobd -n 20")
-    return json.loads(reply)
+        return daemon_request(cfg.socket_path, request)
+    except DaemonDown as err:
+        raise CliError(one_line(str(err))) from err
 
 
 def checked(reply: dict[str, Any]) -> dict[str, Any]:

@@ -38,3 +38,15 @@ users: {}                               # per-user overrides, any key from defau
 mount_allowlist: {}                     # name: host path, mounted read-only
 # mount_allowlist:
 #   datasets: /srv/datasets
+
+# web:                                  # saig-jobw (web UI); every key is optional
+#   bind: "0.0.0.0"
+#   port: 8443
+#   tls_cert: /etc/saig-job/tls/cert.pem
+#   tls_key: /etc/saig-job/tls/key.pem
+#   session_idle_s: 3600                # log out after this much idle time
+#   session_max_s: 43200                # log out after this long, idle or not
+#   login_max_fails: 5                  # failed logins allowed per user and IP ...
+#   login_window_s: 300                 # ... inside this window
+#   upload_chunk_mb: 8
+#   pam_service: login                  # PAM service used to check passwords
