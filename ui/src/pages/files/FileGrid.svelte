@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { EllipsisVertical } from 'lucide-svelte';
+  import Icon from '$lib/components/Icon.svelte';
+  import EllipsisVertical from '~icons/material-symbols/more-vert';
   import IconButton from '$lib/components/IconButton.svelte';
   import type { FileEntry } from '$lib/filesApi';
   import { formatSize } from './entries';
@@ -35,7 +36,6 @@
 <ul class="grid">
   {#each rows as entry (entry.name)}
     {@const path = pathOf(entry)}
-    {@const Icon = iconFor(entry)}
     <li class="cell">
       <button
         type="button"
@@ -54,7 +54,7 @@
         ondragleave={() => handlers.dragLeave(entry)}
         ondrop={(event) => handlers.drop(entry, event)}
       >
-        <Icon size={32} strokeWidth={1.5} aria-hidden="true" />
+        <Icon icon={iconFor(entry)} size={32} />
         <span class="label" title={entry.name}>{entry.name}</span>
         <span class="muted">{entry.type === 'dir' ? 'Folder' : formatSize(entry.size)}</span>
       </button>

@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Check, ChevronDown, ChevronUp, X } from 'lucide-svelte';
+  import Check from '~icons/material-symbols/check';
+  import ChevronDown from '~icons/material-symbols/keyboard-arrow-down';
+  import ChevronUp from '~icons/material-symbols/keyboard-arrow-up';
+  import X from '~icons/material-symbols/close';
   import Button from '$lib/components/Button.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
   import { formatSize } from './entries';

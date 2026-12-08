@@ -3,6 +3,7 @@ import type { ProxyOptions } from 'vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
+import Icons from 'unplugin-icons/vite';
 
 // ============================
 // Config
@@ -41,8 +42,7 @@ export default defineConfig(({ mode }) => {
   const verifyTls = env[INSECURE_ENV] !== '1' && !backend.startsWith(DEFAULT_BACKEND);
 
   return {
-    plugins: [svelte()],
-    optimizeDeps: { exclude: ['lucide-svelte'] },
+    plugins: [svelte(), Icons({ compiler: 'svelte', scale: 1 })],
     resolve: {
       alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) },
     },

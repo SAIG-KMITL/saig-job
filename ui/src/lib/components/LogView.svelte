@@ -1,6 +1,9 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
   import { tick } from 'svelte';
-  import { ArrowDown, Download, WrapText } from 'lucide-svelte';
+  import ArrowDown from '~icons/material-symbols/arrow-downward';
+  import Download from '~icons/material-symbols/download';
+  import WrapText from '~icons/material-symbols/wrap-text';
   import { parseAnsi, splitMatches, stripAnsi } from '$lib/ansi';
   import { downloadName, isNearBottom } from '$lib/logView';
   import Button from './Button.svelte';
@@ -88,10 +91,10 @@
     </div>
     <div class="actions">
       <Button size="sm" variant={wrap ? 'primary' : 'secondary'} onclick={() => (wrap = !wrap)}>
-        <WrapText size={14} aria-hidden="true" /> Wrap
+        <Icon icon={WrapText} size={14} /> Wrap
       </Button>
       <Button size="sm" onclick={download}>
-        <Download size={14} aria-hidden="true" /> Download
+        <Icon icon={Download} size={14} /> Download
       </Button>
     </div>
   </div>
@@ -106,7 +109,7 @@
   </div>
 
   {#if !follow}
-    <button class="jump" onclick={jumpToBottom}><ArrowDown size={14} aria-hidden="true" /> Jump to bottom</button>
+    <button class="jump" onclick={jumpToBottom}><Icon icon={ArrowDown} size={14} /> Jump to bottom</button>
   {/if}
 </div>
 

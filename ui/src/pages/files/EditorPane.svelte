@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Download, X } from 'lucide-svelte';
+  import Download from '~icons/material-symbols/download';
+  import X from '~icons/material-symbols/close';
   import Button from '$lib/components/Button.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
   import { languageFor } from './languages';

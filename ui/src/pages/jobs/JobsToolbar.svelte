@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Plus } from 'lucide-svelte';
+  import Icon from '$lib/components/Icon.svelte';
+  import Plus from '~icons/material-symbols/add';
   import { navigate } from '$lib/stores/route.svelte';
   import Button from '$lib/components/Button.svelte';
   import Checkbox from '$lib/components/Checkbox.svelte';
@@ -29,7 +30,7 @@
     {/if}
   </div>
   <Button variant="primary" onclick={() => navigate('/submit')}>
-    <Plus size={16} aria-hidden="true" /> New job
+    <Icon icon={Plus} size={16} /> New job
   </Button>
 </div>
 

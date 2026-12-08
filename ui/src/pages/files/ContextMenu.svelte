@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
   import type { MenuItem } from '$lib/types';
 
   // ============================
@@ -48,7 +49,7 @@
   {#each items as item (item.label)}
     <li role="none">
       <button role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
-        {#if item.icon}<item.icon size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
+        {#if item.icon}<Icon icon={item.icon} size={16} />{/if}
         <span class="label">{item.label}</span>
         {#if item.hint}<span class="hint">{item.hint}</span>{/if}
       </button>

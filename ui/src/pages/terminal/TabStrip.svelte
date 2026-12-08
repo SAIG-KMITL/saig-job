@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { CirclePlus, X } from 'lucide-svelte';
+  import CirclePlus from '~icons/material-symbols/add-circle-outline';
+  import X from '~icons/material-symbols/close';
   import IconButton from '$lib/components/IconButton.svelte';
   import type { ShellSession } from '$lib/terminals';
 

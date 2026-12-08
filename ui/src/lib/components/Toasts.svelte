@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from 'lucide-svelte';
+  import X from '~icons/material-symbols/close';
   import { dismissToast, toasts } from '$lib/stores/toasts.svelte';
   import IconButton from './IconButton.svelte';
 </script>

@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { Plus, X } from 'lucide-svelte';
+  import Icon from '$lib/components/Icon.svelte';
+  import Plus from '~icons/material-symbols/add';
+  import X from '~icons/material-symbols/close';
   import Button from '$lib/components/Button.svelte';
   import Field from '$lib/components/Field.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
@@ -183,7 +185,7 @@
         </div>
       {/each}
       <div>
-        <Button size="sm" onclick={addEnv}><Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Add variable</Button>
+        <Button size="sm" onclick={addEnv}><Icon icon={Plus} size={16} /> Add variable</Button>
       </div>
     </div>
   </Field>
@@ -199,7 +201,7 @@
         </div>
       {/each}
       <div>
-        <Button size="sm" onclick={addMount}><Plus size={16} strokeWidth={1.75} aria-hidden="true" /> Add mount</Button>
+        <Button size="sm" onclick={addMount}><Icon icon={Plus} size={16} /> Add mount</Button>
       </div>
     </div>
   </Field>

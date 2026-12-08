@@ -1,6 +1,15 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Clipboard, Copy, Download, FileText, FolderOpen, Pencil, Play, Scissors, Terminal, Trash2 } from 'lucide-svelte';
+  import Clipboard from '~icons/material-symbols/content-paste';
+  import Copy from '~icons/material-symbols/content-copy-outline';
+  import Download from '~icons/material-symbols/download';
+  import FileText from '~icons/material-symbols/description-outline';
+  import FolderOpen from '~icons/material-symbols/folder-open-outline';
+  import Pencil from '~icons/material-symbols/edit-outline';
+  import Play from '~icons/material-symbols/play-arrow-outline';
+  import Scissors from '~icons/material-symbols/content-cut';
+  import Terminal from '~icons/material-symbols/terminal';
+  import Trash2 from '~icons/material-symbols/delete-outline';
   import Button from '$lib/components/Button.svelte';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';

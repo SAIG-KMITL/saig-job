@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Pin, X } from 'lucide-svelte';
+  import Pin from '~icons/material-symbols/keep-outline';
+  import X from '~icons/material-symbols/close';
   import IconButton from '$lib/components/IconButton.svelte';
   import type { FilesModel } from './model.svelte';
   import { baseName, filesHref } from './paths';

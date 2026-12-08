@@ -1,4 +1,10 @@
-import { Folder, LayoutDashboard, ListChecks, BookOpen, CirclePlus, Shield, SquareTerminal } from 'lucide-svelte';
+import Folder from '~icons/material-symbols/folder-outline';
+  import LayoutDashboard from '~icons/material-symbols/dashboard-outline';
+  import ListChecks from '~icons/material-symbols/checklist';
+  import BookOpen from '~icons/material-symbols/menu-book-outline';
+  import CirclePlus from '~icons/material-symbols/add-circle-outline';
+  import Shield from '~icons/material-symbols/shield-person-outline';
+  import SquareTerminal from '~icons/material-symbols/terminal';
 import type { IconComponent } from './types';
 
 export interface NavItem {

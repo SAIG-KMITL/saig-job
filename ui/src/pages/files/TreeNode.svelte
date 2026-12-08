@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { ChevronDown, ChevronRight, Folder } from 'lucide-svelte';
+  import Icon from '$lib/components/Icon.svelte';
+  import ChevronDown from '~icons/material-symbols/keyboard-arrow-down';
+  import ChevronRight from '~icons/material-symbols/chevron-right';
+  import Folder from '~icons/material-symbols/folder-outline';
   import { listDir } from '$lib/filesApi';
   import { filesHref, isHiddenName, joinPath } from './paths';
   import TreeNode from './TreeNode.svelte';
@@ -50,10 +53,10 @@
 <li role="none">
   <div class="row" class:active={current === path} style:padding-left="{depth * INDENT_PX + BASE_PAD_PX}px">
     <button class="chev" aria-label={expanded ? `Collapse ${name}` : `Expand ${name}`} aria-expanded={expanded} onclick={toggle}>
-      {#if expanded}<ChevronDown size={14} strokeWidth={1.75} />{:else}<ChevronRight size={14} strokeWidth={1.75} />{/if}
+      {#if expanded}<Icon icon={ChevronDown} size={14} />{:else}<Icon icon={ChevronRight} size={14} />{/if}
     </button>
     <a class="name" href="#{filesHref(path)}" aria-current={current === path ? 'page' : undefined}>
-      <Folder size={16} strokeWidth={1.75} aria-hidden="true" />
+      <Icon icon={Folder} size={16} />
       <span class="label">{name}</span>
     </a>
   </div>

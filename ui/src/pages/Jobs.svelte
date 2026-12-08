@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Ban, Copy, Ellipsis, ScrollText } from 'lucide-svelte';
+  import Ban from '~icons/material-symbols/block-outline';
+  import Copy from '~icons/material-symbols/content-copy-outline';
+  import Ellipsis from '~icons/material-symbols/more-horiz';
+  import ScrollText from '~icons/material-symbols/article-outline';
   import { api } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
   import Checkbox from '$lib/components/Checkbox.svelte';
