@@ -81,7 +81,7 @@
     padding: var(--sp-1);
     list-style: none;
     background: var(--panel);
-    border: 1.5px solid var(--brand-line);
+    border: 1.5px solid var(--line-grey);
     border-radius: var(--r-input);
     box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
     transform-origin: top;
