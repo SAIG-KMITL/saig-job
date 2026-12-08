@@ -201,7 +201,12 @@
     align-content: start;
     position: relative;
     flex: 1;
+    min-height: 0;
     margin-top: var(--sp-2);
+  }
+  .sidebar:not(.collapsed) .nav {
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
   .indicator {
     position: absolute;
@@ -259,6 +264,7 @@
   .bottom {
     display: grid;
     gap: var(--sp-2);
+    padding-top: var(--sp-3);
   }
   .logout {
     display: flex;
