@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { planRows, queuedAhead } from './plan';
+import { planSummary } from './plan';
 
-describe('planRows', () => {
-  it('shows server defaults for unset limits', () => {
-    const rows = planRows({ command: 'python a.py', vram: 4, mounts: ['d:/data'] });
-    expect(rows.find((row) => row.label === 'CPUs')?.value).toBe('server default');
-    expect(rows.find((row) => row.label === 'VRAM')?.value).toBe('4 GB');
-    expect(rows.find((row) => row.label === 'Mounts')?.value).toBe('1');
+describe('planSummary', () => {
+  it('says the job starts now when nothing is queued', () => {
+    expect(planSummary('ok', 0)).toBe('Starts now');
   });
-});
 
-describe('queuedAhead', () => {
-  it('counts only queued jobs', () => {
-    const jobs = [
-      { id: 1, status: 'queued' },
-      { id: 2, status: 'running' },
-      { id: 3, status: 'queued' },
-    ] as Parameters<typeof queuedAhead>[0];
-    expect(queuedAhead(jobs)).toBe(2);
+  it('counts the jobs ahead', () => {
+    expect(planSummary('ok', 1)).toBe('Waits: 1 job ahead');
+    expect(planSummary('ok', 2)).toBe('Waits: 2 jobs ahead');
+  });
+
+  it('shows nothing until a check has finished', () => {
+    expect(planSummary('idle', null)).toBe('');
+    expect(planSummary('error', 0)).toBe('');
+    expect(planSummary('checking', 0)).toBe('Checking...');
   });
 });

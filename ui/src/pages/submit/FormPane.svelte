@@ -1,94 +1,106 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon.svelte';
-  import Plus from '~icons/material-symbols/add';
-  import X from '~icons/material-symbols/close';
+  import Folder from '~icons/material-symbols/folder-outline';
   import Button from '$lib/components/Button.svelte';
+  import CodeEditor from '$lib/components/CodeEditor.svelte';
   import Field from '$lib/components/Field.svelte';
-  import IconButton from '$lib/components/IconButton.svelte';
   import Input from '$lib/components/Input.svelte';
+  import OptionalRange from '$lib/components/OptionalRange.svelte';
   import PathPicker from '$lib/components/PathPicker.svelte';
-  import Select from '$lib/components/Select.svelte';
-  import Textarea from '$lib/components/Textarea.svelte';
   import { relativePath } from '$lib/paths';
-  import type { SelectOption } from '$lib/types';
-  import { formatTimeout, type EnvRow, type MountRow, type RunKind, type SubmitForm, type SubmitLimits } from './spec';
+  import ChipGroup, { type ChipOption } from './ChipGroup.svelte';
+  import { FIELD_IDS, type FieldKey, type FieldMessages } from './validate';
+  import {
+    folderName,
+    formatLongDuration,
+    isNotebookPath,
+    type RunKind,
+    type SubmitForm,
+    type SubmitLimits,
+  } from './spec';
 
   // ============================
   // Config
   // ============================
 
-  const MOUNT_MODE_OPTIONS: SelectOption[] = [
-    { value: 'ro', label: 'read only' },
-    { value: 'rw', label: 'read & write' },
+  const RUN_KIND_OPTIONS: ChipOption[] = [
+    { value: 'command', label: 'Run a command' },
+    { value: 'notebook', label: 'Run a notebook' },
   ];
-  const VRAM_STEP_GB = '0.5';
+  const VRAM_PRESETS_GB = [2, 4, 8, 16, 24];
+  const OTHER_VRAM = 'other';
+  const OTHER_LABEL = 'Other…';
   const NOTEBOOK_EXT = ['.ipynb'];
-  const KIND_OPTIONS: { value: RunKind; label: string }[] = [
-    { value: 'command', label: 'Command' },
-    { value: 'notebook', label: 'Notebook' },
-  ];
+  const UNIT_STEP = 1;
+  const CPU_MIN = 1;
+  // Placeholder ranges: /api/limits does not report host CPU or RAM yet.
+  const CPU_MAX = 16;
+  const MEM_MIN_GB = 1;
+  const MEM_MAX_GB = 64;
+  const TIME_MIN_S = 900;
+  const TIME_STEP_S = 900;
+  const ENV_HINT = 'One KEY=value per line, like WANDB_MODE=offline. Lines starting with # are ignored.';
+  const MOUNT_HINT =
+    'One per line, like datasets:/data:ro. Name from your Files, then the path inside the job. Default is read & write.';
 
   interface Props {
     form: SubmitForm;
     limits: SubmitLimits | null;
     home: string;
+    messages: FieldMessages;
+    moreOpen?: boolean;
+    ontouch: (key: FieldKey) => void;
   }
-
-  let { form = $bindable(), limits, home }: Props = $props();
 
   // ============================
   // State
   // ============================
 
+  let { form = $bindable(), limits, home, messages, moreOpen = $bindable(false), ontouch }: Props = $props();
+
   let notebookPickerOpen = $state(false);
   let folderPickerOpen = $state(false);
+  let vramOther = $state(false);
+
+  const maxVram = $derived(limits ? limits.limits.max_vram_gb : null);
+  const timeMax = $derived(limits ? limits.limits.max_timeout_s : TIME_MIN_S);
+  const showOtherVram = $derived(vramOther || !isPreset(form.vram));
+  const vramSelection = $derived(showOtherVram ? OTHER_VRAM : form.vram);
+  const vramOptions = $derived(buildVramOptions(maxVram));
+  const vramHint = $derived(limits ? `Your limit: ${limits.limits.max_vram_gb} GB` : '');
 
   // ============================
   // Helpers
   // ============================
 
-  function vramHint(): string {
-    return limits ? `Your limit: ${limits.limits.max_vram_gb} GB` : '';
+  function isPreset(vram: string): boolean {
+    return VRAM_PRESETS_GB.includes(Number(vram));
   }
 
-  function timeoutHint(): string {
-    return limits ? `Your limit: ${formatTimeout(limits.limits.max_timeout_s)}` : '';
+  function buildVramOptions(maxGb: number | null): ChipOption[] {
+    const presets = VRAM_PRESETS_GB.map((gb) => ({
+      value: String(gb),
+      label: `${gb} GB`,
+      disabled: maxGb !== null && gb > maxGb,
+    }));
+    return [...presets, { value: OTHER_VRAM, label: OTHER_LABEL }];
   }
 
-  function emptyEnv(): EnvRow {
-    return { key: '', value: '' };
-  }
-
-  function emptyMount(): MountRow {
-    return { source: '', target: '', mode: 'rw' };
-  }
-
-  function removeAt<T>(rows: T[], index: number): T[] {
-    return rows.filter((_, position) => position !== index);
+  function memoryText(gb: number): string {
+    return `${gb} GB`;
   }
 
   // ============================
   // Main logic
   // ============================
 
-  function addEnv(): void {
-    form.env = [...form.env, emptyEnv()];
+  function chooseKind(kind: string): void {
+    form.kind = kind as RunKind;
   }
 
-  function removeEnv(index: number): void {
-    form.env = removeAt(form.env, index);
-  }
-
-  function addMount(): void {
-    form.mounts = [...form.mounts, emptyMount()];
-  }
-
-  function removeMount(index: number): void {
-    form.mounts = removeAt(form.mounts, index);
-  }
-
-  function setKind(kind: RunKind): void {
-    form.kind = kind;
+  function chooseVram(value: string): void {
+    vramOther = value === OTHER_VRAM;
+    if (!vramOther) form.vram = value;
   }
 
   function onNotebookPick(path: string): void {
@@ -99,116 +111,147 @@
     form.workdir = path;
   }
 
-  function onVramSlider(event: Event): void {
-    form.vram = (event.currentTarget as HTMLInputElement).value;
-  }
+  $effect(() => {
+    if (form.kind !== 'command' || !isNotebookPath(form.command)) return;
+    form.notebook = form.command.trim();
+    form.command = '';
+    form.kind = 'notebook';
+  });
 </script>
 
 <div class="form">
-  <Field label="Type">
-    <div class="segmented" role="group" aria-label="Type">
-      {#each KIND_OPTIONS as option (option.value)}
-        <Button
-          variant={form.kind === option.value ? 'primary' : 'secondary'}
-          size="sm"
-          onclick={() => setKind(option.value)}
-        >
-          {option.label}
-        </Button>
-      {/each}
-    </div>
-  </Field>
+  <ChipGroup label="Run type" options={RUN_KIND_OPTIONS} selected={form.kind} onselect={chooseKind} />
 
   {#if form.kind === 'command'}
-    <Field label="Command" id="submit-command" hint="Runs in the working folder. Example: python train.py">
-      <Textarea id="submit-command" bind:value={form.command} rows={3} placeholder="python train.py" />
-    </Field>
+    <div oninput={() => ontouch('command')}>
+      <Field label="Command" id={FIELD_IDS.command} hint="Runs in the working folder." error={messages.command}>
+        <div class="tall">
+          <Input
+            id={FIELD_IDS.command}
+            mono
+            autofocus
+            bind:value={form.command}
+            placeholder="python train.py"
+            invalid={messages.command !== undefined}
+          />
+        </div>
+      </Field>
+    </div>
   {:else}
-    <Field label="Notebook" id="submit-notebook" hint="Path inside the working folder, like train.ipynb">
-      <div class="row">
-        <Input id="submit-notebook" bind:value={form.notebook} mono placeholder="train.ipynb" />
-        <Button onclick={() => (notebookPickerOpen = true)}>Choose</Button>
-      </div>
-    </Field>
+    <div oninput={() => ontouch('notebook')}>
+      <Field
+        label="Notebook"
+        id={FIELD_IDS.notebook}
+        hint="Path inside the working folder, like train.ipynb"
+        error={messages.notebook}
+      >
+        <div class="row">
+          <div class="grow tall">
+            <Input
+              id={FIELD_IDS.notebook}
+              mono
+              bind:value={form.notebook}
+              placeholder="train.ipynb"
+              invalid={messages.notebook !== undefined}
+            />
+          </div>
+          <Button onclick={() => (notebookPickerOpen = true)}>
+            <Icon icon={Folder} size={16} /> Browse
+          </Button>
+        </div>
+      </Field>
+    </div>
   {/if}
 
-  <Field label="Name" id="submit-name" hint="Letters, digits, . _ -. Default is the folder name.">
-    <Input id="submit-name" bind:value={form.name} placeholder="train" />
-  </Field>
-
-  <Field label="Working folder" id="submit-workdir">
-    <div class="row">
-      <Input id="submit-workdir" bind:value={form.workdir} mono placeholder={home} />
-      <Button onclick={() => (folderPickerOpen = true)}>Browse</Button>
-    </div>
-  </Field>
-
-  <Field label="VRAM GB" id="submit-vram" hint={vramHint()}>
-    <div class="row">
-      <Input id="submit-vram" type="number" bind:value={form.vram} width="120px" />
-      {#if limits}
-        <input
-          class="slider"
-          type="range"
-          min={VRAM_STEP_GB}
-          max={limits.limits.max_vram_gb}
-          step={VRAM_STEP_GB}
-          value={form.vram || VRAM_STEP_GB}
-          aria-label="VRAM GB slider"
-          oninput={onVramSlider}
-        />
-      {/if}
-    </div>
-  </Field>
-
-  <div class="pair">
-    <Field label="CPUs" id="submit-cpus" hint="Empty = server default">
-      <Input id="submit-cpus" type="number" bind:value={form.cpus} />
-    </Field>
-    <Field label="Memory GB" id="submit-mem" hint="Empty = server default">
-      <Input id="submit-mem" type="number" bind:value={form.mem} />
+  <div oninput={() => ontouch('workdir')}>
+    <Field label="Working folder" id={FIELD_IDS.workdir} error={messages.workdir}>
+      <div class="row">
+        <div class="grow">
+          <Input
+            id={FIELD_IDS.workdir}
+            mono
+            bind:value={form.workdir}
+            placeholder={home}
+            invalid={messages.workdir !== undefined}
+          />
+        </div>
+        <Button onclick={() => (folderPickerOpen = true)}>
+          <Icon icon={Folder} size={16} /> Browse
+        </Button>
+      </div>
     </Field>
   </div>
 
-  <Field label="Timeout" hint={timeoutHint()}>
-    <div class="row">
-      <Input type="number" bind:value={form.timeoutHours} width="96px" placeholder="0" />
-      <span class="unit">h</span>
-      <Input type="number" bind:value={form.timeoutMinutes} width="96px" placeholder="0" />
-      <span class="unit">m</span>
-    </div>
-  </Field>
-
-  <Field label="Environment">
-    <div class="stack">
-      {#each form.env as item, index (index)}
-        <div class="row">
-          <Input bind:value={item.key} mono placeholder="KEY" />
-          <Input bind:value={item.value} mono placeholder="value" />
-          <IconButton label="Remove variable" icon={X} onclick={() => removeEnv(index)} />
+  <div oninput={() => ontouch('vram')}>
+    <Field label="GPU memory" hint={vramHint} error={messages.vram}>
+      <ChipGroup label="GPU memory" options={vramOptions} selected={vramSelection} onselect={chooseVram} />
+      {#if showOtherVram}
+        <div class="other no-spin">
+          <Input
+            id={FIELD_IDS.vram}
+            type="number"
+            width="120px"
+            bind:value={form.vram}
+            placeholder="GB"
+            invalid={messages.vram !== undefined}
+          />
+          <span class="unit">GB</span>
         </div>
-      {/each}
-      <div>
-        <Button size="sm" onclick={addEnv}><Icon icon={Plus} size={16} /> Add variable</Button>
+      {/if}
+    </Field>
+  </div>
+
+  <details class="more" bind:open={moreOpen}>
+    <summary>More options</summary>
+    <div class="more-body">
+      <Field label="Name" id="submit-name" hint="Default is the folder name">
+        <Input id="submit-name" bind:value={form.name} placeholder={folderName(form.workdir) || 'folder name'} />
+      </Field>
+
+      <OptionalRange
+        id="submit-cpus"
+        label="Custom CPUs"
+        bind:value={form.cpus}
+        min={CPU_MIN}
+        max={CPU_MAX}
+        step={UNIT_STEP}
+      />
+      <OptionalRange
+        id="submit-mem"
+        label="Custom memory"
+        bind:value={form.mem}
+        min={MEM_MIN_GB}
+        max={MEM_MAX_GB}
+        step={UNIT_STEP}
+        format={memoryText}
+      />
+      <OptionalRange
+        id="submit-time"
+        label="Custom time limit"
+        bind:value={form.timeoutS}
+        min={TIME_MIN_S}
+        max={timeMax}
+        step={TIME_STEP_S}
+        format={formatLongDuration}
+      />
+
+      <div id={FIELD_IDS.env} oninput={() => ontouch('env')}>
+        <Field label="Environment" hint={ENV_HINT} error={messages.env}>
+          <div class="editor">
+            <CodeEditor bind:value={form.env} language="text" />
+          </div>
+        </Field>
+      </div>
+
+      <div id={FIELD_IDS.mounts} oninput={() => ontouch('mounts')}>
+        <Field label="Mounts" hint={MOUNT_HINT} error={messages.mounts}>
+          <div class="editor">
+            <CodeEditor bind:value={form.mounts} language="text" />
+          </div>
+        </Field>
       </div>
     </div>
-  </Field>
-
-  <Field label="Mounts" hint="Name from your Files, then the path inside the job">
-    <div class="stack">
-      {#each form.mounts as item, index (index)}
-        <div class="row">
-          <Input bind:value={item.source} mono placeholder="datasets" />
-          <Input bind:value={item.target} mono placeholder="/data" />
-          <Select bind:value={item.mode} options={MOUNT_MODE_OPTIONS} />
-          <IconButton label="Remove mount" icon={X} onclick={() => removeMount(index)} />
-        </div>
-      {/each}
-      <div>
-        <Button size="sm" onclick={addMount}><Icon icon={Plus} size={16} /> Add mount</Button>
-      </div>
-    </div>
-  </Field>
+  </details>
 </div>
 
 <PathPicker
@@ -232,31 +275,40 @@
   .form {
     display: flex;
     flex-direction: column;
-    gap: var(--sp-4);
+    gap: var(--sp-5);
+  }
+
+  .tall :global(.input) {
+    height: 44px;
   }
 
   .row {
     display: flex;
     align-items: center;
     gap: var(--sp-2);
-    flex-wrap: wrap;
   }
 
-  .stack {
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .other {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: var(--sp-2);
+    margin-top: var(--sp-2);
   }
 
-  .pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--sp-4);
+  .no-spin :global(input[type='number']) {
+    appearance: textfield;
+    -moz-appearance: textfield;
   }
 
-  .segmented {
-    display: inline-flex;
-    gap: var(--sp-2);
+  .no-spin :global(input[type='number']::-webkit-inner-spin-button),
+  .no-spin :global(input[type='number']::-webkit-outer-spin-button) {
+    -webkit-appearance: none;
+    margin: 0;
   }
 
   .unit {
@@ -264,9 +316,21 @@
     font-size: var(--fs-sm);
   }
 
-  .slider {
-    flex: 1;
-    min-width: 160px;
-    accent-color: var(--brand);
+  .more summary {
+    cursor: pointer;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .more-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding-top: var(--sp-4);
+  }
+
+  .editor {
+    height: 120px;
   }
 </style>
