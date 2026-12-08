@@ -1,6 +1,9 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
   import { untrack } from 'svelte';
-  import { ArrowUp, File as FileIcon, Folder } from 'lucide-svelte';
+  import ArrowUp from '~icons/material-symbols/arrow-upward';
+  import FileIcon from '~icons/material-symbols/draft-outline';
+  import Folder from '~icons/material-symbols/folder-outline';
   import { api, ApiError } from '$lib/api';
   import { joinPath, parentPath, visibleEntries } from '$lib/paths';
   import type { FileEntry, FileListReply } from '$lib/types';
@@ -91,7 +94,7 @@
   {#snippet children()}
     <div class="bar">
       <Button variant="ghost" size="sm" onclick={() => go(parentPath(current))} disabled={loading || current === '/'}>
-        <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={ArrowUp} size={16} />
         Up
       </Button>
       <code class="path" title={current}>{current}</code>
@@ -107,9 +110,9 @@
           <li>
             <button type="button" class="row" onclick={() => activate(entry)} ondblclick={() => activate(entry)}>
               {#if entry.type === 'file'}
-                <FileIcon size={16} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={FileIcon} size={16} />
               {:else}
-                <Folder size={16} strokeWidth={1.75} aria-hidden="true" />
+                <Icon icon={Folder} size={16} />
               {/if}
               <span class="name">{entry.name}</span>
             </button>

@@ -1,5 +1,15 @@
 <script lang="ts">
-  import { ArrowUp, Eye, EyeOff, FilePlus, FolderPlus, FolderUp, LayoutGrid, LayoutList, Pencil, RefreshCw, Upload } from 'lucide-svelte';
+  import ArrowUp from '~icons/material-symbols/arrow-upward';
+  import Eye from '~icons/material-symbols/visibility-outline';
+  import EyeOff from '~icons/material-symbols/visibility-off-outline';
+  import FilePlus from '~icons/material-symbols/note-add-outline';
+  import FolderPlus from '~icons/material-symbols/create-new-folder-outline';
+  import FolderUp from '~icons/material-symbols/drive-folder-upload-outline';
+  import LayoutGrid from '~icons/material-symbols/grid-view-outline';
+  import LayoutList from '~icons/material-symbols/view-list-outline';
+  import Pencil from '~icons/material-symbols/edit-outline';
+  import RefreshCw from '~icons/material-symbols/refresh';
+  import Upload from '~icons/material-symbols/upload';
   import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
   import Input from '$lib/components/Input.svelte';

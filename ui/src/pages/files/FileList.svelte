@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { EllipsisVertical } from 'lucide-svelte';
+  import Icon from '$lib/components/Icon.svelte';
+  import EllipsisVertical from '~icons/material-symbols/more-vert';
   import IconButton from '$lib/components/IconButton.svelte';
   import Table from '$lib/components/Table.svelte';
   import type { Column } from '$lib/types';
@@ -67,8 +68,7 @@
   <Table columns={COLUMNS} {rows} rowKey={(row) => row.name} onrowclick={(row, event) => handlers.click(row, event)} {rowAttrs}>
     {#snippet cell(row, key)}
       {#if key === 'name'}
-        {@const Icon = iconFor(row)}
-        <span class="name"><Icon size={16} strokeWidth={1.75} aria-hidden="true" /><span class="label">{row.name}</span></span>
+        <span class="name"><Icon icon={iconFor(row)} size={16} /><span class="label">{row.name}</span></span>
       {:else if key === 'size'}
         <span class="muted tnum">{row.type === 'dir' ? '—' : formatSize(row.size)}</span>
       {:else if key === 'modified'}

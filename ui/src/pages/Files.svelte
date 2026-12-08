@@ -1,16 +1,25 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Clipboard, Copy, Download, FileText, FolderOpen, Pencil, Play, Scissors, Terminal, Trash2 } from 'lucide-svelte';
+  import Clipboard from '~icons/material-symbols/content-paste';
+  import Copy from '~icons/material-symbols/content-copy-outline';
+  import Download from '~icons/material-symbols/download';
+  import FileText from '~icons/material-symbols/description-outline';
+  import FolderOpen from '~icons/material-symbols/folder-open-outline';
+  import Pencil from '~icons/material-symbols/edit-outline';
+  import Play from '~icons/material-symbols/play-arrow-outline';
+  import Scissors from '~icons/material-symbols/content-cut';
+  import Terminal from '~icons/material-symbols/terminal';
+  import Trash2 from '~icons/material-symbols/delete-outline';
   import Button from '$lib/components/Button.svelte';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';
   import type { FileEntry } from '$lib/filesApi';
-  import { appConfig, currentUser } from '$lib/stores/session.svelte';
+  import { appConfig } from '$lib/stores/session.svelte';
   import { navigate } from '$lib/stores/route.svelte';
   import { toast } from '$lib/stores/toasts.svelte';
   import type { MenuItem, PageProps } from '$lib/types';
   import { actionForKey, type FileAction } from './files/keys';
-  import { FilesModel, jobsRootFor, errorText } from './files/model.svelte';
+  import { FilesModel, errorText } from './files/model.svelte';
   import { DRAG_MIME, decodeDragPaths, encodeDragPaths, isExternalDrag, isInternalDrag, pathFromHref } from './files/transfer';
   import { readDropped, treeFromFileList, type DroppedTree } from './files/dropEntries';
   import { submitHref, terminalHref } from './files/actions';
@@ -52,7 +61,7 @@
   // ============================
   let props: PageProps = $props();
   const config = appConfig();
-  const model = new FilesModel(config.home, jobsRootFor(config.jobs_root, currentUser()?.name ?? ''));
+  const model = new FilesModel(config.home, config.jobs_root);
   let mainPane = $state<HTMLElement | undefined>();
   let dropTarget = $state<string | null>(null);
   let overlay = $state(false);

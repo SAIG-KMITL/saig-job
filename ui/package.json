@@ -28,20 +28,21 @@
     "@xterm/xterm": "^6.0.0",
     "codemirror": "^6.0.2",
     "dompurify": "^3.5.1",
-    "lucide-svelte": "^1.0.1",
     "marked": "^18.4.1",
     "svelte": "^5",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@iconify-json/material-symbols": "^1.2.102",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^26.6.11",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.2",
     "prettier-plugin-svelte": "^4.2.0",
     "svelte-check": "^4.7.9",
-    "typescript": "^5.9",
-    "vite": "^6",
+    "typescript": "~6.0.3",
+    "unplugin-icons": "^24.0.0",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { IconComponent } from '$lib/types';
+  import Icon from './Icon.svelte';
 
   interface Props {
     label: string;
@@ -9,11 +10,11 @@
     onclick?: (event: MouseEvent) => void;
   }
 
-  let { label, icon: Icon, size = 18, active = false, onclick }: Props = $props();
+  let { label, icon, size = 18, active = false, onclick }: Props = $props();
 </script>
 
 <button class="icon-btn" class:active aria-label={label} title={label} {onclick}>
-  <Icon size={size} strokeWidth={1.75} aria-hidden="true" />
+  <Icon {icon} {size} />
 </button>
 
 <style>

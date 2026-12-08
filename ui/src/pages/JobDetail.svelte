@@ -1,6 +1,8 @@
 <script lang="ts">
+  import Icon from '$lib/components/Icon.svelte';
   import { untrack } from 'svelte';
-  import { Ban, Copy } from 'lucide-svelte';
+  import Ban from '~icons/material-symbols/block-outline';
+  import Copy from '~icons/material-symbols/content-copy-outline';
   import { api, ApiError } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
   import CodeEditor from '$lib/components/CodeEditor.svelte';
@@ -153,11 +155,11 @@
       <div class="actions">
         {#if active}
           <Button variant="danger" size="sm" onclick={() => (confirmOpen = true)}>
-            <Ban size={14} aria-hidden="true" /> Cancel
+            <Icon icon={Ban} size={14} /> Cancel
           </Button>
         {/if}
         <Button size="sm" onclick={clone}>
-          <Copy size={14} aria-hidden="true" /> Clone
+          <Icon icon={Copy} size={14} /> Clone
         </Button>
         <span class="cli"><CopyButton text={cliLogs} label="Copy CLI command" /> <code>{cliLogs}</code></span>
       </div>

@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { PageProps } from '$lib/types';
 
-  import { Eye, EyeOff } from 'lucide-svelte';
+  import Eye from '~icons/material-symbols/visibility-outline';
+  import EyeOff from '~icons/material-symbols/visibility-off-outline';
   import { login, loginErrorText, safeNext } from '$lib/auth';
   import { navigate, route } from '$lib/stores/route.svelte';
   import Button from '$lib/components/Button.svelte';

@@ -1,5 +1,5 @@
 import type { Component } from 'svelte';
-import type { Icon as LucideIcon } from 'lucide-svelte';
+import type { SvelteHTMLElements } from 'svelte/elements';
 
 export interface SessionUser {
   name: string;
@@ -44,7 +44,7 @@ export interface GpuReply {
 
 export type ToastKind = 'info' | 'ok' | 'warn' | 'danger';
 
-export type IconComponent = typeof LucideIcon;
+export type IconComponent = Component<SvelteHTMLElements['svg']>;
 
 export interface Column<R> {
   key: string;

@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Check, Copy } from 'lucide-svelte';
+  import Check from '~icons/material-symbols/check';
+  import Copy from '~icons/material-symbols/content-copy-outline';
   import IconButton from './IconButton.svelte';
 
   const COPIED_MS = 1500;

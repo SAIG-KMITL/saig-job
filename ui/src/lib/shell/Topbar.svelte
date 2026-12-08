@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Bell, Menu as MenuIcon, Search } from 'lucide-svelte';
+  import Icon from '$lib/components/Icon.svelte';
+  import Bell from '~icons/material-symbols/notifications-outline';
+  import MenuIcon from '~icons/material-symbols/menu';
+  import Search from '~icons/material-symbols/search';
   import { crumbsFor } from '$lib/breadcrumbs';
   import Breadcrumbs from '$lib/components/Breadcrumbs.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
@@ -24,7 +27,7 @@
   </div>
   <div class="right">
     <button class="search" onclick={openPalette} aria-label="Search or run">
-      <Search size={14} strokeWidth={1.75} aria-hidden="true" />
+      <Icon icon={Search} size={14} />
       <span class="placeholder">Search or run…</span>
       <Kbd>Ctrl K</Kbd>
     </button>

@@ -83,10 +83,6 @@ export function isDirty(tab: EditorTab): boolean {
   return tab.kind !== 'image' && tab.kind !== 'notebook' && tab.text !== tab.savedText;
 }
 
-export function jobsRootFor(jobsRoot: string, user: string): string {
-  return `${jobsRoot}/${user}`;
-}
-
 function readList(key: string): string[] {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');

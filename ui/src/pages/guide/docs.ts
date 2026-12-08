@@ -1,6 +1,10 @@
 import { api } from '$lib/api';
 import type { IconComponent } from '$lib/types';
-import { ScrollText, LogIn, Upload, CirclePlus, SquareTerminal } from 'lucide-svelte';
+import ScrollText from '~icons/material-symbols/article-outline';
+  import LogIn from '~icons/material-symbols/login';
+  import Upload from '~icons/material-symbols/upload';
+  import CirclePlus from '~icons/material-symbols/add-circle-outline';
+  import SquareTerminal from '~icons/material-symbols/terminal';
 
 // ============================
 // Config

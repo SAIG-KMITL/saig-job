@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { IconComponent } from '$lib/types';
+  import Icon from './Icon.svelte';
 
   interface Props {
     icon?: IconComponent;
@@ -9,11 +10,11 @@
     action?: Snippet;
   }
 
-  let { icon: Icon, title, text, action }: Props = $props();
+  let { icon, title, text, action }: Props = $props();
 </script>
 
 <div class="empty">
-  {#if Icon}<Icon size={28} strokeWidth={1.75} aria-hidden="true" class="icon" />{/if}
+  {#if icon}<Icon {icon} size={28} class="icon" />{/if}
   <h3 class="title">{title}</h3>
   {#if text}<p class="text">{text}</p>{/if}
   {#if action}<div class="action">{@render action()}</div>{/if}

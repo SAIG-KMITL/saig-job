@@ -1,5 +1,13 @@
 <script lang="ts">
-  import { Bell, LogOut, Keyboard, Moon, PanelLeftClose, PanelLeftOpen, Sun, BellRing } from 'lucide-svelte';
+  import Icon from '$lib/components/Icon.svelte';
+  import Bell from '~icons/material-symbols/notifications-outline';
+  import LogOut from '~icons/material-symbols/logout';
+  import Keyboard from '~icons/material-symbols/keyboard-outline';
+  import Moon from '~icons/material-symbols/dark-mode-outline';
+  import PanelLeftClose from '~icons/material-symbols/left-panel-close-outline';
+  import PanelLeftOpen from '~icons/material-symbols/left-panel-open-outline';
+  import Sun from '~icons/material-symbols/light-mode-outline';
+  import BellRing from '~icons/material-symbols/notifications-active-outline';
   import { logout } from '$lib/auth';
   import { isActive, visibleNav, type NavItem } from '$lib/nav';
   import { requestBrowserNotifications } from '$lib/stores/notifications.svelte';
@@ -65,16 +73,15 @@
 
   {#snippet link(item: NavItem)}
     {@const active = isActive(item.path, currentPath)}
-    {@const Icon = item.icon}
     {#if collapsed}
       <Tooltip text={item.label}>
         <a class="item" class:active href={`#${item.path}`} aria-current={active ? 'page' : undefined} aria-label={item.label} onclick={closeDrawer}>
-          <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+          <Icon icon={item.icon} size={18} />
         </a>
       </Tooltip>
     {:else}
       <a class="item" class:active href={`#${item.path}`} aria-current={active ? 'page' : undefined} onclick={(event) => { event.preventDefault(); go(item.path); }}>
-        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+        <Icon icon={item.icon} size={18} />
         <span class="label">{item.label}</span>
       </a>
     {/if}

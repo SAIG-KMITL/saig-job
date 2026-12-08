@@ -1,16 +1,16 @@
 <script lang="ts">
   import Card from '$lib/components/Card.svelte';
   import { TOUR_STEPS } from './docs';
+  import Icon from '$lib/components/Icon.svelte';
 </script>
 
 <ol class="steps">
   {#each TOUR_STEPS as step, index (step.title)}
-    {@const Icon = step.icon}
     <li>
       <Card>
         <div class="step">
           <span class="num">{index + 1}</span>
-          <Icon size={18} strokeWidth={1.75} aria-hidden="true" class="icon" />
+          <Icon icon={step.icon} size={18} class="icon" />
           <div>
             <h3 class="title">{step.title}</h3>
             <p class="text">{step.text}</p>
