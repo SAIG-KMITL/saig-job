@@ -4,9 +4,10 @@ import json
 import sqlite3
 import threading
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 # ============================
 # Config
@@ -48,6 +49,7 @@ def _row_to_job(row: sqlite3.Row) -> dict[str, Any]:
     job = json.loads(row["spec"])
     job.update({column: row[column] for column in JOB_COLUMNS})
     return job
+
 
 # ============================
 # Main logic

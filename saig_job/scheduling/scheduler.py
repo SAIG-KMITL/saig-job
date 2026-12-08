@@ -1,21 +1,22 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
-from saig_job.scheduling.fairshare import pick_next
-from saig_job.core.log import get_logger
 from saig_job.accounts.users import job_log_path, limits_for, resolve_mounts
+from saig_job.core.log import get_logger
+from saig_job.scheduling.fairshare import pick_next
 from saig_job.scheduling.watchdog import over_budget
 
 if TYPE_CHECKING:
     from saig_job.core.config import Config
     from saig_job.gpu.gpu import GpuBackend, GpuState
     from saig_job.gpu.inference import InferenceController
-    from saig_job.runtime.runner import RunHandle, Runner
     from saig_job.jobs.store import Store
+    from saig_job.runtime.runner import RunHandle, Runner
 
 # ============================
 # Config

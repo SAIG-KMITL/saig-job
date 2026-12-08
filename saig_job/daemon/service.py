@@ -11,12 +11,20 @@ from typing import Any
 from saig_job.accounts.users import is_admin, job_log_path, limits_for, resolve_mounts, user_home
 from saig_job.core.config import Config
 from saig_job.core.log import get_logger
-from saig_job.daemon.protocol import ACTIVE_STATUSES, DONE_STATUSES, NOTHING_TO_CANCEL, error, int_field, ok, summary, workdir
+from saig_job.daemon.protocol import (
+    ACTIVE_STATUSES,
+    DONE_STATUSES,
+    NOTHING_TO_CANCEL,
+    error,
+    int_field,
+    ok,
+    summary,
+    workdir,
+)
 from saig_job.jobs.spec import SpecError, normalize_spec
 from saig_job.jobs.store import Store
-from saig_job.runtime.runner import Runner, RunHandle
+from saig_job.runtime.runner import RunHandle, Runner
 from saig_job.scheduling.scheduler import Scheduler
-
 
 # ============================
 # Config
@@ -49,7 +57,7 @@ def job_log(owner: str, job_id: int) -> Path:
 def last_jobs(jobs: list[dict[str, Any]], limit: int | None) -> list[dict[str, Any]]:
     if limit is None:
         return jobs
-    return jobs[max(0, len(jobs) - limit):]
+    return jobs[max(0, len(jobs) - limit) :]
 
 
 def history_times(since: int, now: float) -> list[float]:
@@ -77,6 +85,7 @@ def read_log(path: Path, offset: int) -> tuple[str, int]:
         handle.seek(offset)
         chunk = handle.read()
     return chunk.decode("utf-8", errors="replace"), offset + len(chunk)
+
 
 def tick_forever(service: Service, interval_s: float, stop: threading.Event) -> None:
     while not stop.is_set():

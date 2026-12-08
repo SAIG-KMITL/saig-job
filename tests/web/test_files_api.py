@@ -9,12 +9,12 @@ import pytest
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
+from support import build_session, passwd_for
 
 from saig_job.web.api import files
 from saig_job.web.api.files import router
 from saig_job.web.errors import ApiError
 from saig_job.web.fileops import OPERATIONS, FileError
-from support import build_session, passwd_for
 
 # ============================
 # Config
@@ -50,9 +50,7 @@ class FakeWorker:
 
 
 async def api_error_response(request: Request, error: ApiError) -> JSONResponse:
-    return JSONResponse(
-        status_code=error.status, content={"error": {"code": error.code, "message": error.message}}
-    )
+    return JSONResponse(status_code=error.status, content={"error": {"code": error.code, "message": error.message}})
 
 
 @pytest.fixture
@@ -74,6 +72,7 @@ def env(tmp_path):
     app.dependency_overrides[files.require_csrf] = lambda: None
     client = TestClient(app)
     return SimpleNamespace(client=client, home=str(home), outside=str(outside), worker=worker)
+
 
 # ============================
 # Tests

@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, TYPE_CHECKING, Protocol
 
-from saig_job.core.log import get_logger
 from saig_job.accounts.users import chown_to_owner, owner_ids, user_home
+from saig_job.core.log import get_logger
 
 if TYPE_CHECKING:
     from saig_job.core.config import Config, JobDefaults
@@ -86,16 +86,27 @@ def build_run_command(
     uid, gid = owner_ids(owner)
     home = user_home(owner)
     cmd = [
-        DOCKER, "run", "--rm",
-        "--gpus", GPU_DEVICE,
-        "--cpus", f"{cpus:g}",
-        "--memory", f"{mem_gb:g}g",
-        "--name", name,
-        "--user", f"{uid}:{gid}",
-        "-v", f"{workdir}:{WORKDIR_TARGET}",
-        "-w", WORKDIR_TARGET,
-        "-v", f"{home}:{home}",
-        "-e", f"HOME={home}",
+        DOCKER,
+        "run",
+        "--rm",
+        "--gpus",
+        GPU_DEVICE,
+        "--cpus",
+        f"{cpus:g}",
+        "--memory",
+        f"{mem_gb:g}g",
+        "--name",
+        name,
+        "--user",
+        f"{uid}:{gid}",
+        "-v",
+        f"{workdir}:{WORKDIR_TARGET}",
+        "-w",
+        WORKDIR_TARGET,
+        "-v",
+        f"{home}:{home}",
+        "-e",
+        f"HOME={home}",
     ]
     for mount in mounts:
         cmd += ["-v", mount]
@@ -153,13 +164,19 @@ class DockerRunner:
     def _ensure_image(self, image: str) -> None:
         inspect = self._run(
             [DOCKER, "image", "inspect", image],
-            capture_output=True, text=True, timeout=DOCKER_TIMEOUT_S, check=False,
+            capture_output=True,
+            text=True,
+            timeout=DOCKER_TIMEOUT_S,
+            check=False,
         )
         if inspect.returncode == 0:
             return
         pull = self._run(
             [DOCKER, "pull", "-q", image],
-            capture_output=True, text=True, timeout=IMAGE_PULL_TIMEOUT_S, check=False,
+            capture_output=True,
+            text=True,
+            timeout=IMAGE_PULL_TIMEOUT_S,
+            check=False,
         )
         if pull.returncode != 0:
             detail = (pull.stderr or pull.stdout or "").strip()

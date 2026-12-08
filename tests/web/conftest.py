@@ -3,13 +3,13 @@ from collections.abc import Callable
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from support import FakeWorker, api_error_response, build_session, passwd_for
 
 from saig_job.web.api import router as api_router
 from saig_job.web.auth import current_session, require_csrf
 from saig_job.web.errors import ApiError
 from saig_job.web.session import Session
 from saig_job.web.ws.logs import router as logs_router
-from support import FakeWorker, api_error_response, build_session, passwd_for
 
 # ============================
 # Helpers

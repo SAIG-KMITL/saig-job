@@ -3,10 +3,9 @@ from __future__ import annotations
 import argparse
 import asyncio
 import pwd
-from collections.abc import AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Callable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Callable
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -81,6 +80,7 @@ def default_worker_factory(cfg: Config, drop_privileges: bool) -> Callable[[pwd.
 
     return factory
 
+
 # ============================
 # Main logic
 # ============================
@@ -153,6 +153,7 @@ def create_app(
     add_security_headers(app)
     mount_spa(app, STATIC_DIR)
     return app
+
 
 # ============================
 # Entry point

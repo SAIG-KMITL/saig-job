@@ -5,8 +5,8 @@ import secrets
 import threading
 import time
 from collections import deque
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass
-from typing import Callable, Hashable
 
 from saig_job.core.config import WebConfig
 
@@ -59,6 +59,7 @@ def new_token() -> str:
 
 def _noop(_: Session) -> None:
     return None
+
 
 # ============================
 # Session store

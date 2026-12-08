@@ -23,6 +23,7 @@ NO_ERROR_TEXT = "saig-jobd returned an error with no message. Check its log: jou
 class CliError(Exception):
     pass
 
+
 # ============================
 # Helpers
 # ============================
@@ -30,6 +31,7 @@ class CliError(Exception):
 
 def current_user() -> str:
     return username_for_uid(os.getuid())
+
 
 # ============================
 # Client calls
@@ -66,6 +68,7 @@ def newest_job_id(cfg: Config) -> int:
 
 def job_id_or_newest(cfg: Config, job_id: int | None) -> int:
     return newest_job_id(cfg) if job_id is None else job_id
+
 
 def read_log_page(cfg: Config, job_id: int, offset: int) -> dict[str, Any]:
     return checked(send(cfg, {"op": "logs", "id": job_id, "offset": offset}))

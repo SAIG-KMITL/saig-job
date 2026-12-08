@@ -20,6 +20,7 @@ NO_REPLY_TEXT = "saig-jobd closed the connection without answering. Check its lo
 class DaemonDown(Exception):
     pass
 
+
 # ============================
 # Main logic
 # ============================
@@ -34,7 +35,9 @@ def request(socket_path: Path, req: dict[str, Any], timeout: float = SOCKET_TIME
             with conn.makefile("rb") as reader:
                 reply = reader.readline()
     except (FileNotFoundError, ConnectionRefusedError) as err:
-        raise DaemonDown(f"saig-jobd is not running (no socket at {socket_path}); start the daemon and try again") from err
+        raise DaemonDown(
+            f"saig-jobd is not running (no socket at {socket_path}); start the daemon and try again"
+        ) from err
     except OSError as err:
         raise DaemonDown(f"saig-jobd did not answer on {socket_path}: {err}") from err
     if not reply:

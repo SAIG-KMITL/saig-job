@@ -85,6 +85,7 @@ def test_write_checks_expected_mtime(env):
     assert_error("conflict", "write", path=path, text="three", expected_mtime=first["mtime"] - 10, roots=env.roots)
     assert_error("conflict", "write", path=path + ".new", text="x", expected_mtime=1.0, roots=env.roots)
 
+
 # ============================
 # Tree operations
 # ============================
@@ -138,6 +139,7 @@ def test_stat_reports_entry(env):
     assert info["type"] == "file"
     assert info["size"] == 3
 
+
 # ============================
 # Path rule
 # ============================
@@ -186,6 +188,7 @@ def test_jobs_root_is_allowed(env):
     run("write", path=path, text="log", expected_mtime=None, roots=env.roots)
 
     assert run("read", path=path, roots=env.roots)["text"] == "log"
+
 
 # ============================
 # Upload
@@ -242,6 +245,7 @@ def test_upload_abort_removes_temp_and_forgets_id(env):
     assert run("upload_abort", upload_id=upload_id) == {}
     assert os.listdir(env.home) == []
     assert_error("not_found", "upload_chunk", upload_id=upload_id, offset=3, data_b64="")
+
 
 # ============================
 # Download

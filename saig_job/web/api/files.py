@@ -62,6 +62,7 @@ class CopyBody(BaseModel):
 class DeleteBody(BaseModel):
     paths: list[str]
 
+
 # ============================
 # Helpers
 # ============================
@@ -104,6 +105,7 @@ async def stream_worker_file(request: Request, session: Any, source: str, temp: 
         if temp is not None:
             await call(request, session, "files.release_temp", scoped=False, path=temp)
 
+
 # ============================
 # Read routes
 # ============================
@@ -132,6 +134,7 @@ async def download(request: Request, path: str, session: Any = Depends(current_s
         headers["Content-Length"] = str(info["size"])
         body = stream_worker_file(request, session, path, None)
     return StreamingResponse(body, media_type=DOWNLOAD_MEDIA_TYPE, headers=headers)
+
 
 # ============================
 # Write routes
@@ -163,6 +166,7 @@ async def copy_path(request: Request, body: CopyBody, session: Any = Depends(cur
 @router.post("/delete", dependencies=[Depends(require_csrf)])
 async def delete_paths(request: Request, body: DeleteBody, session: Any = Depends(current_session)) -> dict[str, Any]:
     return await call(request, session, "files.delete", paths=body.paths)
+
 
 # ============================
 # Upload routes

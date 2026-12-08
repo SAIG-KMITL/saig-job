@@ -81,6 +81,7 @@ def _ensure_handler() -> None:
         root.setLevel(os.environ.get(LEVEL_ENV, DEFAULT_LEVEL))
         root.propagate = False
 
+
 # ============================
 # Main logic
 # ============================

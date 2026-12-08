@@ -44,6 +44,7 @@ class UploadState:
     size: int
     received: int
 
+
 # ============================
 # State
 # ============================
@@ -148,6 +149,7 @@ def _upload(upload_id: str) -> UploadState:
 def _write_bytes(path: str, data: bytes, mode: str) -> None:
     with open(path, mode) as handle:
         handle.write(data)
+
 
 # ============================
 # File operations
@@ -330,6 +332,7 @@ def release_temp(path: str) -> dict[str, Any]:
     _temp_outputs.discard(path)
     Path(path).unlink(missing_ok=True)
     return {}
+
 
 # ============================
 # Registry

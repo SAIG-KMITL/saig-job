@@ -25,7 +25,16 @@ CODE_STATUS = {
     "daemon_down": 502,
 }
 DEFAULT_STATUS = 500
-STATUS_CODE = {400: "bad_request", 401: "unauthenticated", 403: "forbidden", 404: "not_found", 405: "bad_request", 409: "conflict", 413: "too_large", 429: "rate_limited"}
+STATUS_CODE = {
+    400: "bad_request",
+    401: "unauthenticated",
+    403: "forbidden",
+    404: "not_found",
+    405: "bad_request",
+    409: "conflict",
+    413: "too_large",
+    429: "rate_limited",
+}
 INTERNAL_CODE = "internal"
 INTERNAL_MESSAGE = "internal server error"
 
@@ -43,6 +52,7 @@ class ApiError(Exception):
         self.code = code
         self.message = message
         self.headers = headers or {}
+
 
 # ============================
 # Helpers
@@ -70,6 +80,7 @@ def code_for_http_status(status: int) -> str:
         return INTERNAL_CODE
     return STATUS_CODE.get(status, "bad_request")
 
+
 # ============================
 # Handlers
 # ============================
@@ -90,6 +101,7 @@ async def handle_validation_error(_: Request, err: RequestValidationError) -> JS
 async def handle_unexpected(_: Request, err: Exception) -> JSONResponse:
     log.exception("unhandled error: %s", err)
     return json_error(500, INTERNAL_CODE, INTERNAL_MESSAGE)
+
 
 # ============================
 # Entry point

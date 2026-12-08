@@ -9,7 +9,16 @@ from pathlib import Path
 from typing import Any
 
 from saig_job.accounts.users import resolve_mounts, user_home
-from saig_job.cli.client import CliError, checked, current_user, job_id_or_newest, job_row, job_rows, read_log_page, send
+from saig_job.cli.client import (
+    CliError,
+    checked,
+    current_user,
+    job_id_or_newest,
+    job_row,
+    job_rows,
+    read_log_page,
+    send,
+)
 from saig_job.cli.format import (
     DONE,
     FAILED,
@@ -74,6 +83,7 @@ def _job_exit_code(status: str, exit_code: Any) -> int:
         return exit_code
     return 0 if status == DONE else 1
 
+
 def _follow(cfg: Config, job_id: int) -> dict[str, Any] | None:
     try:
         reply = read_log_page(cfg, job_id, 0)
@@ -93,7 +103,9 @@ def _follow(cfg: Config, job_id: int) -> dict[str, Any] | None:
 def _follow_and_report(cfg: Config, job_id: int) -> int:
     reply = _follow(cfg, job_id)
     if reply is None:
-        print(f"Stopped following. Job {job_id} keeps running. Cancel it with: saig-job cancel {job_id}", file=sys.stderr)
+        print(
+            f"Stopped following. Job {job_id} keeps running. Cancel it with: saig-job cancel {job_id}", file=sys.stderr
+        )
         return INTERRUPTED_EXIT
     row = job_row(cfg, job_id)
     status = reply["status"]
@@ -109,6 +121,7 @@ def _submit(cfg: Config, spec: Any, follow: bool) -> int:
         return 0
     print()
     return _follow_and_report(cfg, reply["id"])
+
 
 # ============================
 # Commands

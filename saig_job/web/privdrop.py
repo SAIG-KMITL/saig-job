@@ -7,9 +7,10 @@ import pwd
 import socket
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from saig_job.accounts.identity import Identity, identity_for
 from saig_job.core.log import get_logger
@@ -48,6 +49,7 @@ class WorkerContext:
     name: str
     home: str
     daemon_socket: Path
+
 
 # ============================
 # State
@@ -140,6 +142,7 @@ def worker_argv(identity: Identity, daemon_socket: Path, fd: int, extra_modules:
         *imports,
     ]
 
+
 # ============================
 # Daemon method
 # ============================
@@ -151,6 +154,7 @@ def daemon_call(ctx: WorkerContext, req: dict[str, Any]) -> dict[str, Any]:
         return daemon_request(ctx.daemon_socket, req, timeout=DAEMON_TIMEOUT_S)
     except DaemonDown as err:
         raise api_error(DAEMON_DOWN, str(err)) from err
+
 
 # ============================
 # Parent side

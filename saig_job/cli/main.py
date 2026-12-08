@@ -24,6 +24,7 @@ def _load_config(path_arg: Path | None) -> Config:
     except ValueError as err:
         raise CliError(f"bad config {path}: {one_line(str(err))}") from err
 
+
 # ============================
 # Entry point
 # ============================

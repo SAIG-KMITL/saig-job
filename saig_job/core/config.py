@@ -122,6 +122,7 @@ class Config:
     runner_backend: str
     web: WebConfig
 
+
 # ============================
 # Helpers
 # ============================
@@ -234,6 +235,7 @@ def _job_defaults(values: dict[str, Any]) -> JobDefaults:
         timeout_s=parse_duration(values["timeout_s"]),
     )
 
+
 # ============================
 # Main logic
 # ============================
@@ -253,10 +255,7 @@ def load_config(path: Path) -> Config:
         raise ValueError("gpu_reserve_gb must be less than gpu_total_gb")
 
     limits_base = {**DEFAULTS["default_limits"], **(raw.get("default_limits") or {})}
-    users = {
-        name: _limits({**limits_base, **(override or {})})
-        for name, override in (raw.get("users") or {}).items()
-    }
+    users = {name: _limits({**limits_base, **(override or {})}) for name, override in (raw.get("users") or {}).items()}
 
     return Config(
         state_dir=state_dir,

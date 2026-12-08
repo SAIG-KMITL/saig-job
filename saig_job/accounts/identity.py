@@ -26,6 +26,7 @@ class Identity:
     home: str
     shell: str
 
+
 # ============================
 # Main logic
 # ============================

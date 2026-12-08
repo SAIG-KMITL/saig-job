@@ -10,7 +10,7 @@ import saig_job.accounts.pam as pam
 import saig_job.web.auth as auth
 from saig_job.core.config import MIB, load_config
 from saig_job.web.app import create_app
-from saig_job.web.auth import require_admin, current_session
+from saig_job.web.auth import current_session, require_admin
 from saig_job.web.session import SessionStore
 
 PASSWORDS = {"alice": "secret", "bob": "hunter2"}
@@ -69,7 +69,9 @@ def make_app(cfg, store=None):
 
     app = create_app(cfg, store=store, worker_factory=factory)
     app.state.test_workers = workers
-    app.add_api_route(ADMIN_ROUTE, lambda session=Depends(require_admin): {"user": session.user.name}, methods=["GET", "POST"])
+    app.add_api_route(
+        ADMIN_ROUTE, lambda session=Depends(require_admin): {"user": session.user.name}, methods=["GET", "POST"]
+    )
     return app
 
 

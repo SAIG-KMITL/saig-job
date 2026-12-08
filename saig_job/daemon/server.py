@@ -17,7 +17,6 @@ from saig_job.jobs.store import Store
 from saig_job.runtime.runner import make_runner
 from saig_job.scheduling.scheduler import Scheduler
 
-
 # ============================
 # Config
 # ============================
@@ -85,7 +84,12 @@ def serve(cfg: Config, interval_s: float = TICK_INTERVAL_S) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="saig-jobd", description="Run the saig-job daemon.")
-    parser.add_argument("--config", type=Path, default=None, help="config file (default: $SAIG_JOB_CONFIG or ~/.config/saig-job/config.yaml)")
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=None,
+        help="config file (default: $SAIG_JOB_CONFIG or ~/.config/saig-job/config.yaml)",
+    )
     args = parser.parse_args(argv)
     serve(load_config(config_path(args.config)))
     return 0

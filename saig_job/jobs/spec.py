@@ -8,7 +8,6 @@ from saig_job.accounts.users import limits_for, resolve_mounts, user_home, user_
 from saig_job.core.config import Config, format_duration, parse_duration
 from saig_job.jobs.notebook import NOTEBOOK_SUFFIX, notebook_command
 
-
 # ============================
 # Config
 # ============================
@@ -52,7 +51,9 @@ def _number(value: Any, key: str) -> float:
 def _name(raw: dict[str, Any], workdir: str) -> str:
     name = str(raw.get("name") or Path(workdir).name)
     if NAME_RE.fullmatch(name) is None:
-        raise SpecError(f"name {name!r} may use letters, digits, '.', '_' and '-', and must start with a letter or digit")
+        raise SpecError(
+            f"name {name!r} may use letters, digits, '.', '_' and '-', and must start with a letter or digit"
+        )
     return name
 
 

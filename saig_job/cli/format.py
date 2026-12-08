@@ -44,6 +44,7 @@ IN_JOB_NOTE = (
 def one_line(text: str) -> str:
     return " ".join(text.split())
 
+
 def exit_text(row: dict[str, Any]) -> str:
     code = row.get("exit_code")
     return "-" if code is None else str(code)
@@ -105,6 +106,7 @@ def gpu_bar(used: float, total: float) -> str:
     bar = GPU_BAR_FILL * filled + GPU_BAR_EMPTY * (GPU_BAR_WIDTH - filled)
     return f"[{bar}] {used:g}/{total:g} GB"
 
+
 # ============================
 # Formatting
 # ============================
@@ -112,6 +114,7 @@ def gpu_bar(used: float, total: float) -> str:
 
 def label(text: str) -> str:
     return paint(text.ljust(LABEL_WIDTH), "dim", sys.stdout)
+
 
 def format_mount(entry: str) -> str:
     host, target, mode = entry.rsplit(":", 2)

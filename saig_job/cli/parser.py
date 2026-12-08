@@ -29,6 +29,7 @@ def _env_pair(text: str) -> tuple[str, str]:
     key, value = text.split("=", 1)
     return key, value
 
+
 def read_job_file(path: Path) -> Any:
     if not path.is_file():
         raise CliError(f"no {path.name} here; run: saig-job init")
@@ -36,6 +37,7 @@ def read_job_file(path: Path) -> Any:
         return yaml.safe_load(path.read_text())
     except yaml.YAMLError as err:
         raise CliError(f"{path} is not valid YAML: {one_line(str(err))}") from err
+
 
 # ============================
 # Parsing
@@ -58,11 +60,15 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--timeout", help="time limit, like 30m, 4h or 90s")
     run.add_argument("--mount", dest="mounts", action="append", help="NAME:/container/path[:ro], repeatable")
     run.add_argument("--env", action="append", type=_env_pair, help="KEY=VALUE, repeatable")
-    run.add_argument("-f", "--follow", action="store_true", help="after submitting, follow the output until the job ends")
+    run.add_argument(
+        "-f", "--follow", action="store_true", help="after submitting, follow the output until the job ends"
+    )
 
     submit = sub.add_parser("submit", help=f"submit {JOB_FILE} from this folder")
     submit.add_argument("file", nargs="?", default=JOB_FILE)
-    submit.add_argument("-f", "--follow", action="store_true", help="after submitting, follow the output until the job ends")
+    submit.add_argument(
+        "-f", "--follow", action="store_true", help="after submitting, follow the output until the job ends"
+    )
 
     sub.add_parser("init", help=f"write a {JOB_FILE} template here")
 
@@ -80,7 +86,9 @@ def build_parser() -> argparse.ArgumentParser:
     cancel = sub.add_parser("cancel", help="cancel a queued or running job")
     cancel.add_argument("id", type=int)
 
-    sub.add_parser("check", help=f"validate {JOB_FILE} without submitting").add_argument("file", nargs="?", default=JOB_FILE)
+    sub.add_parser("check", help=f"validate {JOB_FILE} without submitting").add_argument(
+        "file", nargs="?", default=JOB_FILE
+    )
     return parser
 
 
@@ -94,6 +102,7 @@ def _split_at_separator(argv: list[str]) -> tuple[list[str], list[str]]:
 def parse_args(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
     head, tail = _split_at_separator(argv)
     return build_parser().parse_args(head), tail
+
 
 def build_run_spec(args: argparse.Namespace, tail: list[str]) -> dict[str, Any]:
     if not tail:

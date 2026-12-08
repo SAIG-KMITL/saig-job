@@ -12,7 +12,6 @@ import saig_job.web.privdrop as privdrop
 from saig_job.web.errors import ApiError
 from saig_job.web.privdrop import UserWorker
 
-
 PROBE_MODULE = "probe_methods"
 PROBE_SOURCE = """
 import os

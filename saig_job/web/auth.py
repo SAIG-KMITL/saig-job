@@ -7,9 +7,9 @@ import secrets
 from typing import Any
 
 from fastapi import APIRouter, Depends, Request, Response
-from starlette.requests import HTTPConnection
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import HTTPConnection
 
 from saig_job.accounts.identity import ROOT_UID
 from saig_job.accounts.pam import authenticate, passwd_entry
@@ -43,6 +43,7 @@ router = APIRouter()
 class LoginBody(BaseModel):
     username: str
     password: str
+
 
 # ============================
 # Helpers
@@ -86,6 +87,7 @@ def set_session_cookie(response: Response, request: Request, session: Session) -
 def clear_session_cookie(response: Response) -> None:
     response.delete_cookie(SESSION_COOKIE, path="/", httponly=True, secure=True, samesite="strict")
 
+
 # ============================
 # Dependencies
 # ============================
@@ -112,6 +114,7 @@ def require_admin(session: Session = Depends(require_csrf)) -> Session:
     if not session.user.is_admin:
         raise ApiError(403, "forbidden", ADMIN_ONLY_TEXT)
     return session
+
 
 # ============================
 # Routes

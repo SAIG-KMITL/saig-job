@@ -8,11 +8,11 @@ import time
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from support import build_session, passwd_for
 
 import saig_job.web.pty as pty_module
 from saig_job.web.pty import MAX_SHELLS_PER_USER, ShellLimitError, spawn_shell
 from saig_job.web.ws import terminal
-from support import build_session, passwd_for
 
 # ============================
 # Config
@@ -141,10 +141,7 @@ def test_cancelled_close_still_reaps_and_frees_slot(tmp_path):
 def test_shell_limit_per_user_refuses_extra(tmp_path):
     async def scenario():
         user = fake_user(tmp_path)
-        shells = [
-            spawn_shell(user, drop_privileges=False, cols=80, rows=24)
-            for _ in range(MAX_SHELLS_PER_USER)
-        ]
+        shells = [spawn_shell(user, drop_privileges=False, cols=80, rows=24) for _ in range(MAX_SHELLS_PER_USER)]
         try:
             with pytest.raises(ShellLimitError):
                 spawn_shell(user, drop_privileges=False, cols=80, rows=24)
@@ -169,9 +166,7 @@ def test_ws_echo_roundtrip(tmp_path):
 
 def test_ws_query_size_and_resize_message(tmp_path):
     client = TestClient(make_app(fake_user(tmp_path)))
-    with client.websocket_connect(
-        "/ws/terminal?cols=100&rows=30", headers={"origin": ORIGIN}
-    ) as ws:
+    with client.websocket_connect("/ws/terminal?cols=100&rows=30", headers={"origin": ORIGIN}) as ws:
         ws.send_json({"type": "input", "data": "stty size\n"})
         ws_read_until(ws, b"30 100")
         ws.send_json({"type": "resize", "cols": 120, "rows": 40})

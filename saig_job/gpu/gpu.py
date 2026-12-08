@@ -38,11 +38,7 @@ class GpuBackend(Protocol):
 
 
 def _rows(text: str) -> list[list[str]]:
-    return [
-        [cell.strip() for cell in line.split(",")]
-        for line in text.splitlines()
-        if line.strip()
-    ]
+    return [[cell.strip() for cell in line.split(",")] for line in text.splitlines() if line.strip()]
 
 
 def parse_memory(text: str) -> tuple[float, float]:

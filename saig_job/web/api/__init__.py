@@ -26,7 +26,7 @@ NOT_FOUND_CODE = "not_found"
 def doc_title(path: Path) -> str:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.startswith(TITLE_PREFIX):
-            return line[len(TITLE_PREFIX):].strip()
+            return line[len(TITLE_PREFIX) :].strip()
     return path.stem
 
 

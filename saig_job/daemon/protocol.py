@@ -4,7 +4,6 @@ from typing import Any
 
 from saig_job.jobs.spec import SpecError
 
-
 # ============================
 # Config
 # ============================

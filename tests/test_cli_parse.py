@@ -28,12 +28,21 @@ def test_run_passes_optional_fields():
     args, tail = parse_args(
         [
             "run",
-            "--vram", "12",
-            "--name", "x",
-            "--timeout", "4h",
-            "--mount", "datasets:/data:ro",
-            "--env", "WANDB_MODE=offline",
-            "--", "python", "train.py", "--epochs", "20",
+            "--vram",
+            "12",
+            "--name",
+            "x",
+            "--timeout",
+            "4h",
+            "--mount",
+            "datasets:/data:ro",
+            "--env",
+            "WANDB_MODE=offline",
+            "--",
+            "python",
+            "train.py",
+            "--epochs",
+            "20",
         ]
     )
     assert build_run_spec(args, tail) == {
@@ -193,7 +202,16 @@ def test_status_table_has_time_and_exit_and_no_owner(capsys):
 
     rows = [
         {"id": 6, "status": "running", "owner": "alice", "vram": 4, "name": "train", "started_at": 1000.0},
-        {"id": 5, "status": "done", "owner": "bob", "vram": 2, "name": "eval", "started_at": 0.0, "finished_at": 90.0, "exit_code": 0},
+        {
+            "id": 5,
+            "status": "done",
+            "owner": "bob",
+            "vram": 2,
+            "name": "eval",
+            "started_at": 0.0,
+            "finished_at": 90.0,
+            "exit_code": 0,
+        },
     ]
     print_table(rows, now=1060.0)
 
