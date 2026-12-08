@@ -11,10 +11,14 @@ CONFIG_DIR="${CONFIG_DIR:-/etc/saig-job}"
 CONFIG_FILE="${CONFIG_FILE:-$CONFIG_DIR/config.yaml}"
 PROFILE_FILE="${PROFILE_FILE:-/etc/profile.d/saig-job.sh}"
 UNIT_FILE="${UNIT_FILE:-/etc/systemd/system/saig-jobd.service}"
+WEB_UNIT_FILE="${WEB_UNIT_FILE:-/etc/systemd/system/saig-jobw.service}"
 PYTHON="${PYTHON:-python3}"
 GPU_LOCK_FILE="${GPU_LOCK_FILE:-/etc/modprobe.d/saig-job-gpu.conf}"
 GPU_LOCK_OPTIONS='options nvidia NVreg_DeviceFileUID=0 NVreg_DeviceFileGID=0 NVreg_DeviceFileMode=0600'
 SAIG_GPU_LOCK="${SAIG_GPU_LOCK:-1}"
+WEB_BIND_DEFAULT="0.0.0.0"
+WEB_PORT_DEFAULT="8443"
+TLS_DAYS="825"
 ASSUME_YES=0
 
 # ============================
@@ -57,12 +61,38 @@ set_yaml_string() {
     set_key "$key" "\"$value\""
 }
 
+# Read the web settings (TLS paths, port) through the same loader the service uses, so defaults match.
+read_web_settings() {
+    "$APP_DIR/.venv/bin/python" -c '
+import sys
+from pathlib import Path
+from saig_job.core.config import load_config
+web = load_config(Path(sys.argv[1])).web
+print(web.tls_cert, web.tls_key, web.port)
+' "$CONFIG_FILE"
+}
+
 copy_app() {
     log "Copying project to $APP_DIR"
     rm -rf "$APP_DIR"
     install -d "$APP_DIR"
     cp -r "$SRC_DIR"/. "$APP_DIR"/
-    rm -rf "$APP_DIR/.venv" "$APP_DIR/.git" "$APP_DIR/.pytest_cache"
+    rm -rf "$APP_DIR/.venv" "$APP_DIR/.git" "$APP_DIR/.pytest_cache" "$APP_DIR/ui/node_modules"
+}
+
+# The web UI is built once here, before copy_app, so the installed app has its static files.
+build_ui() {
+    if [[ -f "$SRC_DIR/saig_job/web/static/index.html" ]]; then
+        log "Using the prebuilt web UI"
+        return
+    fi
+    if ! command -v bun >/dev/null 2>&1; then
+        printf 'bun is needed to build the web UI. Install it from https://bun.sh and run this again.\n' >&2
+        printf 'With sudo, bun must also be on the root PATH.\n' >&2
+        exit 1
+    fi
+    log "Building the web UI"
+    (cd "$SRC_DIR/ui" && bun install --frozen-lockfile && bun run build)
 }
 
 build_venv() {
@@ -73,9 +103,10 @@ build_venv() {
 }
 
 link_commands() {
-    log "Linking saig-job and saig-jobd into /usr/local/bin"
+    log "Linking saig-job, saig-jobd and saig-jobw into /usr/local/bin"
     ln -sf "$APP_DIR/.venv/bin/saig-job" /usr/local/bin/saig-job
     ln -sf "$APP_DIR/.venv/bin/saig-jobd" /usr/local/bin/saig-jobd
+    ln -sf "$APP_DIR/.venv/bin/saig-jobw" /usr/local/bin/saig-jobw
 }
 
 install_config() {
@@ -101,12 +132,65 @@ configure_machine() {
     set_key runner_backend "$(ask 'Job runner (docker or fake)' 'docker')"
     sed -i "s|^  image:.*|  image: $(ask 'Default Docker image for jobs (must include python3 and a C compiler)' 'python:3.12')|" "$CONFIG_FILE"
     set_key admins "[$(ask 'Admin Linux users, comma separated (may be empty)' '')]"
+    write_web_block "$(ask 'Web UI address (0.0.0.0 = all network addresses)' "$WEB_BIND_DEFAULT")" \
+        "$(ask 'Web UI port' "$WEB_PORT_DEFAULT")"
+}
+
+# Appends the web: block. Only called for a new config file, so no web: key exists yet.
+write_web_block() {
+    local bind="$1" port="$2"
+    if [[ ! "$port" =~ ^[0-9]+$ ]]; then
+        printf 'Web UI port must be a number, got: %s\n' "$port" >&2
+        exit 1
+    fi
+    printf '\nweb:\n  bind: "%s"\n  port: %s\n' "$bind" "$port" >> "$CONFIG_FILE"
 }
 
 install_profile() {
     log "Telling every user where the config is ($PROFILE_FILE)"
     printf 'export SAIG_JOB_CONFIG=%s\n' "$CONFIG_FILE" > "$PROFILE_FILE"
     chmod 644 "$PROFILE_FILE"
+}
+
+# Makes a self-signed certificate only when the configured files are missing. Existing files are never overwritten.
+install_tls() {
+    local settings cert key port
+    settings="$(read_web_settings)"
+    read -r cert key port <<< "$settings"
+    if [[ -f "$cert" && -f "$key" ]]; then
+        log "Keeping existing TLS certificate $cert"
+        return
+    fi
+    if [[ -e "$cert" || -e "$key" ]]; then
+        printf 'Only one of these exists: %s, %s. Fix or remove it, then run again.\n' "$cert" "$key" >&2
+        exit 1
+    fi
+    make_self_signed_cert "$cert" "$key"
+}
+
+# Not every hostname supports -I, so fall back to ip.
+host_ips() {
+    hostname -I 2>/dev/null && return
+    ip -o addr show scope global 2>/dev/null | awk '{split($4, a, "/"); print a[1]}'
+}
+
+make_self_signed_cert() {
+    local cert="$1" key="$2" host san ip
+    host="$(hostname)"
+    san="DNS:$host"
+    for ip in $(host_ips); do
+        san="$san,IP:$ip"
+    done
+    log "Making a self-signed TLS certificate for $host ($cert)"
+    install -d -m 700 "$(dirname "$cert")" "$(dirname "$key")"
+    (
+        umask 077
+        openssl req -x509 -newkey rsa:3072 -nodes \
+            -keyout "$key" -out "$cert" -days "$TLS_DAYS" \
+            -subj "/CN=$host" -addext "subjectAltName=$san"
+    )
+    chmod 600 "$key"
+    chmod 644 "$cert"
 }
 
 install_service() {
@@ -129,6 +213,32 @@ EOF
     systemctl daemon-reload
     systemctl enable saig-jobd >/dev/null
     systemctl restart saig-jobd
+}
+
+# Runs as root so login (PAM) and per-user workers (setuid) work. NoNewPrivileges must stay off for setuid.
+install_web_service() {
+    log "Installing service $WEB_UNIT_FILE"
+    cat > "$WEB_UNIT_FILE" <<EOF
+[Unit]
+Description=saig-job web UI
+After=saig-jobd.service network-online.target
+Wants=saig-jobd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/saig-jobw --config $CONFIG_FILE
+Restart=on-failure
+User=root
+NoNewPrivileges=no
+ProtectSystem=full
+PrivateTmp=no
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload
+    systemctl enable saig-jobw >/dev/null
+    systemctl restart saig-jobw
 }
 
 # Device files become root-only, so users reach the GPU only through jobs run by the root daemon.
@@ -157,7 +267,13 @@ install_gpu_lock() {
 }
 
 print_next() {
-    printf '\nDone. Check the daemon:  systemctl status saig-jobd --no-pager\n'
+    local settings port url
+    settings="$(read_web_settings)"
+    port="$(awk '{print $3}' <<< "$settings")"
+    url="https://$(hostname):$port"
+    printf '\nDone. Open the web UI:  %s\n' "$url"
+    printf 'The browser warns about the certificate if it is self-signed. Accept it, or replace the cert and key files set in the config (web.tls_cert, web.tls_key).\n'
+    printf 'Check the daemon:  systemctl status saig-jobd --no-pager\n'
     printf 'Open a new login shell, then try:  saig-job --help\n'
 }
 
@@ -169,12 +285,15 @@ main() {
         ASSUME_YES=1
     fi
     require_root
+    build_ui
     copy_app
     build_venv
     link_commands
     install_config
     install_profile
+    install_tls
     install_service
+    install_web_service
     install_gpu_lock
     print_next
 }
