@@ -31,6 +31,7 @@ from saig_job.core.color import paint, status_style
 from saig_job.core.config import Config
 from saig_job.daemon.protocol import TERMINAL_STATUSES
 from saig_job.jobs.spec import SpecError, normalize_spec
+from saig_job.jobs.templates import JOB_TEMPLATE
 
 # ============================
 # Config
@@ -61,18 +62,6 @@ See what is happening:
 
 --vram is how much GPU memory the job needs, in GB.
 Add --help after any command for its options.
-"""
-JOB_TEMPLATE = """\
-# Only vram and one of notebook / command are required. Run "saig-job check" to validate.
-notebook: train.ipynb        # runs the notebook top to bottom
-# command: python train.py   # or run a command instead
-vram: 4
-# name: my-train          # default is the folder name
-# cpus: 1
-# mem: 6                  # GB
-# timeout: 4h             # 30m, 4h, 90s
-# mounts: ["datasets:/data:ro"]
-# env: {WANDB_MODE: offline}
 """
 
 # ============================

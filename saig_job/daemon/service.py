@@ -4,6 +4,7 @@ import json
 import threading
 import time
 from collections.abc import Callable
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +26,8 @@ LOG = get_logger("daemon")
 
 TICK_INTERVAL_S = 1.0
 STATUS_LIMIT = 5
+HISTORY_STEP_S = 60
+HISTORY_WINDOW_S = 24 * 3600
 
 
 # ============================
@@ -41,6 +44,30 @@ def job_log(owner: str, job_id: int) -> Path:
         return job_log_path(owner, job_id)
     except ValueError as err:
         raise SpecError(str(err)) from err
+
+
+def last_jobs(jobs: list[dict[str, Any]], limit: int | None) -> list[dict[str, Any]]:
+    if limit is None:
+        return jobs
+    return jobs[max(0, len(jobs) - limit):]
+
+
+def history_times(since: int, now: float) -> list[float]:
+    start = max(since, now - HISTORY_WINDOW_S)
+    count = int((now - start) // HISTORY_STEP_S)
+    return [start + step * HISTORY_STEP_S for step in range(count + 1)]
+
+
+def committed_gb_at(jobs: list[dict[str, Any]], at: float, now: float) -> float:
+    total = 0.0
+    for job in jobs:
+        started = job.get("started_at")
+        if started is None:
+            continue
+        ended = job.get("finished_at") if job.get("finished_at") is not None else now
+        if started <= at < ended:
+            total += float(job["vram"])
+    return total
 
 
 def read_log(path: Path, offset: int) -> tuple[str, int]:
@@ -88,6 +115,9 @@ class Service:
             "logs": self._logs,
             "cancel": self._cancel,
             "check": self._check,
+            "job": self._job,
+            "gpu_history": self._gpu_history,
+            "limits": self._limits,
         }
 
     def tick(self) -> None:
@@ -143,8 +173,36 @@ class Service:
 
     def _status(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         owner = None if request.get("all") and is_admin(user, self.cfg) else user
-        jobs = self.store.list_jobs(owner)[-STATUS_LIMIT:]
+        limit = self._status_limit(request)
+        jobs = last_jobs(self.store.list_jobs(owner), limit)
         return ok(jobs=[summary(job) for job in jobs])
+
+    def _status_limit(self, request: dict[str, Any]) -> int | None:
+        if "limit" in request and request["limit"] is None:
+            return None
+        limit = int_field(request, "limit", STATUS_LIMIT)
+        if limit < 0:
+            raise SpecError("limit must be 0 or more")
+        return limit
+
+    def _job(self, request: dict[str, Any], user: str) -> dict[str, Any]:
+        return ok(job=self._owned_job(int_field(request, "id"), user))
+
+    def _gpu_history(self, request: dict[str, Any], user: str) -> dict[str, Any]:
+        now = self.clock()
+        jobs = self.store.list_jobs(None)
+        points = [
+            {"t": at, "used_gb": committed_gb_at(jobs, at, now)}
+            for at in history_times(int_field(request, "since", 0), now)
+        ]
+        return ok(points=points)
+
+    def _limits(self, request: dict[str, Any], user: str) -> dict[str, Any]:
+        used = {
+            "queued": len(self.store.list_jobs(user, ("queued",))),
+            "running": len(self.store.list_jobs(user, ("running",))),
+        }
+        return ok(limits=asdict(limits_for(user, self.cfg)), used=used)
 
     def _queue(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         jobs = self.store.list_jobs(None, ACTIVE_STATUSES)
