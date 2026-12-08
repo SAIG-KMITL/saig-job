@@ -280,6 +280,13 @@ def upload_done(upload_id: str, roots: list[str]) -> dict[str, Any]:
     return {"path": state.target}
 
 
+def upload_abort(upload_id: str) -> dict[str, Any]:
+    state = _uploads.pop(upload_id, None)
+    if state is not None:
+        Path(state.temp).unlink(missing_ok=True)
+    return {}
+
+
 def read_chunk(path: str, offset: Any, size: Any, roots: list[str]) -> dict[str, Any]:
     real = path if path in _temp_outputs else resolve(path, roots)
     if os.path.isdir(real):
@@ -342,6 +349,7 @@ OPERATIONS: dict[str, Callable[..., Any]] = {
         "upload_init": upload_init,
         "upload_chunk": upload_chunk,
         "upload_done": upload_done,
+        "upload_abort": upload_abort,
         "read_chunk": read_chunk,
         "zip_dir_to_temp": zip_dir_to_temp,
         "release_temp": release_temp,

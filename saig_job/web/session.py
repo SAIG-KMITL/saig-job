@@ -138,6 +138,14 @@ class LoginLimiter:
             fails.append(self._clock())
             self._fails[key] = fails
 
+    def retry_after(self, key: Hashable) -> float:
+        with self._lock:
+            fails = self._prune(key)
+            if len(fails) < self._max_fails:
+                return 0.0
+            freed_at = fails[len(fails) - self._max_fails] + self._window_s
+            return max(0.0, freed_at - self._clock())
+
     def reset(self, key: Hashable) -> None:
         with self._lock:
             self._fails.pop(key, None)

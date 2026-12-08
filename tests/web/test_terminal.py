@@ -9,6 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import saig_job.web.pty as pty_module
 from saig_job.web.pty import MAX_SHELLS_PER_USER, ShellLimitError, spawn_shell
 from saig_job.web.ws import terminal
 from support import build_session, passwd_for
@@ -114,6 +115,29 @@ def test_close_kills_shell_and_its_children(tmp_path):
         time.sleep(0.05)
 
 
+def assert_shell_reaped(pid: int, uid: int) -> None:
+    deadline = time.monotonic() + PID_GONE_TIMEOUT_S
+    while pty_module._open_shells[uid]:
+        assert time.monotonic() < deadline, "shell slot not released after close"
+        time.sleep(0.05)
+    with pytest.raises(ChildProcessError):
+        os.waitpid(pid, os.WNOHANG)
+
+
+def test_cancelled_close_still_reaps_and_frees_slot(tmp_path):
+    async def scenario():
+        shell = spawn_shell(fake_user(tmp_path), drop_privileges=False, cols=80, rows=24)
+        closing = asyncio.create_task(shell.close())
+        await asyncio.sleep(0)
+        closing.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await closing
+        return shell.pid
+
+    shell_pid = asyncio.run(scenario())
+    assert_shell_reaped(shell_pid, os.getuid())
+
+
 def test_shell_limit_per_user_refuses_extra(tmp_path):
     async def scenario():
         user = fake_user(tmp_path)
@@ -169,6 +193,24 @@ def close_code_of(ws) -> int:
     frame = ws.receive()
     assert frame["type"] == "websocket.close"
     return frame["code"]
+
+
+def test_ws_abrupt_close_reaps_shell_and_frees_slot(tmp_path, monkeypatch):
+    spawned = []
+    real_spawn = terminal.spawn_shell
+
+    def recording_spawn(*args, **kwargs):
+        shell = real_spawn(*args, **kwargs)
+        spawned.append(shell)
+        return shell
+
+    monkeypatch.setattr(terminal, "spawn_shell", recording_spawn)
+    client = TestClient(make_app(fake_user(tmp_path)))
+    with client.websocket_connect("/ws/terminal", headers={"origin": ORIGIN}) as ws:
+        ws.send_json({"type": "input", "data": "echo ready-$((1+1))\n"})
+        ws_read_until(ws, b"ready-2")
+
+    assert_shell_reaped(spawned[0].pid, os.getuid())
 
 
 def test_ws_bad_origin_closes_4403(tmp_path):

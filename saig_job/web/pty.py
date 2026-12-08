@@ -149,12 +149,26 @@ class ShellProcess:
         self._closed = True
         self._loop.remove_reader(self._fd)
         self._disarm_writer()
-        self._signal_session(signal.SIGHUP)
-        await self._settle(CLOSE_GRACE_S)
+        await asyncio.shield(self._teardown())
+
+    async def _teardown(self) -> None:
+        try:
+            self._signal_session(signal.SIGHUP)
+            await self._settle(CLOSE_GRACE_S)
+            self._signal_session(signal.SIGKILL)
+            await self.wait()
+        finally:
+            self._reap_now()
+            os.close(self._fd)
+            _open_shells[self._uid] -= 1
+
+    def _reap_now(self) -> None:
+        if self._returncode is not None:
+            return
         self._signal_session(signal.SIGKILL)
-        await self.wait()
-        os.close(self._fd)
-        _open_shells[self._uid] -= 1
+        with suppress(ChildProcessError):
+            _, status = os.waitpid(self.pid, 0)
+            self._returncode = os.waitstatus_to_exitcode(status)
 
     def _on_readable(self) -> None:
         try:

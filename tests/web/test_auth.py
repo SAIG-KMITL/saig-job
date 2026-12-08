@@ -1,3 +1,4 @@
+import os
 import pwd
 from pathlib import Path
 
@@ -7,7 +8,7 @@ from fastapi.testclient import TestClient
 
 import saig_job.accounts.pam as pam
 import saig_job.web.auth as auth
-from saig_job.core.config import load_config
+from saig_job.core.config import MIB, load_config
 from saig_job.web.app import create_app
 from saig_job.web.auth import require_admin, current_session
 from saig_job.web.session import SessionStore
@@ -128,6 +129,31 @@ def test_rate_limit_blocks_even_correct_password(tmp_path, patched):
 
     assert reply.status_code == 429
     assert reply.json()["error"]["code"] == "rate_limited"
+
+
+def test_rate_limit_reply_has_retry_after_seconds(tmp_path, patched):
+    cfg = make_cfg(tmp_path, "web: {login_max_fails: 1, login_window_s: 300}\n")
+    client = TestClient(make_app(cfg), base_url=BASE_URL)
+    login(client, password="x")
+
+    reply = login(client)
+
+    assert reply.status_code == 429
+    assert 0 < int(reply.headers["retry-after"]) <= 300
+
+
+def test_login_and_me_return_account_config(cfg, patched):
+    client = TestClient(make_app(cfg), base_url=BASE_URL)
+    login_config = login(client).json()["config"]
+    me_config = client.get("/api/auth/me").json()["config"]
+
+    expected = {
+        "jobs_root": os.path.join(str(cfg.jobs_root), "alice"),
+        "upload_chunk_bytes": int(cfg.web.upload_chunk_mb * MIB),
+        "home": "/home/alice",
+    }
+    assert login_config == expected
+    assert me_config == expected
 
 
 def test_me_requires_session_then_returns_user(cfg, patched):

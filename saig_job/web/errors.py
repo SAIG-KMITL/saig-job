@@ -37,11 +37,12 @@ log = get_logger("web")
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, code: str, message: str):
+    def __init__(self, status: int, code: str, message: str, headers: dict[str, str] | None = None):
         super().__init__(message)
         self.status = status
         self.code = code
         self.message = message
+        self.headers = headers or {}
 
 # ============================
 # Helpers
@@ -60,8 +61,8 @@ def envelope(code: str, message: str) -> dict[str, Any]:
     return {"error": {"code": code, "message": message}}
 
 
-def json_error(status: int, code: str, message: str) -> JSONResponse:
-    return JSONResponse(envelope(code, message), status_code=status)
+def json_error(status: int, code: str, message: str, headers: dict[str, str] | None = None) -> JSONResponse:
+    return JSONResponse(envelope(code, message), status_code=status, headers=headers)
 
 
 def code_for_http_status(status: int) -> str:
@@ -75,7 +76,7 @@ def code_for_http_status(status: int) -> str:
 
 
 async def handle_api_error(_: Request, err: ApiError) -> JSONResponse:
-    return json_error(err.status, err.code, err.message)
+    return json_error(err.status, err.code, err.message, err.headers)
 
 
 async def handle_http_error(_: Request, err: StarletteHTTPException) -> JSONResponse:
