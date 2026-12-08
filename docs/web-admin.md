@@ -90,6 +90,7 @@ cd ui
 cp .env.example .env.local   # then set SAIG_API_URL
 bun install
 bun run dev                  # open http://localhost:5173
+bun run format               # Prettier; format:check in CI
 ```
 
 | Variable | What it does | Default |
