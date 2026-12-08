@@ -7,6 +7,8 @@
   import Topbar from './Topbar.svelte';
 
   let { full = false, children }: { full?: boolean; children: Snippet } = $props();
+
+  const narrow = $derived(route.current?.kind === 'match' && Boolean(route.current.route.meta.narrow));
 </script>
 
 <div class="shell" class:collapsed={ui.sidebarCollapsed}>
@@ -16,7 +18,7 @@
   {/if}
   <div class="panel">
     <Topbar />
-    <main class="content" class:full>
+    <main class="content" class:full class:narrow>
       {#key route.current}
         <div class="page" in:glide={{ token: '--t-med', y: 6 }}>
           {@render children()}
@@ -58,12 +60,14 @@
   .content {
     flex: 1;
     width: 100%;
-    max-width: 1200px;
     min-height: 0;
     overflow: auto;
   }
+  .content.narrow {
+    max-width: 860px;
+    margin-inline: auto;
+  }
   .content.full {
-    max-width: none;
     display: flex;
     flex-direction: column;
     overflow: hidden;
