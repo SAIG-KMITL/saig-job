@@ -17,6 +17,18 @@ def test_missing_web_block_uses_defaults(tmp_path):
     assert (web.bind, web.port, web.session_idle_s, web.session_max_s) == ("0.0.0.0", 8443, 3600, 43200)
     assert (web.login_max_fails, web.login_window_s, web.pam_service) == (5, 300, "login")
     assert web.tls_cert == Path("/etc/saig-job/tls/cert.pem")
+    assert (web.min_uid, web.deny_users) == (1000, ())
+
+
+def test_login_policy_keys_are_read(tmp_path):
+    web = load_config(write(tmp_path, "web: {min_uid: 500, deny_users: [bob]}\n")).web
+
+    assert (web.min_uid, web.deny_users) == (500, ("bob",))
+
+
+def test_min_uid_below_one_is_rejected(tmp_path):
+    with pytest.raises(ValueError):
+        load_config(write(tmp_path, "web: {min_uid: 0}\n"))
 
 
 def test_web_block_overrides_single_keys(tmp_path):
