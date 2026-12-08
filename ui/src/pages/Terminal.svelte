@@ -3,7 +3,14 @@
   import type { PageProps } from '$lib/types';
   import Button from '$lib/components/Button.svelte';
   import { toast } from '$lib/stores/toasts.svelte';
-  import { MAX_SESSIONS, terminals, type SessionStatus, type ShellSession, type StoreSnapshot } from '$lib/terminals';
+  import {
+    loadTerminalFont,
+    MAX_SESSIONS,
+    terminals,
+    type SessionStatus,
+    type ShellSession,
+    type StoreSnapshot,
+  } from '$lib/terminals';
   import TabStrip from './terminal/TabStrip.svelte';
 
   // ============================
@@ -50,7 +57,7 @@
   $effect(() => {
     const cwd = query.get(CWD_PARAM) ?? undefined;
     const hasShells = untrack(() => snap.sessions.length > 0);
-    if (cwd !== undefined || !hasShells) openShell(cwd);
+    if (cwd !== undefined || !hasShells) void loadTerminalFont().then(() => openShell(cwd));
   });
 
   $effect(() => {
@@ -109,7 +116,23 @@
     min-height: 0;
     padding: var(--sp-2) var(--sp-3);
   }
+  .body {
+    border-radius: var(--r-sm);
+  }
+  .body:focus-within {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
   .body :global(.term-host) {
     height: 100%;
+  }
+  .body :global(.xterm-helper-textarea) {
+    outline: none;
+    border: none;
+    background: transparent;
+  }
+  @font-face {
+    font-family: 'Symbols Nerd Font Mono';
+    src: url('/fonts/SymbolsNerdFontMono.woff2') format('woff2');
+    font-display: block;
   }
 </style>
