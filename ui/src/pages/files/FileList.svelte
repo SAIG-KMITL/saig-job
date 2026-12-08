@@ -1,0 +1,94 @@
+<script lang="ts">
+  import { EllipsisVertical } from 'lucide-svelte';
+  import IconButton from '$lib/components/IconButton.svelte';
+  import Table from '$lib/components/Table.svelte';
+  import type { Column } from '$lib/types';
+  import type { FileEntry } from '$lib/filesApi';
+  import { formatExact, formatRelative, formatSize } from './entries';
+  import { iconFor } from './icons';
+  import type { RowHandlers } from './rows';
+
+  // ============================
+  // Types
+  // ============================
+  interface Props {
+    rows: FileEntry[];
+    pathOf: (entry: FileEntry) => string;
+    selected: Set<string>;
+    dropTarget: string | null;
+    handlers: RowHandlers;
+  }
+
+  // ============================
+  // Config
+  // ============================
+  const COLUMNS: Column<FileEntry>[] = [
+    { key: 'name', label: 'Name' },
+    { key: 'size', label: 'Size', align: 'right' },
+    { key: 'modified', label: 'Modified' },
+    { key: 'mode', label: 'Perms' },
+    { key: 'actions', label: '' },
+  ];
+
+  // ============================
+  // State
+  // ============================
+  let { rows, pathOf, selected, dropTarget, handlers }: Props = $props();
+
+  // ============================
+  // Helpers
+  // ============================
+  function rowAttrs(entry: FileEntry): Record<string, unknown> {
+    const path = pathOf(entry);
+    return {
+      'aria-selected': selected.has(path),
+      'data-drop': dropTarget === path,
+      draggable: true,
+      ondragstart: (event: DragEvent) => handlers.dragStart(entry, event),
+      ondragover: (event: DragEvent) => handlers.dragOver(entry, event),
+      ondragleave: () => handlers.dragLeave(entry),
+      ondrop: (event: DragEvent) => handlers.drop(entry, event),
+      ondblclick: () => handlers.open(entry),
+      oncontextmenu: (event: MouseEvent) => {
+        event.preventDefault();
+        handlers.context(entry, event.clientX, event.clientY);
+      },
+    };
+  }
+
+  function openMore(event: MouseEvent, entry: FileEntry): void {
+    event.stopPropagation();
+    const button = event.currentTarget as HTMLElement;
+    handlers.more(entry, button.getBoundingClientRect());
+  }
+</script>
+
+<div class="files-list">
+  <Table columns={COLUMNS} {rows} rowKey={(row) => row.name} onrowclick={(row, event) => handlers.click(row, event)} {rowAttrs}>
+    {#snippet cell(row, key)}
+      {#if key === 'name'}
+        {@const Icon = iconFor(row)}
+        <span class="name"><Icon size={16} strokeWidth={1.75} aria-hidden="true" /><span class="label">{row.name}</span></span>
+      {:else if key === 'size'}
+        <span class="muted tnum">{row.type === 'dir' ? '—' : formatSize(row.size)}</span>
+      {:else if key === 'modified'}
+        <span class="muted" title={formatExact(row.mtime)}>{formatRelative(row.mtime, Date.now())}</span>
+      {:else if key === 'mode'}
+        <span class="mono muted">{row.mode}</span>
+      {:else}
+        <IconButton label="More actions for {row.name}" icon={EllipsisVertical} size={16} onclick={(event) => openMore(event, row)} />
+      {/if}
+    {/snippet}
+  </Table>
+</div>
+
+<style>
+  .files-list { min-height: 0; }
+  .files-list :global(tr[aria-selected='true']) { background: var(--accent-soft); }
+  .files-list :global(tr[data-drop='true']) { outline: 2px dashed var(--accent); outline-offset: -2px; }
+  .name { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+  .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .muted { color: var(--text-muted); }
+  .mono { font-family: var(--mono); font-size: var(--fs-xs); }
+  .tnum { font-variant-numeric: tabular-nums; }
+</style>
