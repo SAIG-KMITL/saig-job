@@ -25,6 +25,12 @@ def refuse_login() -> None:
 # ============================
 
 
+# Tests must not depend on whether the UI was built into saig_job/web/static.
+@pytest.fixture(autouse=True)
+def no_built_ui(tmp_path_factory, monkeypatch):
+    monkeypatch.setattr("saig_job.web.app.STATIC_DIR", tmp_path_factory.mktemp("no-ui") / "missing")
+
+
 @pytest.fixture
 def session_for() -> Callable[..., Session]:
     def build(name: str = "alice", *, is_admin: bool = False) -> Session:

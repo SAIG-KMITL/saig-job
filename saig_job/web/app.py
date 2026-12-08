@@ -100,6 +100,7 @@ def create_app(
     store: SessionStore | None = None,
     worker_factory: Callable | None = None,
     drop_privileges: bool = True,
+    static_dir: Path | None = None,
 ) -> FastAPI:
     workers: dict[str, UserWorker] = {}
     make_worker = worker_factory or default_worker_factory(cfg, drop_privileges)
@@ -151,7 +152,7 @@ def create_app(
     install_error_handlers(app)
     app.include_router(auth_router)
     add_security_headers(app)
-    mount_spa(app, STATIC_DIR)
+    mount_spa(app, static_dir or STATIC_DIR)
     return app
 
 
