@@ -32,7 +32,7 @@ export const CODE_TAG_TOKENS: { tag: Tag | readonly Tag[]; token: CodeToken }[] 
 // Dracula palette from https://draculatheme.com/spec, fixed in both app themes.
 const DRACULA = {
   background: '#282A36',
-  currentLine: '#6272A4',
+  currentLine: '#44475A',
   selection: '#44475A',
   foreground: '#F8F8F2',
   comment: '#6272A4',
