@@ -82,7 +82,7 @@
     onpointermove={onPointerMove}
     onpointerleave={onPointerLeave}
   >
-    {#each yLabels as value (value)}
+    {#each yLabels as value, index (index)}
       <line
         class="grid"
         x1={CHART_PAD.left}
