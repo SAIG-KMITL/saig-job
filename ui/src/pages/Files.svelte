@@ -14,12 +14,12 @@
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';
   import type { FileEntry } from '$lib/filesApi';
-  import { appConfig, currentUser } from '$lib/stores/session.svelte';
+  import { appConfig } from '$lib/stores/session.svelte';
   import { navigate } from '$lib/stores/route.svelte';
   import { toast } from '$lib/stores/toasts.svelte';
   import type { MenuItem, PageProps } from '$lib/types';
   import { actionForKey, type FileAction } from './files/keys';
-  import { FilesModel, jobsRootFor, errorText } from './files/model.svelte';
+  import { FilesModel, errorText } from './files/model.svelte';
   import { DRAG_MIME, decodeDragPaths, encodeDragPaths, isExternalDrag, isInternalDrag, pathFromHref } from './files/transfer';
   import { readDropped, treeFromFileList, type DroppedTree } from './files/dropEntries';
   import { submitHref, terminalHref } from './files/actions';
@@ -61,7 +61,7 @@
   // ============================
   let props: PageProps = $props();
   const config = appConfig();
-  const model = new FilesModel(config.home, jobsRootFor(config.jobs_root, currentUser()?.name ?? ''));
+  const model = new FilesModel(config.home, config.jobs_root);
   let mainPane = $state<HTMLElement | undefined>();
   let dropTarget = $state<string | null>(null);
   let overlay = $state(false);
