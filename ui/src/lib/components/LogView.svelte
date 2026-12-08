@@ -1,0 +1,140 @@
+<script lang="ts">
+  import { tick } from 'svelte';
+  import { ArrowDown, Download, WrapText } from 'lucide-svelte';
+  import { parseAnsi, splitMatches, stripAnsi } from '$lib/ansi';
+  import { downloadName, isNearBottom } from '$lib/logView';
+  import Button from './Button.svelte';
+  import Input from './Input.svelte';
+
+  interface Props {
+    text: string;
+    filename: string;
+    endText?: string;
+  }
+
+  let { text, filename, endText = '' }: Props = $props();
+
+  // ============================
+  // State
+  // ============================
+
+  let wrap = $state(false);
+  let query = $state('');
+  let follow = $state(true);
+  let root = $state<HTMLDivElement | undefined>();
+  let viewport = $state<HTMLDivElement | undefined>();
+
+  // ============================
+  // Helpers
+  // ============================
+
+  const rows = $derived(parseAnsi(text).map((line) => splitMatches(line, query)));
+  const matchCount = $derived(rows.reduce((sum, row) => sum + row.filter((piece) => piece.match).length, 0));
+
+  async function scrollToBottom(): Promise<void> {
+    await tick();
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
+  }
+
+  function onScroll(): void {
+    if (viewport) follow = isNearBottom(viewport);
+  }
+
+  function jumpToBottom(): void {
+    follow = true;
+    void scrollToBottom();
+  }
+
+  function download(): void {
+    const url = URL.createObjectURL(new Blob([stripAnsi(text)], { type: 'text/plain' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = downloadName(filename);
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function focusSearch(): void {
+    const input = root?.querySelector<HTMLInputElement>('input[type="search"]');
+    input?.focus();
+    input?.select();
+  }
+
+  function onKeydown(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+      event.preventDefault();
+      focusSearch();
+    }
+  }
+
+  // ============================
+  // Effects
+  // ============================
+
+  $effect(() => {
+    void text;
+    if (follow) void scrollToBottom();
+  });
+</script>
+
+<div class="log" bind:this={root} role="region" aria-label="Log output" tabindex="-1" onkeydown={onKeydown}>
+  <div class="toolbar">
+    <div class="search">
+      <Input type="search" placeholder="Find in log" bind:value={query} width="240px" mono />
+      {#if query !== ''}<span class="count">{matchCount} found</span>{/if}
+    </div>
+    <div class="actions">
+      <Button size="sm" variant={wrap ? 'primary' : 'secondary'} onclick={() => (wrap = !wrap)}>
+        <WrapText size={14} aria-hidden="true" /> Wrap
+      </Button>
+      <Button size="sm" onclick={download}>
+        <Download size={14} aria-hidden="true" /> Download
+      </Button>
+    </div>
+  </div>
+
+  <div class="viewport" bind:this={viewport} onscroll={onScroll}>
+    <div class="lines" class:wrap>
+      {#each rows as row, index (index)}
+        <div class="line">{#each row as piece, pieceIndex (pieceIndex)}<span class:hit={piece.match} style:color={piece.style.fg} style:background-color={piece.style.bg} class:bold={piece.style.bold} class:dim={piece.style.dim} class:italic={piece.style.italic} class:underline={piece.style.underline}>{piece.text}</span>{:else}&nbsp;{/each}</div>
+      {/each}
+      {#if endText !== ''}<div class="end">{endText}</div>{/if}
+    </div>
+  </div>
+
+  {#if !follow}
+    <button class="jump" onclick={jumpToBottom}><ArrowDown size={14} aria-hidden="true" /> Jump to bottom</button>
+  {/if}
+</div>
+
+<style>
+  .log {
+    position: relative; display: flex; flex-direction: column; min-height: 0; height: 100%;
+    background: var(--term-bg); border: 1px solid var(--border); border-radius: var(--r-md);
+  }
+  .log:focus-visible { box-shadow: var(--focus); }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border);
+  }
+  .search { display: flex; align-items: center; gap: var(--sp-2); }
+  .count { font-size: var(--fs-xs); color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .actions { display: flex; gap: var(--sp-2); }
+  .viewport { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-3) var(--sp-4); }
+  .lines { font-family: var(--mono); font-size: var(--fs-sm); line-height: var(--lh); color: ghostwhite; }
+  .line { white-space: pre; min-height: 1lh; }
+  .lines.wrap .line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .hit { background: var(--warn-soft); color: var(--warn); border-radius: 2px; }
+  .bold { font-weight: 600; }
+  .dim { opacity: 0.6; }
+  .italic { font-style: italic; }
+  .underline { text-decoration: underline; }
+  .end { margin-top: var(--sp-2); color: var(--text-muted); font-style: italic; }
+  .jump {
+    position: absolute; right: var(--sp-4); bottom: var(--sp-4);
+    display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); height: 30px;
+    border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-2); color: var(--text);
+    font-size: var(--fs-sm); box-shadow: var(--shadow);
+  }
+  .jump:focus-visible { box-shadow: var(--focus); }
+</style>
