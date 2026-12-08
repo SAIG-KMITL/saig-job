@@ -5,8 +5,9 @@ import secrets
 import threading
 import time
 from collections import deque
-from collections.abc import Callable, Hashable
-from dataclasses import dataclass
+from collections.abc import Callable, Hashable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 
 from saig_job.core.config import WebConfig
 
@@ -15,6 +16,7 @@ from saig_job.core.config import WebConfig
 # ============================
 
 TOKEN_BYTES = 32
+SESSION_ENDED_CLOSE_CODE = 4401
 
 # ============================
 # Types
@@ -36,6 +38,9 @@ class SessionUser:
         return cls(pw.pw_name, pw.pw_uid, pw.pw_gid, pw.pw_dir, pw.pw_shell, is_admin, pw)
 
 
+Closer = Callable[[], None]
+
+
 @dataclass
 class Session:
     id: str
@@ -43,6 +48,24 @@ class Session:
     user: SessionUser
     created: float
     last_seen: float
+    closers: set[Closer] = field(default_factory=set)
+    lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
+
+    def add_closer(self, closer: Closer) -> Callable[[], None]:
+        with self.lock:
+            self.closers.add(closer)
+        return lambda: self._discard_closer(closer)
+
+    def close_all(self) -> None:
+        with self.lock:
+            closers = list(self.closers)
+            self.closers.clear()
+        for closer in closers:
+            closer()
+
+    def _discard_closer(self, closer: Closer) -> None:
+        with self.lock:
+            self.closers.discard(closer)
 
 
 Clock = Callable[[], float]
@@ -59,6 +82,15 @@ def new_token() -> str:
 
 def _noop(_: Session) -> None:
     return None
+
+
+@contextmanager
+def registered_closer(session: Session, closer: Closer) -> Iterator[None]:
+    remove = session.add_closer(closer)
+    try:
+        yield
+    finally:
+        remove()
 
 
 # ============================
@@ -98,14 +130,14 @@ class SessionStore:
                 session.last_seen = now
                 return session
             del self._items[session_id]
-        self.on_close(session)
+        self._end(session)
         return None
 
     def drop(self, session_id: str) -> None:
         with self._lock:
             session = self._items.pop(session_id, None)
         if session is not None:
-            self.on_close(session)
+            self._end(session)
 
     def sweep(self) -> int:
         now = self._clock()
@@ -114,8 +146,12 @@ class SessionStore:
             for session in expired:
                 del self._items[session.id]
         for session in expired:
-            self.on_close(session)
+            self._end(session)
         return len(expired)
+
+    def _end(self, session: Session) -> None:
+        session.close_all()
+        self.on_close(session)
 
     def _expired(self, session: Session, now: float) -> bool:
         return now - session.last_seen > self._idle_s or now - session.created > self._max_s

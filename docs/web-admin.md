@@ -32,6 +32,10 @@ web:
 
 After you change the file, restart the service: `sudo systemctl restart saig-jobw`.
 
+## Security
+
+Logging out or session expiry closes that user's terminals and log streams.
+
 ## TLS certificate
 
 The browser connects over HTTPS. The installer makes a self-signed certificate for the server's name and IP addresses, if the files at `tls_cert` and `tls_key` do not exist. It never overwrites a certificate that is already there.

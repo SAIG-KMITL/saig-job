@@ -158,3 +158,32 @@ def test_retry_after_counts_down_until_oldest_failure_expires():
     now[0] = 300.0
     assert limiter.retry_after("key") == 0.0
     assert not limiter.blocked("key")
+
+
+def test_closers_run_once_on_drop_expiry_and_sweep():
+    clock = FakeClock()
+    store = SessionStore(web_cfg(session_idle_s=60), clock=clock)
+    calls = []
+    dropped = store.create(fake_pw("alice"), is_admin=False)
+    expired = store.create(fake_pw("bob"), is_admin=False)
+    dropped.add_closer(lambda: calls.append("drop"))
+    expired.add_closer(lambda: calls.append("expire"))
+
+    store.drop(dropped.id)
+    clock.advance(61)
+    store.sweep()
+    store.drop(dropped.id)
+
+    assert calls == ["drop", "expire"]
+
+
+def test_removed_closer_does_not_run():
+    store = SessionStore(web_cfg())
+    session = store.create(fake_pw("alice"), is_admin=False)
+    calls = []
+    remove = session.add_closer(lambda: calls.append("closed"))
+
+    remove()
+    store.drop(session.id)
+
+    assert calls == []

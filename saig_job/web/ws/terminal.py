@@ -1,13 +1,17 @@
 import asyncio
 import json
+from collections.abc import Callable, Coroutine
+from contextlib import suppress
+from functools import partial
 from typing import Any
 
-from fastapi import APIRouter, Depends, WebSocket
+from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 
 from saig_job.core.log import get_logger
 from saig_job.web.auth import current_session
 from saig_job.web.pty import ShellLimitError, ShellProcess, spawn_shell
 from saig_job.web.security import same_origin
+from saig_job.web.session import registered_closer
 
 # ============================
 # Config
@@ -46,6 +50,19 @@ def parse_message(text: str) -> dict[str, Any] | None:
     except json.JSONDecodeError:
         return None
     return message if isinstance(message, dict) else None
+
+
+def end_on_loop(loop: asyncio.AbstractEventLoop, end: Callable[[], Coroutine[Any, Any, None]]) -> Callable[[], None]:
+    def close_now() -> None:
+        asyncio.run_coroutine_threadsafe(end(), loop)
+
+    return close_now
+
+
+async def end_terminal(websocket: WebSocket, shell: ShellProcess) -> None:
+    await shell.close()
+    with suppress(RuntimeError, WebSocketDisconnect):
+        await websocket.close(CLOSE_UNAUTHENTICATED)
 
 
 def apply_client_message(shell: ShellProcess, message: dict[str, Any] | None) -> None:
@@ -122,7 +139,9 @@ async def terminal_socket(
         await websocket.close(CLOSE_TRY_LATER, reason=str(exc))
         return
     logger.info("shell opened pid=%d user=%s", shell.pid, session.user.name)
+    close_on_session_end = end_on_loop(asyncio.get_running_loop(), partial(end_terminal, websocket, shell))
     try:
-        await run_session(websocket, shell)
+        with registered_closer(session, close_on_session_end):
+            await run_session(websocket, shell)
     finally:
         await shell.close()

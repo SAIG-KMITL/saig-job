@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { logout } from './auth';
+import { clearSession, setSession } from './stores/session.svelte';
 import type { WsHandlers, WsHandle } from './ws';
 import {
   CLOSE_FORBIDDEN,
@@ -190,5 +192,42 @@ describe('terminal store', () => {
     store.add();
 
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('session end', () => {
+  it('closes every terminal and its socket when the session is cleared', () => {
+    const { deps, sockets } = fakeDeps();
+    const store = createTerminalStore(deps);
+    store.add();
+    store.add();
+
+    clearSession();
+
+    expect(store.snapshot().sessions).toEqual([]);
+    expect(store.snapshot().activeId).toBeNull();
+    sockets.forEach(({ handle }) => expect(handle.close).toHaveBeenCalled());
+  });
+
+  it('logout empties the terminal store and closes its sockets', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 200 })),
+    );
+    setSession({
+      user: { name: 'alice', uid: 1000, home: '/home/alice', is_admin: false },
+      csrf: 'token',
+      config: {},
+    } as never);
+    const { deps, sockets } = fakeDeps();
+    const store = createTerminalStore(deps);
+    store.add();
+    store.add();
+
+    await logout();
+
+    expect(store.snapshot().sessions).toEqual([]);
+    sockets.forEach(({ handle }) => expect(handle.close).toHaveBeenCalled());
+    vi.unstubAllGlobals();
   });
 });

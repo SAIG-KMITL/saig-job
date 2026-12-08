@@ -6,8 +6,16 @@ export function setSession(me: Me): void {
   session.me = me;
 }
 
+const clearListeners = new Set<() => void>();
+
+export function onSessionClear(listener: () => void): () => void {
+  clearListeners.add(listener);
+  return () => clearListeners.delete(listener);
+}
+
 export function clearSession(): void {
   session.me = null;
+  clearListeners.forEach((listener) => listener());
 }
 
 export function currentUser(): SessionUser | null {

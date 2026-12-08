@@ -3,6 +3,7 @@ import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 import { handleUnauthorized } from './api';
+import { onSessionClear } from './stores/session.svelte';
 import { toast } from './stores/toasts.svelte';
 import type { ToastKind } from './types';
 import { openWs, type WsHandle, type WsHandlers } from './ws';
@@ -85,6 +86,7 @@ export interface TerminalStore {
   rename: (id: number, title: string) => void;
   activate: (id: number) => void;
   setFontSize: (size: number) => void;
+  closeAll: () => void;
 }
 
 interface Link {
@@ -347,6 +349,12 @@ export function createTerminalStore(deps: StoreDeps): TerminalStore {
     emit();
   };
 
+  const closeAll = (): void => {
+    [...links.keys()].forEach((id) => remove(id));
+  };
+
+  onSessionClear(closeAll);
+
   return {
     subscribe: (listener) => {
       listeners.add(listener);
@@ -359,6 +367,7 @@ export function createTerminalStore(deps: StoreDeps): TerminalStore {
     rename,
     activate,
     setFontSize,
+    closeAll,
   };
 }
 
