@@ -93,7 +93,7 @@ Pressing **Ctrl+C** only stops watching. The job keeps running.
 saig-job status      # is it done?
 ```
 
-When the status is `done`, your results are the files your notebook saved in the project folder, plus the log (`saig-job logs 6` or `~/saig-job-6.log`). To copy them to your computer, see [copy-files](copy-files.md#1-scp-or-rsync-copy-straight-over). All outputs are inside.
+When the status is `done`, your results are the files your notebook saved in the project folder, plus the log (`saig-job logs 6` or `~/saig-job-6.log`). To copy them to your computer, see [copy-files](copy-files.md). All outputs are inside.
 
 If the status is `failed`, run `saig-job logs 6` to see the error. The error shows the line that broke. Also see [Common problems](troubleshooting.md).
 

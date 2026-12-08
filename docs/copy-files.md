@@ -2,17 +2,25 @@
 
 Back to [README](../README.md). Part of [Getting started](getting-started.md).
 
-You usually write the notebook on your own computer, then run it on the server. Here are three ways to move files there. Pick one.
+You usually write the notebook on your own computer, then run it on the server. There are several ways to move files there.
+
+> [!NOTE]
+> You only need **one** of these. Pick the one that fits, skip the rest.
 
 | Way | Best for | Needs |
 |---|---|---|
-| [scp / rsync](#1-scp-or-rsync-copy-straight-over) | Quick copy of your own files | Nothing extra |
-| [GitHub](#2-github-push-then-pull) | Code you change often | A GitHub repo |
-| [Kaggle](#3-kaggle-download-datasets) | Big datasets from Kaggle | A Kaggle account and API key |
+| [Web UI](#web-ui-drag-and-drop) | The easiest: drag files into the browser | A browser |
+| [scp / rsync](#scp-or-rsync-copy-straight-over) | Quick copy from a terminal | Nothing extra |
+| [GitHub](#github-push-then-pull) | Code you change often | A GitHub repo |
+| [Kaggle](#kaggle-download-datasets) | Big datasets from Kaggle | A Kaggle account and API key |
 
 Put everything inside a folder in your home folder, for example `~/my-project`. Jobs can only run from there.
 
-## 1. scp or rsync: copy straight over
+## Web UI: drag and drop
+
+Open **Files** in the web UI, go to your project folder, and drag files or whole folders from your computer onto the list. To get results back, right-click a file or folder and choose **Download** (folders come as a zip). See [web-ui](web-ui.md#files).
+
+## scp or rsync: copy straight over
 
 Run these **on your own computer**, not on the server.
 
@@ -46,7 +54,7 @@ scp -r your-user@server:~/my-project/results .
 > [!TIP]
 > VS Code users: the "Remote - SSH" extension lets you open the server folder directly and drag files in.
 
-## 2. GitHub: push, then pull
+## GitHub: push, then pull
 
 Good when you edit code often. On **your computer**:
 
@@ -73,7 +81,7 @@ git pull
 > [!NOTE]
 > Don't put big datasets or model files in git. Use scp or Kaggle for those. A private repo needs a login on the server: a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) or an SSH key.
 
-## 3. Kaggle: download datasets
+## Kaggle: download datasets
 
 Downloading straight to the server is much faster than downloading to your laptop and copying it up.
 
