@@ -3,6 +3,7 @@ import type { JobStatus, JobSummary, ToastKind } from '../types';
 import { toast } from './toasts.svelte';
 
 export const JOB_POLL_MS = 10000;
+export const OWN_JOBS_PATH = '/jobs';
 const TERMINAL: ReadonlySet<JobStatus> = new Set(['done', 'failed', 'cancelled', 'killed', 'timeout']);
 const ERROR_STATUSES: ReadonlySet<JobStatus> = new Set(['failed', 'killed', 'timeout']);
 
@@ -51,7 +52,7 @@ export function watchJobs(intervalMs: number = JOB_POLL_MS): () => void {
   let seeded = false;
 
   const poll = async (): Promise<void> => {
-    const reply = await api<{ jobs: JobSummary[] }>('GET', '/jobs?all=1').catch(() => null);
+    const reply = await api<{ jobs: JobSummary[] }>('GET', OWN_JOBS_PATH).catch(() => null);
     if (!reply) return;
     if (seeded) newlyFinished(seen, reply.jobs).forEach(notifyJobFinished);
     reply.jobs.forEach((job) => seen.set(job.id, job.status));
