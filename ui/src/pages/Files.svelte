@@ -53,6 +53,7 @@
   let props: PageProps = $props();
   const config = appConfig();
   const model = new FilesModel(config.home, jobsRootFor(config.jobs_root, currentUser()?.name ?? ''));
+  let mainPane = $state<HTMLElement | undefined>();
   let dropTarget = $state<string | null>(null);
   let overlay = $state(false);
   let menu = $state<MenuState | null>(null);
@@ -285,7 +286,7 @@
   };
 
   function onKeydown(event: KeyboardEvent): void {
-    if (isTyping(event.target)) return;
+    if (isTyping(event.target) || !mainPane?.contains(document.activeElement)) return;
     const action = actionForKey({ key: event.key, ctrl: event.ctrlKey || event.metaKey, shift: event.shiftKey });
     if (action === null) return;
     event.preventDefault();
@@ -302,10 +303,12 @@
   });
 </script>
 
+<svelte:window onkeydown={onKeydown} />
+
 <div class="files" class:split={model.tabs.length > 0}>
   <FilesSidebar {model} />
 
-  <section class="main" aria-label="Files" tabindex="0" onkeydown={onKeydown} ondragenter={onPaneDragEnter} ondragleave={onPaneDragLeave} ondragover={onPaneDragOver} ondrop={onPaneDrop}>
+  <section class="main" aria-label="Files" bind:this={mainPane} ondragenter={onPaneDragEnter} ondragleave={onPaneDragLeave} ondragover={onPaneDragOver} ondrop={onPaneDrop}>
     <FilesToolbar {model} onupload={openPicker} ondragover={onCrumbOver} ondrop={onCrumbDrop} />
 
     <div class="content" role="presentation" onclick={onContentClick}>

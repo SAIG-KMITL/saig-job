@@ -61,6 +61,7 @@
   }
 
   function onKeydown(event: KeyboardEvent): void {
+    if (!root?.contains(document.activeElement)) return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
       event.preventDefault();
       focusSearch();
@@ -77,7 +78,9 @@
   });
 </script>
 
-<div class="log" bind:this={root} role="region" aria-label="Log output" tabindex="-1" onkeydown={onKeydown}>
+<svelte:window onkeydown={onKeydown} />
+
+<div class="log" bind:this={root} role="region" aria-label="Log output" tabindex="-1">
   <div class="toolbar">
     <div class="search">
       <Input type="search" placeholder="Find in log" bind:value={query} width="240px" mono />

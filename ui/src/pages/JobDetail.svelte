@@ -55,7 +55,7 @@
 
   let { params, query }: PageProps = $props();
   const jobId = $derived(Number(params.id));
-  let tab = $state(query.get('tab') ?? DEFAULT_TAB);
+  let tab = $state(untrack(() => query.get('tab') ?? DEFAULT_TAB));
   let job = $state<JobRow | null>(null);
   let notFound = $state(false);
   let nowS = $state(Date.now() / 1000);

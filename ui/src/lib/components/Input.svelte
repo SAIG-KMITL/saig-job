@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { focusOnMount } from '$lib/focus';
   interface Props {
     value?: string;
     id?: string;
@@ -37,7 +38,7 @@
   {autocomplete}
   {disabled}
   aria-invalid={invalid}
-  autofocus={autofocus}
+  use:focusOnMount={autofocus}
   bind:value
 />
 
