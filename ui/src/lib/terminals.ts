@@ -18,6 +18,8 @@ export const DEFAULT_FONT_SIZE = 14;
 export const MIN_FONT_SIZE = 10;
 export const MAX_FONT_SIZE = 24;
 export const FONT_SIZE_KEY = 'saig.terminal.fontSize';
+export const NERD_FONT_FAMILY = 'Symbols Nerd Font Mono';
+export const FONT_LOAD_TIMEOUT_MS = 2000;
 export const TERMINAL_PATH = '/ws/terminal';
 export const CLOSE_UNAUTHORIZED = 4401;
 export const CLOSE_FORBIDDEN = 4403;
@@ -121,6 +123,16 @@ function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+export function terminalFontFamily(): string {
+  return `${cssVar('--mono')}, "${NERD_FONT_FAMILY}"`;
+}
+
+export async function loadTerminalFont(): Promise<void> {
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, FONT_LOAD_TIMEOUT_MS));
+  const load = document.fonts.load(`14px "${NERD_FONT_FAMILY}"`).then(() => undefined);
+  await Promise.race([load, timeout]);
+}
+
 const ANSI_THEME_KEYS = [
   'black',
   'red',
@@ -146,7 +158,7 @@ function ansiTheme(): Record<string, string> {
 
 export function createXtermView(fontSize: number): TermView {
   const term = new Terminal({
-    fontFamily: cssVar('--mono'),
+    fontFamily: terminalFontFamily(),
     fontSize,
     scrollback: SCROLLBACK_LINES,
     cursorBlink: true,
