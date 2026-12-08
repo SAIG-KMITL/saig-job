@@ -100,6 +100,7 @@ export interface UserLimits {
 export interface LimitsReply {
   limits: UserLimits;
   used: { queued: number; running: number };
+}
 
 export type FileEntryType = 'file' | 'dir' | 'link';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { WsHandlers, WsHandle } from './ws';
+import type { WsHandlers, WsHandle } from './ws';
 import {
   CLOSE_FORBIDDEN,
   CLOSE_TOO_MANY,
