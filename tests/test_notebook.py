@@ -7,11 +7,12 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-import saig_job.cli as cli
 import saig_job.accounts.users as users
 import saig_job.daemon.service as daemon_service
 import saig_job.jobs.spec as job_spec
 from saig_job.core.config import JobDefaults, UserLimits
+from saig_job.cli import commands as cli_commands
+from saig_job.cli import format as cli_format
 from saig_job.jobs.notebook import NOTEBOOK_SUFFIX, RUN_SCRIPT, SCRIPT_NAME, notebook_command
 from saig_job.jobs.spec import SpecError, normalize_spec
 from saig_job.runtime.runner import build_run_command
@@ -138,22 +139,22 @@ def test_run_script_installs_requirements_and_nbconvert():
 
 
 def test_job_template_is_notebook_first_and_valid_yaml():
-    data = yaml.safe_load(cli.JOB_TEMPLATE)
+    data = yaml.safe_load(cli_commands.JOB_TEMPLATE)
     assert data["notebook"] == NOTEBOOK
     assert data["vram"] == 4
     assert "command" not in data
-    assert NOTEBOOK_SUFFIX in cli.JOB_TEMPLATE
+    assert NOTEBOOK_SUFFIX in cli_commands.JOB_TEMPLATE
 
 
 def test_plan_lines_show_notebook_and_requirements_note(tmp_path):
     spec = {"vram": 4, "cpus": 1, "mem_gb": 8, "timeout_s": 3600, "workdir": str(tmp_path), "notebook": NOTEBOOK}
-    lines = cli._plan_lines(spec, "/home/x", [])
+    lines = cli_format.plan_lines(spec, "/home/x", [])
     assert any("Notebook:" in line and NOTEBOOK in line and "installed first" not in line for line in lines)
     (tmp_path / "requirements.txt").write_text("numpy\n")
-    lines = cli._plan_lines(spec, "/home/x", [])
+    lines = cli_format.plan_lines(spec, "/home/x", [])
     assert any("packages from requirements.txt installed first" in line for line in lines)
 
 
 def test_plan_lines_skip_notebook_line_for_commands(tmp_path):
     spec = {"vram": 4, "cpus": 1, "mem_gb": 8, "timeout_s": 3600, "workdir": str(tmp_path), "command": "echo hi"}
-    assert not any("Notebook:" in line for line in cli._plan_lines(spec, "/home/x", []))
+    assert not any("Notebook:" in line for line in cli_format.plan_lines(spec, "/home/x", []))

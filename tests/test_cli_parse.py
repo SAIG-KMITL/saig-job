@@ -2,7 +2,15 @@ import argparse
 
 import pytest
 
-from saig_job.cli import CliError, build_run_spec, parse_args
+from saig_job.cli import client, commands
+from saig_job.cli import main as cli_main
+from saig_job.cli.client import CliError
+from saig_job.cli.parser import build_run_spec, parse_args
+
+
+def patch_send(monkeypatch, fake):
+    monkeypatch.setattr(client, "send", fake)
+    monkeypatch.setattr(commands, "send", fake)
 
 
 def test_run_builds_spec_with_only_command_and_vram():
@@ -63,7 +71,8 @@ def test_status_takes_no_command():
 
 
 def test_no_arguments_prints_guide(capsys):
-    from saig_job.cli import GUIDE, main
+    from saig_job.cli.commands import GUIDE
+    from saig_job.cli.main import main
 
     assert main([]) == 0
     assert capsys.readouterr().out == GUIDE
@@ -106,19 +115,17 @@ SUBMIT_OUTPUT = (
 def test_submit_prints_job_summary_home_folder_and_follow_line(capsys, monkeypatch):
     from types import SimpleNamespace
 
-    from saig_job import cli
+    patch_send(monkeypatch, lambda cfg, request: SUBMIT_REPLY)
 
-    monkeypatch.setattr(cli, "send", lambda cfg, request: SUBMIT_REPLY)
-
-    assert cli._submit(SimpleNamespace(), {"command": "echo hi", "vram": 4}, follow=False) == 0
+    assert commands._submit(SimpleNamespace(), {"command": "echo hi", "vram": 4}, follow=False) == 0
 
     assert capsys.readouterr().out == SUBMIT_OUTPUT
 
 
 def test_submit_output_has_no_log_lines():
-    from saig_job.cli import _submit_lines
+    from saig_job.cli.format import submit_lines
 
-    assert not any("Log file" in line or "Follow it" in line for line in _submit_lines(SUBMIT_REPLY))
+    assert not any("Log file" in line or "Follow it" in line for line in submit_lines(SUBMIT_REPLY))
 
 
 def test_queue_command_parses_without_args():
@@ -128,17 +135,17 @@ def test_queue_command_parses_without_args():
 
 
 def test_queue_table_shows_owner_and_empty_text(capsys):
-    from saig_job.cli import NO_QUEUE_TEXT, _print_table
+    from saig_job.cli.format import NO_QUEUE_TEXT, print_table
 
-    _print_table([], show_owner=True, empty_text=NO_QUEUE_TEXT)
+    print_table([], show_owner=True, empty_text=NO_QUEUE_TEXT)
 
     assert capsys.readouterr().out == "Nothing is queued or running.\n"
 
 
 def test_submit_without_mounts_has_no_extra_folder_line():
-    from saig_job.cli import _submit_lines
+    from saig_job.cli.format import submit_lines
 
-    lines = _submit_lines({**SUBMIT_REPLY, "mounts": []})
+    lines = submit_lines({**SUBMIT_REPLY, "mounts": []})
 
     assert not any(line.startswith("Extra folder") for line in lines)
 
@@ -155,7 +162,7 @@ def test_submit_without_mounts_has_no_extra_folder_line():
     ],
 )
 def test_format_duration(seconds, text):
-    from saig_job.cli import format_duration
+    from saig_job.core.config import format_duration
 
     assert format_duration(seconds) == text
 
@@ -163,12 +170,10 @@ def test_format_duration(seconds, text):
 def test_logs_prints_log_file_header_to_stderr_and_data_to_stdout(capsys, monkeypatch):
     from types import SimpleNamespace
 
-    from saig_job import cli
-
     pages = [{"ok": True, "data": "hello\n", "offset": 6, "status": "done", "log_path": "/home/x/saig-job-6.log"}]
-    monkeypatch.setattr(cli, "send", lambda cfg, request: pages.pop(0))
+    patch_send(monkeypatch, lambda cfg, request: pages.pop(0))
 
-    assert cli.cmd_logs(SimpleNamespace(), SimpleNamespace(id=6, follow=False), []) == 0
+    assert commands.cmd_logs(SimpleNamespace(), SimpleNamespace(id=6, follow=False), []) == 0
 
     captured = capsys.readouterr()
     assert captured.out == "hello\n"
@@ -176,21 +181,21 @@ def test_logs_prints_log_file_header_to_stderr_and_data_to_stdout(capsys, monkey
 
 
 def test_status_with_no_jobs_says_how_to_start(capsys):
-    from saig_job.cli import _print_table
+    from saig_job.cli.format import print_table
 
-    _print_table([])
+    print_table([])
 
     assert capsys.readouterr().out == "No jobs yet. Start one with: saig-job run --vram 4 -- <command>\n"
 
 
 def test_status_table_has_time_and_exit_and_no_owner(capsys):
-    from saig_job.cli import _print_table
+    from saig_job.cli.format import print_table
 
     rows = [
         {"id": 6, "status": "running", "owner": "alice", "vram": 4, "name": "train", "started_at": 1000.0},
         {"id": 5, "status": "done", "owner": "bob", "vram": 2, "name": "eval", "started_at": 0.0, "finished_at": 90.0, "exit_code": 0},
     ]
-    _print_table(rows, now=1060.0)
+    print_table(rows, now=1060.0)
 
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].split() == ["ID", "STATUS", "NAME", "VRAM", "(GB)", "TIME", "EXIT"]
@@ -199,9 +204,9 @@ def test_status_table_has_time_and_exit_and_no_owner(capsys):
 
 
 def test_status_table_shows_owner_with_all(capsys):
-    from saig_job.cli import _print_table
+    from saig_job.cli.format import print_table
 
-    _print_table([{"id": 6, "status": "queued", "owner": "alice", "vram": 4, "name": "train"}], show_owner=True, now=0.0)
+    print_table([{"id": 6, "status": "queued", "owner": "alice", "vram": 4, "name": "train"}], show_owner=True, now=0.0)
 
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].split() == ["ID", "STATUS", "OWNER", "NAME", "VRAM", "(GB)", "TIME", "EXIT"]
@@ -223,34 +228,28 @@ def test_logs_id_is_optional():
 def test_logs_without_id_and_no_jobs_says_how_to_start(monkeypatch):
     from types import SimpleNamespace
 
-    from saig_job import cli
-
-    monkeypatch.setattr(cli, "send", lambda cfg, request: {"ok": True, "jobs": []})
+    patch_send(monkeypatch, lambda cfg, request: {"ok": True, "jobs": []})
 
     with pytest.raises(CliError, match="No jobs yet. Start one with: saig-job run --vram 4 -- <command>"):
-        cli.cmd_logs(SimpleNamespace(), SimpleNamespace(id=None, follow=False), [])
+        commands.cmd_logs(SimpleNamespace(), SimpleNamespace(id=None, follow=False), [])
 
 
 def test_logs_without_id_uses_newest_job(capsys, monkeypatch):
     from types import SimpleNamespace
-
-    from saig_job import cli
 
     def fake_send(cfg, request):
         if request["op"] == "status":
             return {"ok": True, "jobs": [{"id": 3}, {"id": 9}, {"id": 7}]}
         return {"ok": True, "data": "last\n", "offset": 5, "status": "done", "log_path": "/home/x/saig-job-9.log"}
 
-    monkeypatch.setattr(cli, "send", fake_send)
+    patch_send(monkeypatch, fake_send)
 
-    assert cli.cmd_logs(SimpleNamespace(), SimpleNamespace(id=None, follow=False), []) == 0
+    assert commands.cmd_logs(SimpleNamespace(), SimpleNamespace(id=None, follow=False), []) == 0
     assert capsys.readouterr().out == "last\n"
 
 
 def test_follow_prints_final_line_and_returns_job_exit_code(capsys, monkeypatch):
     from types import SimpleNamespace
-
-    from saig_job import cli
 
     pages = [
         {"ok": True, "data": "boom\n", "offset": 5, "status": "failed", "log_path": "/home/x/saig-job-6.log"},
@@ -265,9 +264,9 @@ def test_follow_prints_final_line_and_returns_job_exit_code(capsys, monkeypatch)
             }
         return pages.pop(0)
 
-    monkeypatch.setattr(cli, "send", fake_send)
+    patch_send(monkeypatch, fake_send)
 
-    assert cli._follow_and_report(SimpleNamespace(), 6) == 3
+    assert commands._follow_and_report(SimpleNamespace(), 6) == 3
 
     captured = capsys.readouterr()
     assert captured.out == "boom\n"
@@ -277,30 +276,26 @@ def test_follow_prints_final_line_and_returns_job_exit_code(capsys, monkeypatch)
 def test_follow_final_line_uses_dashes_when_fields_missing(capsys, monkeypatch):
     from types import SimpleNamespace
 
-    from saig_job import cli
-
     def fake_send(cfg, request):
         if request["op"] == "status":
             return {"ok": True, "jobs": [{"id": 6, "status": "killed"}]}
         return {"ok": True, "data": "", "offset": 0, "status": "killed", "log_path": "/x"}
 
-    monkeypatch.setattr(cli, "send", fake_send)
+    patch_send(monkeypatch, fake_send)
 
-    assert cli._follow_and_report(SimpleNamespace(), 6) == 1
+    assert commands._follow_and_report(SimpleNamespace(), 6) == 1
     assert capsys.readouterr().err.splitlines()[-1] == "Job 6 killed, exit -, took -"
 
 
 def test_ctrl_c_while_following_returns_130_and_says_job_keeps_running(capsys, monkeypatch):
     from types import SimpleNamespace
 
-    from saig_job import cli
-
     def fake_send(cfg, request):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli, "send", fake_send)
+    patch_send(monkeypatch, fake_send)
 
-    assert cli._follow_and_report(SimpleNamespace(), 6) == 130
+    assert commands._follow_and_report(SimpleNamespace(), 6) == 130
     assert capsys.readouterr().err.splitlines()[-1] == (
         "Stopped following. Job 6 keeps running. Cancel it with: saig-job cancel 6"
     )
@@ -308,8 +303,6 @@ def test_ctrl_c_while_following_returns_130_and_says_job_keeps_running(capsys, m
 
 def test_gpu_prints_summary_and_bar(capsys, monkeypatch):
     from types import SimpleNamespace
-
-    from saig_job import cli
 
     reply = {
         "ok": True,
@@ -322,9 +315,9 @@ def test_gpu_prints_summary_and_bar(capsys, monkeypatch):
         "my_running": 1,
         "my_queued": 1,
     }
-    monkeypatch.setattr(cli, "send", lambda cfg, request: reply)
+    patch_send(monkeypatch, lambda cfg, request: reply)
 
-    assert cli.cmd_gpu(SimpleNamespace(), SimpleNamespace(), []) == 0
+    assert commands.cmd_gpu(SimpleNamespace(), SimpleNamespace(), []) == 0
 
     assert capsys.readouterr().out == (
         "GPU:            32 GB card, 1 GB kept back\n"
@@ -336,7 +329,7 @@ def test_gpu_prints_summary_and_bar(capsys, monkeypatch):
 
 
 def test_missing_config_error_is_one_line_with_next_step(capsys, tmp_path):
-    from saig_job.cli import main
+    from saig_job.cli.main import main
 
     assert main(["--config", str(tmp_path / "nope.yaml"), "status"]) == 1
 
@@ -349,8 +342,6 @@ def test_missing_config_error_is_one_line_with_next_step(capsys, tmp_path):
 def test_check_prints_plain_summary(capsys, monkeypatch, tmp_path):
     from types import SimpleNamespace
 
-    from saig_job import cli
-
     job_file = tmp_path / "job.yaml"
     job_file.write_text("command: echo hi\nvram: 4\n")
     spec = {
@@ -362,12 +353,12 @@ def test_check_prints_plain_summary(capsys, monkeypatch, tmp_path):
         "workdir": "/home/saigtest/gputest",
         "mounts": ["datasets:/data:ro"],
     }
-    monkeypatch.setattr(cli, "normalize_spec", lambda *args: spec)
-    monkeypatch.setattr(cli, "resolve_mounts", lambda user, mounts, cfg: ["/srv/datasets:/data:ro"])
-    monkeypatch.setattr(cli, "user_home", lambda user: "/home/saigtest")
-    monkeypatch.setattr(cli, "_current_user", lambda: "saigtest")
+    monkeypatch.setattr(commands, "normalize_spec", lambda *args: spec)
+    monkeypatch.setattr(commands, "resolve_mounts", lambda user, mounts, cfg: ["/srv/datasets:/data:ro"])
+    monkeypatch.setattr(commands, "user_home", lambda user: "/home/saigtest")
+    monkeypatch.setattr(commands, "current_user", lambda: "saigtest")
 
-    assert cli.cmd_check(None, SimpleNamespace(file=str(job_file)), []) == 0
+    assert commands.cmd_check(None, SimpleNamespace(file=str(job_file)), []) == 0
 
     assert capsys.readouterr().out == (
         "Job file is OK. It would run like this:\n"
@@ -381,13 +372,11 @@ def test_check_prints_plain_summary(capsys, monkeypatch, tmp_path):
 
 
 def test_ctrl_c_exits_quietly_with_130(capsys, monkeypatch):
-    from saig_job import cli
-
     def interrupted(cfg, args, tail):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(cli, "_load_config", lambda path: None)
-    monkeypatch.setitem(cli.COMMANDS, "status", interrupted)
+    monkeypatch.setattr(cli_main, "_load_config", lambda path: None)
+    monkeypatch.setitem(commands.COMMANDS, "status", interrupted)
 
-    assert cli.main(["status"]) == 130
+    assert cli_main.main(["status"]) == 130
     assert "Traceback" not in capsys.readouterr().err
