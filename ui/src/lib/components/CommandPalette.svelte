@@ -2,6 +2,7 @@
   import { api } from '$lib/api';
   import { buildItems, type PaletteItem } from '$lib/palette';
   import { EXIT_MS, glide } from './motion';
+  import { fade } from 'svelte/transition';
   import { fuzzyFilter } from '$lib/fuzzy';
   import { logout } from '$lib/auth';
   import { currentUser } from '$lib/stores/session.svelte';
@@ -55,7 +56,7 @@
 </script>
 
 {#if ui.paletteOpen}
-  <div class="backdrop">
+  <div class="backdrop" transition:fade={{ duration: EXIT_MS }}>
     <button class="scrim" tabindex="-1" aria-label="Close search" onclick={close}></button>
     <div
       class="palette"
@@ -63,7 +64,7 @@
       tabindex="-1"
       aria-modal="true"
       aria-label="Search or run"
-      in:glide={{ token: '--t-fast', scale: 0.97 }}
+      in:glide={{ token: '--t-med', y: -8, scale: 0.97 }}
       out:glide={{ duration: EXIT_MS, scale: 0.97 }}
     >
       <input
@@ -133,6 +134,7 @@
     font-size: var(--fs-lg);
   }
   .search:focus-visible {
+    border-radius: 0;
     box-shadow: inset 0 -2px 0 var(--brand);
   }
   .list {

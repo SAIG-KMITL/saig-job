@@ -31,10 +31,18 @@ export function reducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_QUERY).matches;
 }
 
+// Built CSS may write 200ms as .2s, so both units are read.
+export function cssTimeMs(raw: string): number {
+  const value = Number.parseFloat(raw);
+  if (!Number.isFinite(value)) return 0;
+  if (raw.endsWith('ms')) return value;
+  if (raw.endsWith('s')) return value * 1000;
+  return value;
+}
+
 export function tokenMs(token: MotionToken): number {
-  const raw = getComputedStyle(document.documentElement).getPropertyValue(token);
-  const ms = Number.parseFloat(raw);
-  return Number.isFinite(ms) ? ms : 0;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return cssTimeMs(raw);
 }
 
 // ============================

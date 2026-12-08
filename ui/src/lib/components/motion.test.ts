@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { EXIT_MS, flash, glide, tokenMs } from './motion';
+import { cssTimeMs, EXIT_MS, flash, glide, tokenMs } from './motion';
 
 // ============================
 // Config
@@ -72,5 +72,14 @@ describe('flash', () => {
     expect(config.duration).toBe(1200);
     expect(config.css?.(0, 1)).toBe('background-color: color-mix(in srgb, var(--brand-wash) 100%, transparent)');
     expect(config.css?.(1, 0)).toBe('background-color: color-mix(in srgb, var(--brand-wash) 0%, transparent)');
+  });
+});
+
+describe('cssTimeMs', () => {
+  it('reads milliseconds and seconds', () => {
+    expect(cssTimeMs('200ms')).toBe(200);
+    expect(cssTimeMs('.2s')).toBe(200);
+    expect(cssTimeMs('0.01ms')).toBe(0.01);
+    expect(cssTimeMs('')).toBe(0);
   });
 });
