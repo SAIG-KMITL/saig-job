@@ -301,16 +301,14 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="page">
-  <header class="head">
-    <h1 class="title">New job</h1>
-    <Button variant="ghost" size="sm" onclick={toggleYaml}>{yamlMode ? 'Back to form' : 'Edit as YAML'}</Button>
-  </header>
-
   <div class="body">
     {#if yamlMode}
-      <div class="toolbar">
-        <Button size="sm" onclick={loadTemplate}>Load template</Button>
-        <Button size="sm" onclick={() => (yamlPickerOpen = true)}>Open from file</Button>
+      <div class="row">
+        <div class="toolbar">
+          <Button size="sm" onclick={loadTemplate}>Load template</Button>
+          <Button size="sm" onclick={() => (yamlPickerOpen = true)}>Open from file</Button>
+        </div>
+        <Button variant="ghost" size="sm" onclick={toggleYaml}>Back to form</Button>
       </div>
       <div class="editor">
         <CodeEditor value={yamlText} language="yaml" onchange={onYamlInput} />
@@ -319,7 +317,11 @@
         <p class="error" role="alert">{yamlError}</p>
       {/if}
     {:else}
-      <FormPane bind:form {limits} {home} {messages} bind:moreOpen ontouch={touch} />
+      <FormPane bind:form {limits} {home} {messages} bind:moreOpen ontouch={touch}>
+        {#snippet trailing()}
+          <Button variant="ghost" size="sm" onclick={toggleYaml}>Edit as YAML</Button>
+        {/snippet}
+      </FormPane>
     {/if}
   </div>
 
@@ -357,26 +359,19 @@
     min-height: 100%;
   }
 
-  .head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--sp-3);
-    max-width: 760px;
-    margin-bottom: var(--sp-5);
-  }
-
-  .title {
-    font-size: var(--fs-2xl);
-    margin: 0;
-  }
-
   .body {
-    max-width: 760px;
     display: flex;
     flex-direction: column;
     gap: var(--sp-3);
     flex: 1;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
   }
 
   .toolbar {
@@ -404,7 +399,6 @@
   }
 
   .general {
-    max-width: 760px;
     margin: 0 0 var(--sp-2);
     color: var(--danger);
     overflow-wrap: anywhere;
@@ -415,7 +409,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-4);
-    max-width: 760px;
   }
 
   .cli {

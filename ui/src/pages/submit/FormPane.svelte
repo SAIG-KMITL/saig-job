@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Icon from '$lib/components/Icon.svelte';
   import Folder from '~icons/material-symbols/folder-outline';
   import Button from '$lib/components/Button.svelte';
@@ -45,6 +46,7 @@
 
   interface Props {
     form: SubmitForm;
+    trailing: Snippet;
     limits: SubmitLimits | null;
     home: string;
     messages: FieldMessages;
@@ -56,7 +58,7 @@
   // State
   // ============================
 
-  let { form = $bindable(), limits, home, messages, moreOpen = $bindable(false), ontouch }: Props = $props();
+  let { form = $bindable(), trailing, limits, home, messages, moreOpen = $bindable(false), ontouch }: Props = $props();
 
   let notebookPickerOpen = $state(false);
   let folderPickerOpen = $state(false);
@@ -120,7 +122,10 @@
 </script>
 
 <div class="form">
-  <ChipGroup label="Run type" options={RUN_KIND_OPTIONS} selected={form.kind} onselect={chooseKind} />
+  <div class="kind-row">
+    <ChipGroup label="Run type" options={RUN_KIND_OPTIONS} selected={form.kind} onselect={chooseKind} />
+    {@render trailing()}
+  </div>
 
   {#if form.kind === 'command'}
     <div oninput={() => ontouch('command')}>
@@ -276,6 +281,14 @@
     display: flex;
     flex-direction: column;
     gap: var(--sp-5);
+  }
+
+  .kind-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    flex-wrap: wrap;
   }
 
   .tall :global(.input) {
