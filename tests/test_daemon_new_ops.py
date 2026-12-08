@@ -11,6 +11,7 @@ from saig_job.jobs.store import Store
 ALICE = "alice"
 BOB = "bob"
 ADMIN = "root"
+T0 = 1_000_000.0
 LIMITS = UserLimits(max_running=2, max_queued=20, max_vram_gb=31.0, max_timeout_s=86400)
 
 
@@ -106,19 +107,37 @@ def test_job_without_id_is_rejected(cfg, store):
     assert reply == {"ok": False, "error": "id must be a number"}
 
 
-def test_gpu_history_returns_own_points_since_time(cfg, store):
-    store.add_gpu_seconds(ALICE, 30.0, 100.0)
-    store.add_gpu_seconds(ALICE, 12.5, 200.0)
-    store.add_gpu_seconds(BOB, 5.0, 300.0)
-    reply = dispatch(cfg, store, {"op": "gpu_history", "since": 150}, ALICE)
-    assert reply == {"ok": True, "points": [{"t": 200.0, "seconds": 12.5}]}
+def history_reply(cfg, store, since, now):
+    service = Service(cfg, store, runner=None, scheduler=None, clock=lambda: now)
+    return service.dispatch(json.dumps({"op": "gpu_history", "since": since}).encode(), ALICE)
 
 
-def test_gpu_history_without_since_returns_all_own_points(cfg, store):
-    store.add_gpu_seconds(ALICE, 30.0, 100.0)
-    store.add_gpu_seconds(BOB, 5.0, 150.0)
-    reply = dispatch(cfg, store, {"op": "gpu_history"}, ALICE)
-    assert reply["points"] == [{"t": 100.0, "seconds": 30.0}]
+def start_job(store, owner, vram, started_at, finished_at=None):
+    job_id = store.add_job(owner, {"name": "x", "vram": vram})
+    status = "done" if finished_at is not None else "running"
+    store.set_status(job_id, status, started_at=started_at, finished_at=finished_at)
+    return job_id
+
+
+def test_gpu_history_sums_overlapping_jobs_at_sample_times(cfg, store):
+    start_job(store, ALICE, 4, started_at=T0, finished_at=T0 + 120)
+    start_job(store, BOB, 8, started_at=T0 + 60, finished_at=T0 + 150)
+    reply = history_reply(cfg, store, since=T0, now=T0 + 120)
+    assert reply == {
+        "ok": True,
+        "points": [
+            {"t": T0, "used_gb": 4.0},
+            {"t": T0 + 60, "used_gb": 12.0},
+            {"t": T0 + 120, "used_gb": 8.0},
+        ],
+    }
+
+
+def test_gpu_history_window_is_capped_at_24_hours(cfg, store):
+    now = T0 + 30 * 3600
+    reply = history_reply(cfg, store, since=0, now=now)
+    assert reply["points"][0]["t"] == now - 24 * 3600
+    assert len(reply["points"]) == 24 * 60 + 1
 
 
 def test_limits_returns_effective_limits_and_used_counts(cfg, store):

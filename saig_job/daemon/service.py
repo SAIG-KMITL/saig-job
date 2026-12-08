@@ -26,6 +26,8 @@ LOG = get_logger("daemon")
 
 TICK_INTERVAL_S = 1.0
 STATUS_LIMIT = 5
+HISTORY_STEP_S = 60
+HISTORY_WINDOW_S = 24 * 3600
 
 
 # ============================
@@ -48,6 +50,24 @@ def last_jobs(jobs: list[dict[str, Any]], limit: int | None) -> list[dict[str, A
     if limit is None:
         return jobs
     return jobs[max(0, len(jobs) - limit):]
+
+
+def history_times(since: int, now: float) -> list[float]:
+    start = max(since, now - HISTORY_WINDOW_S)
+    count = int((now - start) // HISTORY_STEP_S)
+    return [start + step * HISTORY_STEP_S for step in range(count + 1)]
+
+
+def committed_gb_at(jobs: list[dict[str, Any]], at: float, now: float) -> float:
+    total = 0.0
+    for job in jobs:
+        started = job.get("started_at")
+        if started is None:
+            continue
+        ended = job.get("finished_at") if job.get("finished_at") is not None else now
+        if started <= at < ended:
+            total += float(job["vram"])
+    return total
 
 
 def read_log(path: Path, offset: int) -> tuple[str, int]:
@@ -169,8 +189,12 @@ class Service:
         return ok(job=self._owned_job(int_field(request, "id"), user))
 
     def _gpu_history(self, request: dict[str, Any], user: str) -> dict[str, Any]:
-        since = int_field(request, "since", 0)
-        points = [{"t": at, "seconds": seconds} for seconds, at in self.store.gpu_usage(user) if at >= since]
+        now = self.clock()
+        jobs = self.store.list_jobs(None)
+        points = [
+            {"t": at, "used_gb": committed_gb_at(jobs, at, now)}
+            for at in history_times(int_field(request, "since", 0), now)
+        ]
         return ok(points=points)
 
     def _limits(self, request: dict[str, Any], user: str) -> dict[str, Any]:
