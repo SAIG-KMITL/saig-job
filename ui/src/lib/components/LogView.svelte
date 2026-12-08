@@ -206,10 +206,12 @@
   }
   .empty {
     margin: 0;
+    font-style: normal;
     color: var(--term-fg);
   }
   .end {
     margin-top: var(--sp-2);
+    font-style: normal;
     color: var(--term-fg);
   }
   .end.ok {
