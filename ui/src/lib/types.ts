@@ -76,3 +76,28 @@ export interface PageProps {
 }
 
 export type PageComponent = Component<PageProps>;
+
+export interface JobsReply {
+  jobs: JobSummary[];
+}
+
+export interface GpuPoint {
+  t: number;
+  used_gb: number;
+}
+
+export interface GpuHistoryReply {
+  points: GpuPoint[];
+}
+
+export interface UserLimits {
+  max_running: number;
+  max_queued: number;
+  max_vram_gb: number;
+  max_timeout_s: number;
+}
+
+export interface LimitsReply {
+  limits: UserLimits;
+  used: { queued: number; running: number };
+}
