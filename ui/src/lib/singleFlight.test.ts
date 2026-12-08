@@ -3,12 +3,12 @@ import { singleFlight } from './singleFlight';
 
 describe('singleFlight', () => {
   it('runs one task for two quick calls', async () => {
-    let finish: () => void = () => {};
-    const task = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    const gates: Array<() => void> = [];
+    const task = vi.fn((_key: string) => new Promise<void>((resolve) => gates.push(() => resolve())));
     const run = singleFlight(task);
     const first = run('a');
     const second = run('a');
-    finish();
+    gates.forEach((release) => release());
     await Promise.all([first, second]);
     expect(task).toHaveBeenCalledTimes(1);
   });

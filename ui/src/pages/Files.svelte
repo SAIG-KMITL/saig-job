@@ -432,7 +432,7 @@
   .files {
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-    height: 100%;
+    flex: 1;
     min-height: 0;
     background: var(--panel);
   }

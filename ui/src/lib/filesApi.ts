@@ -10,7 +10,7 @@ export interface FileEntry {
   type: EntryType;
   size: number;
   mtime: number;
-  mode: string;
+  mode: number;
 }
 
 export interface ListReply {

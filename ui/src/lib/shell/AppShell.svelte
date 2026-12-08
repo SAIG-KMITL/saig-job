@@ -25,7 +25,7 @@
     display: grid;
     grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
     gap: var(--sp-4);
-    min-height: 100vh;
+    height: 100vh;
     padding: var(--sp-3);
     background: var(--page);
   }
@@ -36,6 +36,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
     padding: var(--sp-5) 32px 32px;
     background: var(--panel);
     border-radius: var(--r-panel);
@@ -44,11 +45,14 @@
     flex: 1;
     width: 100%;
     max-width: 1200px;
+    min-height: 0;
+    overflow: auto;
   }
   .content.full {
     max-width: none;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
   }
   .scrim {
     display: none;

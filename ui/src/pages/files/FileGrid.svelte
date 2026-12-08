@@ -3,7 +3,7 @@
   import EllipsisVertical from '~icons/material-symbols/more-vert';
   import IconButton from '$lib/components/IconButton.svelte';
   import type { FileEntry } from '$lib/filesApi';
-  import { formatSize } from './entries';
+  import { formatSize, showEdgeSpaces } from './entries';
   import { iconFor } from './icons';
   import type { RowHandlers } from './rows';
 
@@ -55,7 +55,7 @@
         ondrop={(event) => handlers.drop(entry, event)}
       >
         <Icon icon={iconFor(entry)} size={32} />
-        <span class="label" title={entry.name}>{entry.name}</span>
+        <span class="label" title={entry.name}>{showEdgeSpaces(entry.name)}</span>
         <span class="muted">{entry.type === 'dir' ? 'Folder' : formatSize(entry.size)}</span>
       </button>
       <span class="more">

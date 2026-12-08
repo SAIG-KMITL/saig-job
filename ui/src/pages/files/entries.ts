@@ -67,3 +67,28 @@ export function filterEntries(entries: FileEntry[], filter: EntryFilter): FileEn
 export function visibleEntries(entries: FileEntry[], filter: EntryFilter): FileEntry[] {
   return sortEntries(filterEntries(entries, filter));
 }
+
+const MODE_BITS = 'rwxrwxrwx';
+const MODE_MASK = 0o777;
+const OCTAL_RADIX = 8;
+const OCTAL_WIDTH = 3;
+const TYPE_PREFIX: Record<FileEntry['type'], string> = { file: '', dir: 'd', link: 'l' };
+const EDGE_SPACES = /^ +| +$/g;
+const VISIBLE_SPACE = '␣';
+
+export function formatMode(mode: number, type: FileEntry['type']): string {
+  const bits = mode & MODE_MASK;
+  let symbolic = '';
+  for (let i = 0; i < MODE_BITS.length; i++) {
+    symbolic += bits & (1 << (MODE_BITS.length - 1 - i)) ? MODE_BITS[i] : '-';
+  }
+  return TYPE_PREFIX[type] + symbolic;
+}
+
+export function formatOctal(mode: number): string {
+  return (mode & MODE_MASK).toString(OCTAL_RADIX).padStart(OCTAL_WIDTH, '0');
+}
+
+export function showEdgeSpaces(name: string): string {
+  return name.replace(EDGE_SPACES, (run) => VISIBLE_SPACE.repeat(run.length));
+}
