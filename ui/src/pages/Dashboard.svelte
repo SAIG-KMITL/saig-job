@@ -23,7 +23,6 @@
   const gpuValue = $derived(gpu ? `${usage.used.toFixed(1)} / ${formatGb(usage.total)}` : EMPTY_VALUE);
   const runningValue = $derived(limits ? String(limits.used.running) : EMPTY_VALUE);
   const queuedValue = $derived(limits ? String(limits.used.queued) : EMPTY_VALUE);
-  const summaryGpu = $derived(gpu ? `${usage.used.toFixed(1)} of ${formatGb(usage.total)}` : EMPTY_VALUE);
   const vramUsed = $derived(runningVram(myJobs));
   const recent = $derived(recentJobs(myJobs));
 
@@ -45,12 +44,6 @@
   });
 </script>
 
-<section class="summary" aria-label="Summary">
-  <span>GPU: {summaryGpu} in use</span>
-  <span>{runningValue} running</span>
-  <span>{queuedValue} waiting</span>
-</section>
-
 <div class="boxes">
   <Card>
     <h2 class="label">GPU memory</h2>
@@ -69,18 +62,13 @@
   <LimitsCard reply={limits} {vramUsed} />
 </div>
 
-<GpuHistoryCard total={usage.total} />
+<div class="history">
+  <GpuHistoryCard total={usage.total} />
+</div>
 
 <RecentJobsCard jobs={recent} />
 
 <style>
-  .summary {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--sp-5);
-    margin-bottom: var(--sp-5);
-    font-size: var(--fs-md);
-  }
   .boxes {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -112,6 +100,9 @@
   .note {
     font-size: var(--fs-sm);
     color: var(--text-muted);
+  }
+  .history {
+    margin-bottom: var(--sp-5);
   }
   :global(.boxes > *),
   :global(.recent) {
