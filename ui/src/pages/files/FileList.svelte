@@ -66,6 +66,7 @@
 
 <div class="files-list">
   <Table
+    framed={false}
     columns={COLUMNS}
     {rows}
     rowKey={(row) => row.name}

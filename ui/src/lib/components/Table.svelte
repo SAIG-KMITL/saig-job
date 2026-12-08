@@ -12,9 +12,10 @@
     empty?: Snippet;
     onrowclick?: (row: T, event: MouseEvent) => void;
     rowAttrs?: (row: T) => Record<string, unknown>;
+    framed?: boolean;
   }
 
-  let { columns, rows, rowKey, cell, empty, onrowclick, rowAttrs }: Props = $props();
+  let { columns, rows, rowKey, cell, empty, onrowclick, rowAttrs, framed = true }: Props = $props();
   let sort = $state<SortState | null>(null);
 
   const valueOf = (row: T, key: string): string | number => {
@@ -28,7 +29,7 @@
   }
 </script>
 
-<div class="table-wrap">
+<div class="table-wrap" class:framed>
   <table class="table">
     <thead>
       <tr>
@@ -69,9 +70,11 @@
 <style>
   .table-wrap {
     overflow: auto;
+    background: var(--panel);
+  }
+  .table-wrap.framed {
     border: 1.5px solid var(--brand-line);
     border-radius: var(--r-panel);
-    background: var(--panel);
   }
   .table {
     width: 100%;
