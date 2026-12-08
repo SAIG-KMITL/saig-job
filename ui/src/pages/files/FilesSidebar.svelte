@@ -47,15 +47,60 @@
 
 <style>
   .side {
-    display: flex; flex-direction: column; gap: var(--sp-4); min-height: 0; overflow: auto;
-    padding: var(--sp-3); background: var(--surface); border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    min-height: 0;
+    overflow: auto;
+    padding: var(--sp-3);
+    background: var(--surface);
+    border-right: 1px solid var(--border);
   }
-  section { display: flex; flex-direction: column; gap: var(--sp-1); }
-  .heading { margin: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-  .head { display: flex; align-items: center; justify-content: space-between; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  .pin { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 28px; padding-left: var(--sp-2); }
-  .pin a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: var(--fs-sm); text-decoration: none; }
-  .pin a:hover { color: var(--accent); }
-  .hint { color: var(--text-faint); font-size: var(--fs-sm); padding-left: var(--sp-2); }
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  .heading {
+    margin: 0;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    min-height: 28px;
+    padding-left: var(--sp-2);
+  }
+  .pin a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font-size: var(--fs-sm);
+    text-decoration: none;
+  }
+  .pin a:hover {
+    color: var(--accent);
+  }
+  .hint {
+    color: var(--text-faint);
+    font-size: var(--fs-sm);
+    padding-left: var(--sp-2);
+  }
 </style>

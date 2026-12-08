@@ -78,7 +78,7 @@ describe('terminal store', () => {
     const { deps, sockets } = fakeDeps();
     const store = createTerminalStore(deps);
 
-    const session = store.add('/data/o\'neil');
+    const session = store.add("/data/o'neil");
 
     expect(session?.title).toBe('shell 1');
     expect(sockets[0].path).toBe(`${TERMINAL_PATH}?cols=80&rows=24`);

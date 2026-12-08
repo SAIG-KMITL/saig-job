@@ -103,7 +103,10 @@
     {#if error}
       <p class="error" role="alert">{error}</p>
     {:else if shown.length === 0 && !loading}
-      <EmptyState title="Nothing here" text={ext ? `No folders or ${ext.join(', ')} files.` : 'This folder is empty.'} />
+      <EmptyState
+        title="Nothing here"
+        text={ext ? `No folders or ${ext.join(', ')} files.` : 'This folder is empty.'}
+      />
     {:else}
       <ul class="list" aria-busy={loading}>
         {#each shown as entry (entry.name)}
@@ -172,8 +175,13 @@
     cursor: pointer;
   }
 
-  .row:hover { background: var(--surface-2); }
-  .row:focus-visible { outline: none; box-shadow: var(--focus); }
+  .row:hover {
+    background: var(--surface-2);
+  }
+  .row:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
 
   .name {
     overflow: hidden;

@@ -52,16 +52,67 @@
 {/if}
 
 <style>
-  .image { display: flex; justify-content: center; padding: var(--sp-5); overflow: auto; height: 100%; box-sizing: border-box; }
-  .image img { max-width: 100%; height: auto; }
-  .status { padding: var(--sp-5); color: var(--text-muted); }
-  .notebook { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-4); overflow: auto; height: 100%; box-sizing: border-box; }
-  .cell { display: flex; flex-direction: column; gap: var(--sp-2); }
-  .out { margin: 0; padding: var(--sp-3); overflow: auto; background: var(--term-bg); color: var(--text); border-radius: var(--r-md); font-family: var(--mono); font-size: var(--fs-sm); }
-  .out { background: var(--surface-2); }
-  .out.error { color: var(--danger); }
-  .out-image { max-width: 100%; height: auto; }
-  .md { max-width: 760px; line-height: var(--lh); }
-  .md :global(pre) { overflow: auto; padding: var(--sp-3); background: var(--surface-2); border-radius: var(--r-md); }
-  .md :global(img) { max-width: 100%; }
+  .image {
+    display: flex;
+    justify-content: center;
+    padding: var(--sp-5);
+    overflow: auto;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .image img {
+    max-width: 100%;
+    height: auto;
+  }
+  .status {
+    padding: var(--sp-5);
+    color: var(--text-muted);
+  }
+  .notebook {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+    padding: var(--sp-4);
+    overflow: auto;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .out {
+    margin: 0;
+    padding: var(--sp-3);
+    overflow: auto;
+    background: var(--term-bg);
+    color: var(--text);
+    border-radius: var(--r-md);
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+  }
+  .out {
+    background: var(--surface-2);
+  }
+  .out.error {
+    color: var(--danger);
+  }
+  .out-image {
+    max-width: 100%;
+    height: auto;
+  }
+  .md {
+    max-width: 760px;
+    line-height: var(--lh);
+  }
+  .md :global(pre) {
+    overflow: auto;
+    padding: var(--sp-3);
+    background: var(--surface-2);
+    border-radius: var(--r-md);
+  }
+  .md :global(img) {
+    max-width: 100%;
+  }
 </style>

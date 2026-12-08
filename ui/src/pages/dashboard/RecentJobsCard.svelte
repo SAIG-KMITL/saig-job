@@ -49,9 +49,25 @@
 </section>
 
 <style>
-  .recent { display: grid; gap: var(--sp-3); }
-  .head { display: flex; justify-content: space-between; align-items: baseline; }
-  .title { font-size: var(--fs-lg); }
-  .more { font-size: var(--fs-sm); color: var(--accent); text-decoration: none; }
-  .mono { font-family: var(--mono); color: var(--text-muted); }
+  .recent {
+    display: grid;
+    gap: var(--sp-3);
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .title {
+    font-size: var(--fs-lg);
+  }
+  .more {
+    font-size: var(--fs-sm);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .mono {
+    font-family: var(--mono);
+    color: var(--text-muted);
+  }
 </style>

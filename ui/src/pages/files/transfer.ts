@@ -38,6 +38,9 @@ export function retargetRelPath(relPath: string, targets: Map<string, string | n
 export function pathFromHref(href: string): string | null {
   if (!href.startsWith(FILES_ROUTE_PREFIX)) return null;
   const rest = href.slice(FILES_ROUTE_PREFIX.length);
-  const segments = rest.split('/').filter((part) => part !== '').map((part) => decodeURIComponent(part));
+  const segments = rest
+    .split('/')
+    .filter((part) => part !== '')
+    .map((part) => decodeURIComponent(part));
   return `/${segments.join('/')}`;
 }

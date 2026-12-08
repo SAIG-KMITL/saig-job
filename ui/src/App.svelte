@@ -57,11 +57,18 @@
   {/if}
 {/if}
 
-<style>
-  .page-loading { display: flex; flex-direction: column; gap: var(--sp-3); }
-  .load-error { color: var(--danger); padding: var(--sp-5); }
-</style>
-
 <Toasts />
 <CommandPalette />
 <ShortcutsModal />
+
+<style>
+  .page-loading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .load-error {
+    color: var(--danger);
+    padding: var(--sp-5);
+  }
+</style>

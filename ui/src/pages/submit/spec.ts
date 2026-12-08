@@ -142,9 +142,7 @@ export function parseMount(text: string): MountRow {
 }
 
 function envFromRows(rows: EnvRow[]): Record<string, string> {
-  return Object.fromEntries(
-    rows.filter((row) => row.key.trim()).map((row) => [row.key.trim(), row.value]),
-  );
+  return Object.fromEntries(rows.filter((row) => row.key.trim()).map((row) => [row.key.trim(), row.value]));
 }
 
 function timeoutFromForm(form: SubmitForm): string | undefined {

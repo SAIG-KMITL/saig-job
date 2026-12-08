@@ -11,7 +11,16 @@ const ME = {
 };
 
 function job(id: number, status: JobStatus): JobSummary {
-  return { id, owner: 'alice', name: `run${id}`, status, vram: 1, exit_code: null, started_at: null, finished_at: null };
+  return {
+    id,
+    owner: 'alice',
+    name: `run${id}`,
+    status,
+    vram: 1,
+    exit_code: null,
+    started_at: null,
+    finished_at: null,
+  };
 }
 
 function jsonResponse(jobs: JobSummary[]): Response {

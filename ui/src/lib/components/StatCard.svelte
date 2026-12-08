@@ -20,7 +20,18 @@
 </Card>
 
 <style>
-  .stat { display: grid; gap: var(--sp-2); padding: var(--sp-4); }
-  .label { font-size: var(--fs-sm); color: var(--text-muted); }
-  .value { font-size: var(--fs-2xl); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat {
+    display: grid;
+    gap: var(--sp-2);
+    padding: var(--sp-4);
+  }
+  .label {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .value {
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
 </style>

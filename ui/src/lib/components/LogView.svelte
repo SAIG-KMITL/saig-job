@@ -102,7 +102,19 @@
   <div class="viewport" bind:this={viewport} onscroll={onScroll}>
     <div class="lines" class:wrap>
       {#each rows as row, index (index)}
-        <div class="line">{#each row as piece, pieceIndex (pieceIndex)}<span class:hit={piece.match} style:color={piece.style.fg} style:background-color={piece.style.bg} class:bold={piece.style.bold} class:dim={piece.style.dim} class:italic={piece.style.italic} class:underline={piece.style.underline}>{piece.text}</span>{:else}&nbsp;{/each}</div>
+        <div class="line">
+          {#each row as piece, pieceIndex (pieceIndex)}<span
+              class:hit={piece.match}
+              style:color={piece.style.fg}
+              style:background-color={piece.style.bg}
+              class:bold={piece.style.bold}
+              class:dim={piece.style.dim}
+              class:italic={piece.style.italic}
+              class:underline={piece.style.underline}
+            >
+              {piece.text}
+            </span>{:else}&nbsp;{/each}
+        </div>
       {/each}
       {#if endText !== ''}<div class="end">{endText}</div>{/if}
     </div>
@@ -115,32 +127,101 @@
 
 <style>
   .log {
-    position: relative; display: flex; flex-direction: column; min-height: 0; height: 100%;
-    background: var(--term-bg); border: 1px solid var(--border); border-radius: var(--r-md);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    background: var(--term-bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
   }
-  .log:focus-visible { box-shadow: var(--focus); }
+  .log:focus-visible {
+    box-shadow: var(--focus);
+  }
   .toolbar {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2);
-    padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--border);
   }
-  .search { display: flex; align-items: center; gap: var(--sp-2); }
-  .count { font-size: var(--fs-xs); color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .actions { display: flex; gap: var(--sp-2); }
-  .viewport { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-3) var(--sp-4); }
-  .lines { font-family: var(--mono); font-size: var(--fs-sm); line-height: var(--lh); color: var(--term-fg); }
-  .line { white-space: pre; min-height: 1lh; }
-  .lines.wrap .line { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .hit { background: var(--warn-soft); color: var(--warn); border-radius: 2px; }
-  .bold { font-weight: 600; }
-  .dim { opacity: 0.6; }
-  .italic { font-style: italic; }
-  .underline { text-decoration: underline; }
-  .end { margin-top: var(--sp-2); color: var(--text-muted); font-style: italic; }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .count {
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .viewport {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--sp-3) var(--sp-4);
+  }
+  .lines {
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+    line-height: var(--lh);
+    color: var(--term-fg);
+  }
+  .line {
+    white-space: pre;
+    min-height: 1lh;
+  }
+  .lines.wrap .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .hit {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-radius: 2px;
+  }
+  .bold {
+    font-weight: 600;
+  }
+  .dim {
+    opacity: 0.6;
+  }
+  .italic {
+    font-style: italic;
+  }
+  .underline {
+    text-decoration: underline;
+  }
+  .end {
+    margin-top: var(--sp-2);
+    color: var(--text-muted);
+    font-style: italic;
+  }
   .jump {
-    position: absolute; right: var(--sp-4); bottom: var(--sp-4);
-    display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-3); height: 30px;
-    border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-2); color: var(--text);
-    font-size: var(--fs-sm); box-shadow: var(--shadow);
+    position: absolute;
+    right: var(--sp-4);
+    bottom: var(--sp-4);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    padding: 0 var(--sp-3);
+    height: 30px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    box-shadow: var(--shadow);
   }
-  .jump:focus-visible { box-shadow: var(--focus); }
+  .jump:focus-visible {
+    box-shadow: var(--focus);
+  }
 </style>

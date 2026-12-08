@@ -65,7 +65,13 @@
 </script>
 
 <div class="files-list">
-  <Table columns={COLUMNS} {rows} rowKey={(row) => row.name} onrowclick={(row, event) => handlers.click(row, event)} {rowAttrs}>
+  <Table
+    columns={COLUMNS}
+    {rows}
+    rowKey={(row) => row.name}
+    onrowclick={(row, event) => handlers.click(row, event)}
+    {rowAttrs}
+  >
     {#snippet cell(row, key)}
       {#if key === 'name'}
         <span class="name"><Icon icon={iconFor(row)} size={16} /><span class="label">{row.name}</span></span>
@@ -76,19 +82,47 @@
       {:else if key === 'mode'}
         <span class="mono muted">{row.mode}</span>
       {:else}
-        <IconButton label="More actions for {row.name}" icon={EllipsisVertical} size={16} onclick={(event) => openMore(event, row)} />
+        <IconButton
+          label="More actions for {row.name}"
+          icon={EllipsisVertical}
+          size={16}
+          onclick={(event) => openMore(event, row)}
+        />
       {/if}
     {/snippet}
   </Table>
 </div>
 
 <style>
-  .files-list { min-height: 0; }
-  .files-list :global(tr[aria-selected='true']) { background: var(--accent-soft); }
-  .files-list :global(tr[data-drop='true']) { outline: 2px dashed var(--accent); outline-offset: -2px; }
-  .name { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; }
-  .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .muted { color: var(--text-muted); }
-  .mono { font-family: var(--mono); font-size: var(--fs-xs); }
-  .tnum { font-variant-numeric: tabular-nums; }
+  .files-list {
+    min-height: 0;
+  }
+  .files-list :global(tr[aria-selected='true']) {
+    background: var(--accent-soft);
+  }
+  .files-list :global(tr[data-drop='true']) {
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+  }
+  .name {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .muted {
+    color: var(--text-muted);
+  }
+  .mono {
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
 </style>

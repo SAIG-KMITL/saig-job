@@ -5,7 +5,15 @@
   import Markdown from '$lib/components/Markdown.svelte';
   import { rewriteDocLink } from './guide/links';
   import QuickTour from './guide/QuickTour.svelte';
-  import { fetchDocMarkdown, fetchDocPages, TOUR_PAGE, TOUR_SLUG, tourText, type DocContents, type DocPage } from './guide/docs';
+  import {
+    fetchDocMarkdown,
+    fetchDocPages,
+    TOUR_PAGE,
+    TOUR_SLUG,
+    tourText,
+    type DocContents,
+    type DocPage,
+  } from './guide/docs';
   import { filterPages } from './guide/search';
 
   // ============================
@@ -79,7 +87,12 @@
       <ul class="pages">
         {#each visible as page (page.slug)}
           <li>
-            <a href={`#/guide/${page.slug}`} class="page" class:active={page.slug === slug} aria-current={page.slug === slug ? 'page' : undefined}>
+            <a
+              href={`#/guide/${page.slug}`}
+              class="page"
+              class:active={page.slug === slug}
+              aria-current={page.slug === slug ? 'page' : undefined}
+            >
               {page.title}
             </a>
           </li>
@@ -105,18 +118,61 @@
 </div>
 
 <style>
-  .guide { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
-  .nav { display: grid; gap: var(--sp-3); position: sticky; top: 0; }
-  .pages { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
-  .page { display: block; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-md); color: var(--text-muted); text-decoration: none; }
-  .page:hover { background: var(--surface-2); color: var(--text); }
-  .page.active { background: var(--accent-soft); color: var(--accent); }
-  .page:focus-visible { box-shadow: var(--focus); }
-  .note { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
-  .title { font-size: var(--fs-2xl); margin: 0 0 var(--sp-4); }
-  .article { min-width: 0; }
+  .guide {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--sp-5);
+    align-items: start;
+  }
+  .nav {
+    display: grid;
+    gap: var(--sp-3);
+    position: sticky;
+    top: 0;
+  }
+  .pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--sp-1);
+  }
+  .page {
+    display: block;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+  .page:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .page.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .page:focus-visible {
+    box-shadow: var(--focus);
+  }
+  .note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  .title {
+    font-size: var(--fs-2xl);
+    margin: 0 0 var(--sp-4);
+  }
+  .article {
+    min-width: 0;
+  }
   @media (max-width: 767px) {
-    .guide { grid-template-columns: minmax(0, 1fr); }
-    .nav { position: static; }
+    .guide {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .nav {
+      position: static;
+    }
   }
 </style>

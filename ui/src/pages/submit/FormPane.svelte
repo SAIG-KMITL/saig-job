@@ -108,7 +108,11 @@
   <Field label="Type">
     <div class="segmented" role="group" aria-label="Type">
       {#each KIND_OPTIONS as option (option.value)}
-        <Button variant={form.kind === option.value ? 'primary' : 'secondary'} size="sm" onclick={() => setKind(option.value)}>
+        <Button
+          variant={form.kind === option.value ? 'primary' : 'secondary'}
+          size="sm"
+          onclick={() => setKind(option.value)}
+        >
           {option.label}
         </Button>
       {/each}

@@ -23,8 +23,21 @@
 </div>
 
 <style>
-  .field { display: grid; gap: var(--sp-1); }
-  .label { font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
-  .msg { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
-  .error { color: var(--danger); }
+  .field {
+    display: grid;
+    gap: var(--sp-1);
+  }
+  .label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text);
+  }
+  .msg {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .error {
+    color: var(--danger);
+  }
 </style>

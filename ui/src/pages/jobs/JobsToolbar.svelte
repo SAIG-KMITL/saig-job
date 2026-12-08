@@ -22,7 +22,14 @@
     <Input type="search" placeholder="Search id, name, owner" bind:value={q} width="240px" />
     <div class="chips" role="group" aria-label="Filter by status">
       {#each STATUS_CHIPS as option (option.id)}
-        <button class="chip" class:active={chip === option.id} aria-pressed={chip === option.id} onclick={() => (chip = option.id)}>{option.label}</button>
+        <button
+          class="chip"
+          class:active={chip === option.id}
+          aria-pressed={chip === option.id}
+          onclick={() => (chip = option.id)}
+        >
+          {option.label}
+        </button>
       {/each}
     </div>
     {#if showEveryone}
@@ -35,14 +42,44 @@
 </div>
 
 <style>
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
-  .left { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
-  .chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-  .chip {
-    height: 28px; padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: 999px;
-    background: var(--surface); color: var(--text-muted); font-size: var(--fs-sm);
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-4);
   }
-  .chip:hover { color: var(--text); border-color: var(--border-strong); }
-  .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
-  .chip:focus-visible { box-shadow: var(--focus); }
+  .left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+  }
+  .chip {
+    height: 28px;
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  .chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .chip.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .chip:focus-visible {
+    box-shadow: var(--focus);
+  }
 </style>

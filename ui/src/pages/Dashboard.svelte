@@ -69,15 +69,38 @@
 <RecentJobsCard jobs={recent} />
 
 <style>
-  .title { font-size: var(--fs-2xl); margin-bottom: var(--sp-4); }
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-4); }
-  .split { display: grid; grid-template-columns: 2fr 1fr; gap: var(--sp-4); margin-bottom: var(--sp-4); align-items: start; }
-  .note { font-size: var(--fs-sm); color: var(--text-muted); }
+  .title {
+    font-size: var(--fs-2xl);
+    margin-bottom: var(--sp-4);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-4);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--sp-4);
+    margin-bottom: var(--sp-4);
+    align-items: start;
+  }
+  .note {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
   @media (max-width: 1099px) {
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .split { grid-template-columns: 1fr; }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .split {
+      grid-template-columns: 1fr;
+    }
   }
   @media (max-width: 767px) {
-    .stats { grid-template-columns: 1fr; }
+    .stats {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

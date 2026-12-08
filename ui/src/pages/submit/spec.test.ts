@@ -72,7 +72,10 @@ describe('form to spec', () => {
       mem: '6',
       timeoutHours: '1',
       timeoutMinutes: '30',
-      env: [{ key: 'WANDB_MODE', value: 'offline' }, { key: ' ', value: 'x' }],
+      env: [
+        { key: 'WANDB_MODE', value: 'offline' },
+        { key: ' ', value: 'x' },
+      ],
       mounts: [{ source: 'datasets', target: '/data', mode: 'ro' as const }],
     };
     expect(formToSpec(form)).toEqual({
@@ -130,7 +133,14 @@ describe('yaml', () => {
 
 describe('cli command', () => {
   it('builds a run command with quoted flag values', () => {
-    const spec = { name: 'my run', command: 'python train.py', vram: 4, timeout: '4h', mounts: ['datasets:/data:ro'], env: { K: 'a b' } };
+    const spec = {
+      name: 'my run',
+      command: 'python train.py',
+      vram: 4,
+      timeout: '4h',
+      mounts: ['datasets:/data:ro'],
+      env: { K: 'a b' },
+    };
     expect(specToCommand(spec)).toBe(
       "saig-job run --vram 4 --name 'my run' --timeout 4h --mount datasets:/data:ro --env 'K=a b' -- python train.py",
     );

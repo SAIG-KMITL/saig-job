@@ -20,7 +20,9 @@
     <h2 class="title">My limits</h2>
     {#if limits && used}
       <div class="row">
-        <div class="head"><span>VRAM</span><span class="num">{vramUsed.toFixed(1)} / {limits.max_vram_gb.toFixed(1)} GB</span></div>
+        <div class="head">
+          <span>VRAM</span><span class="num">{vramUsed.toFixed(1)} / {limits.max_vram_gb.toFixed(1)} GB</span>
+        </div>
         <Meter value={vramUsed} max={limits.max_vram_gb} />
       </div>
       <div class="row">
@@ -41,9 +43,26 @@
 </Card>
 
 <style>
-  .card-body { display: grid; gap: var(--sp-4); padding: var(--sp-4); align-content: start; }
-  .title { font-size: var(--fs-lg); }
-  .row { display: grid; gap: 6px; }
-  .head { display: flex; justify-content: space-between; font-size: var(--fs-xs); color: var(--text-muted); }
-  .num { font-variant-numeric: tabular-nums; }
+  .card-body {
+    display: grid;
+    gap: var(--sp-4);
+    padding: var(--sp-4);
+    align-content: start;
+  }
+  .title {
+    font-size: var(--fs-lg);
+  }
+  .row {
+    display: grid;
+    gap: 6px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
 </style>

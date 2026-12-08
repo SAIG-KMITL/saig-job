@@ -64,5 +64,8 @@
 />
 
 <style>
-  .mono { font-family: var(--mono); color: var(--text-muted); }
+  .mono {
+    font-family: var(--mono);
+    color: var(--text-muted);
+  }
 </style>

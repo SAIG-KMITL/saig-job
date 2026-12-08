@@ -50,9 +50,20 @@
           </Field>
           <Field label="Password" id="password">
             <div class="pw">
-              <Input id="password" type={showPassword ? 'text' : 'password'} bind:value={password} autocomplete="current-password" invalid={!!error} />
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                bind:value={password}
+                autocomplete="current-password"
+                invalid={!!error}
+              />
               <span class="toggle">
-                <IconButton label={showPassword ? 'Hide password' : 'Show password'} icon={showPassword ? EyeOff : Eye} size={16} onclick={() => (showPassword = !showPassword)} />
+                <IconButton
+                  label={showPassword ? 'Hide password' : 'Show password'}
+                  icon={showPassword ? EyeOff : Eye}
+                  size={16}
+                  onclick={() => (showPassword = !showPassword)}
+                />
               </span>
             </div>
           </Field>
@@ -66,14 +77,55 @@
 </div>
 
 <style>
-  .page { min-height: 100vh; display: grid; place-items: center; padding: var(--sp-4); background: var(--bg); }
-  .box { width: 380px; max-width: 100%; display: grid; gap: var(--sp-4); }
-  .inner { padding: var(--sp-6) var(--sp-5); display: grid; gap: var(--sp-2); }
-  .brand { display: flex; justify-content: center; font-size: var(--fs-lg); }
-  .sub { margin: 0 0 var(--sp-4); text-align: center; color: var(--text-muted); }
-  .form { display: grid; gap: var(--sp-4); }
-  .pw { position: relative; }
-  .toggle { position: absolute; top: 1px; right: 1px; }
-  .error { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
-  .foot { margin: 0; text-align: center; font-size: var(--fs-xs); color: var(--text-faint); }
+  .page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: var(--sp-4);
+    background: var(--bg);
+  }
+  .box {
+    width: 380px;
+    max-width: 100%;
+    display: grid;
+    gap: var(--sp-4);
+  }
+  .inner {
+    padding: var(--sp-6) var(--sp-5);
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .brand {
+    display: flex;
+    justify-content: center;
+    font-size: var(--fs-lg);
+  }
+  .sub {
+    margin: 0 0 var(--sp-4);
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .form {
+    display: grid;
+    gap: var(--sp-4);
+  }
+  .pw {
+    position: relative;
+  }
+  .toggle {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+  }
+  .error {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--fs-sm);
+  }
+  .foot {
+    margin: 0;
+    text-align: center;
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
 </style>

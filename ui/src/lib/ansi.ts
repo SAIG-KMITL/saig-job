@@ -138,11 +138,17 @@ function applySimple(style: AnsiStyle, code: number): AnsiStyle | null {
 }
 
 function isBasicFg(code: number): boolean {
-  return (code >= FG_BASE && code < FG_BASE + BASIC_COUNT) || (code >= FG_BRIGHT_BASE && code < FG_BRIGHT_BASE + BRIGHT_OFFSET);
+  return (
+    (code >= FG_BASE && code < FG_BASE + BASIC_COUNT) ||
+    (code >= FG_BRIGHT_BASE && code < FG_BRIGHT_BASE + BRIGHT_OFFSET)
+  );
 }
 
 function isBasicBg(code: number): boolean {
-  return (code >= BG_BASE && code < BG_BASE + BASIC_COUNT) || (code >= BG_BRIGHT_BASE && code < BG_BRIGHT_BASE + BRIGHT_OFFSET);
+  return (
+    (code >= BG_BASE && code < BG_BASE + BASIC_COUNT) ||
+    (code >= BG_BRIGHT_BASE && code < BG_BRIGHT_BASE + BRIGHT_OFFSET)
+  );
 }
 
 export function applySgr(style: AnsiStyle, paramText: string): AnsiStyle {
@@ -169,7 +175,14 @@ function pushText(line: AnsiLine, text: string, style: AnsiStyle): void {
 }
 
 function sameStyle(a: AnsiStyle, b: AnsiStyle): boolean {
-  return a.fg === b.fg && a.bg === b.bg && a.bold === b.bold && a.dim === b.dim && a.italic === b.italic && a.underline === b.underline;
+  return (
+    a.fg === b.fg &&
+    a.bg === b.bg &&
+    a.bold === b.bold &&
+    a.dim === b.dim &&
+    a.italic === b.italic &&
+    a.underline === b.underline
+  );
 }
 
 function parseChunk(chunk: string, line: AnsiLine, style: AnsiStyle): AnsiStyle {
@@ -216,6 +229,7 @@ function splitSegment(segment: AnsiSegment, needle: string): MatchPiece[] {
     cursor = found + needle.length;
     found = haystack.indexOf(needle, cursor);
   }
-  if (cursor < segment.text.length) pieces.push({ text: segment.text.slice(cursor), style: segment.style, match: false });
+  if (cursor < segment.text.length)
+    pieces.push({ text: segment.text.slice(cursor), style: segment.style, match: false });
   return pieces;
 }

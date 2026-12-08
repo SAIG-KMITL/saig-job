@@ -17,7 +17,16 @@
   import { toast } from '$lib/stores/toasts.svelte';
   import type { JobSummary, MenuItem, PageProps } from '$lib/types';
   import { formatGb, formatRunDuration, formatTime } from './jobs/format';
-  import { activeIds, filterJobs, isActive, jobColumns, jobsQueryPath, newestFirst, toggleId, type StatusChip } from './jobs/jobList';
+  import {
+    activeIds,
+    filterJobs,
+    isActive,
+    jobColumns,
+    jobsQueryPath,
+    newestFirst,
+    toggleId,
+    type StatusChip,
+  } from './jobs/jobList';
   import JobsToolbar from './jobs/JobsToolbar.svelte';
 
   // ============================
@@ -58,7 +67,11 @@
   const columns = $derived(jobColumns(everyone));
   const selectedActive = $derived(activeIds(jobs).filter((id) => selected.has(id)));
   const confirmTitle = $derived(pending.length === 1 ? `Cancel job #${pending[0]}?` : `Cancel ${pending.length} jobs?`);
-  const confirmMessage = $derived(pending.length === 1 ? `Job #${pending[0]} stops and its GPU memory is freed.` : `${pending.length} selected jobs stop and their GPU memory is freed.`);
+  const confirmMessage = $derived(
+    pending.length === 1
+      ? `Job #${pending[0]} stops and its GPU memory is freed.`
+      : `${pending.length} selected jobs stop and their GPU memory is freed.`,
+  );
 
   // ============================
   // Helpers
@@ -93,7 +106,8 @@
       { label: 'View logs', icon: ScrollText, onselect: () => navigate(`/jobs/${job.id}?tab=logs`) },
       { label: 'Clone', icon: Copy, onselect: () => navigate(`/submit?clone=${job.id}`) },
     ];
-    if (isActive(job.status)) items.push({ label: 'Cancel', icon: Ban, danger: true, onselect: () => askCancel([job.id]) });
+    if (isActive(job.status))
+      items.push({ label: 'Cancel', icon: Ban, danger: true, onselect: () => askCancel([job.id]) });
     return items;
   }
 
@@ -119,7 +133,6 @@
     const timer = setInterval(refresh, POLL_MS);
     return () => clearInterval(timer);
   });
-
 </script>
 
 <div class="page">
@@ -130,7 +143,14 @@
   {#if selected.size > 0}
     <div class="bulk" role="status">
       <span>{selected.size} selected</span>
-      <Button size="sm" variant="danger" disabled={selectedActive.length === 0} onclick={() => askCancel(selectedActive)}>Cancel selected</Button>
+      <Button
+        size="sm"
+        variant="danger"
+        disabled={selectedActive.length === 0}
+        onclick={() => askCancel(selectedActive)}
+      >
+        Cancel selected
+      </Button>
       <Button size="sm" variant="ghost" onclick={clearSelection}>Clear</Button>
     </div>
   {/if}
@@ -177,19 +197,47 @@
     </Table>
   {/if}
 
-  <ConfirmDialog bind:open={confirmOpen} title={confirmTitle} message={confirmMessage} confirmLabel="Cancel jobs" danger onconfirm={cancelJobs} />
+  <ConfirmDialog
+    bind:open={confirmOpen}
+    title={confirmTitle}
+    message={confirmMessage}
+    confirmLabel="Cancel jobs"
+    danger
+    onconfirm={cancelJobs}
+  />
 </div>
 
 <style>
-  .page { display: flex; flex-direction: column; }
-  .title { font-size: var(--fs-2xl); margin-bottom: var(--sp-4); }
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+  .title {
+    font-size: var(--fs-2xl);
+    margin-bottom: var(--sp-4);
+  }
   .bulk {
-    display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3);
-    padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--accent-soft);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--accent-soft);
     font-size: var(--fs-sm);
   }
-  .mono { font-family: var(--mono); }
-  .num { font-variant-numeric: tabular-nums; }
-  .muted { color: var(--text-muted); font-size: var(--fs-xs); }
-  .stop { display: inline-flex; }
+  .mono {
+    font-family: var(--mono);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .muted {
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+  }
+  .stop {
+    display: inline-flex;
+  }
 </style>

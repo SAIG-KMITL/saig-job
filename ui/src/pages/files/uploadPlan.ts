@@ -33,7 +33,12 @@ async function makeDirSafely(mkdir: UploadDeps['mkdir'], path: string): Promise<
 // ============================
 // Main logic
 // ============================
-export async function queueDroppedTree(tree: DroppedTree, targetDir: string, taken: Set<string>, deps: UploadDeps): Promise<number> {
+export async function queueDroppedTree(
+  tree: DroppedTree,
+  targetDir: string,
+  taken: Set<string>,
+  deps: UploadDeps,
+): Promise<number> {
   const decisions = await resolveConflicts(tree.roots, taken, deps.ask);
   const targets = planTargets(tree.roots, taken, decisions);
   for (const dir of tree.dirs) {

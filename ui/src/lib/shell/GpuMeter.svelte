@@ -28,5 +28,7 @@
 {/if}
 
 <style>
-  .gpu { padding: var(--sp-3) var(--sp-3) 0; }
+  .gpu {
+    padding: var(--sp-3) var(--sp-3) 0;
+  }
 </style>

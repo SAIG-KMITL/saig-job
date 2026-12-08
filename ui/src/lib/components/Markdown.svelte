@@ -89,22 +89,96 @@
 </article>
 
 <style>
-  .markdown { max-width: 760px; line-height: 1.6; }
-  .markdown :global(h1) { font-size: var(--fs-2xl); margin: var(--sp-5) 0 var(--sp-3); }
-  .markdown :global(h2) { font-size: var(--fs-xl); margin: var(--sp-5) 0 var(--sp-3); }
-  .markdown :global(h3) { font-size: var(--fs-lg); margin: var(--sp-4) 0 var(--sp-2); }
-  .markdown :global(h1), .markdown :global(h2), .markdown :global(h3) { scroll-margin-top: var(--sp-5); }
-  .markdown :global(p), .markdown :global(ul), .markdown :global(ol) { margin: 0 0 var(--sp-3); }
-  .markdown :global(a) { color: var(--accent); }
-  .markdown :global(code) { font-family: var(--mono); font-size: var(--fs-sm); background: var(--surface-2); padding: 1px 4px; border-radius: var(--r-sm); }
-  .markdown :global(pre code) { background: none; padding: 0; color: var(--term-fg); }
-  .markdown :global(table) { border-collapse: collapse; margin-bottom: var(--sp-3); }
-  .markdown :global(th), .markdown :global(td) { border: 1px solid var(--border); padding: var(--sp-1) var(--sp-2); text-align: left; }
-  .markdown :global(blockquote) { margin: 0 0 var(--sp-3); padding-left: var(--sp-3); border-left: 3px solid var(--border-strong); color: var(--text-muted); }
-  .markdown :global(img) { max-width: 100%; }
-  .markdown :global(.heading-anchor) { margin-left: var(--sp-2); color: var(--text-faint); text-decoration: none; opacity: 0; }
-  .markdown :global(h1:hover .heading-anchor), .markdown :global(h2:hover .heading-anchor), .markdown :global(h3:hover .heading-anchor), .markdown :global(.heading-anchor:focus-visible) { opacity: 1; }
-  .markdown :global(.code-block) { position: relative; margin-bottom: var(--sp-3); }
-  .markdown :global(.code-block pre) { margin: 0; padding: var(--sp-3) var(--sp-4); overflow: auto; font-family: var(--mono); font-size: var(--fs-sm); background: var(--term-bg); color: var(--term-fg); border: 1px solid var(--border); border-radius: var(--r-md); }
-  .markdown :global(.copy-slot) { position: absolute; top: var(--sp-2); right: var(--sp-2); }
+  .markdown {
+    max-width: 760px;
+    line-height: 1.6;
+  }
+  .markdown :global(h1) {
+    font-size: var(--fs-2xl);
+    margin: var(--sp-5) 0 var(--sp-3);
+  }
+  .markdown :global(h2) {
+    font-size: var(--fs-xl);
+    margin: var(--sp-5) 0 var(--sp-3);
+  }
+  .markdown :global(h3) {
+    font-size: var(--fs-lg);
+    margin: var(--sp-4) 0 var(--sp-2);
+  }
+  .markdown :global(h1),
+  .markdown :global(h2),
+  .markdown :global(h3) {
+    scroll-margin-top: var(--sp-5);
+  }
+  .markdown :global(p),
+  .markdown :global(ul),
+  .markdown :global(ol) {
+    margin: 0 0 var(--sp-3);
+  }
+  .markdown :global(a) {
+    color: var(--accent);
+  }
+  .markdown :global(code) {
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+    background: var(--surface-2);
+    padding: 1px 4px;
+    border-radius: var(--r-sm);
+  }
+  .markdown :global(pre code) {
+    background: none;
+    padding: 0;
+    color: var(--term-fg);
+  }
+  .markdown :global(table) {
+    border-collapse: collapse;
+    margin-bottom: var(--sp-3);
+  }
+  .markdown :global(th),
+  .markdown :global(td) {
+    border: 1px solid var(--border);
+    padding: var(--sp-1) var(--sp-2);
+    text-align: left;
+  }
+  .markdown :global(blockquote) {
+    margin: 0 0 var(--sp-3);
+    padding-left: var(--sp-3);
+    border-left: 3px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+  .markdown :global(img) {
+    max-width: 100%;
+  }
+  .markdown :global(.heading-anchor) {
+    margin-left: var(--sp-2);
+    color: var(--text-faint);
+    text-decoration: none;
+    opacity: 0;
+  }
+  .markdown :global(h1:hover .heading-anchor),
+  .markdown :global(h2:hover .heading-anchor),
+  .markdown :global(h3:hover .heading-anchor),
+  .markdown :global(.heading-anchor:focus-visible) {
+    opacity: 1;
+  }
+  .markdown :global(.code-block) {
+    position: relative;
+    margin-bottom: var(--sp-3);
+  }
+  .markdown :global(.code-block pre) {
+    margin: 0;
+    padding: var(--sp-3) var(--sp-4);
+    overflow: auto;
+    font-family: var(--mono);
+    font-size: var(--fs-sm);
+    background: var(--term-bg);
+    color: var(--term-fg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+  .markdown :global(.copy-slot) {
+    position: absolute;
+    top: var(--sp-2);
+    right: var(--sp-2);
+  }
 </style>

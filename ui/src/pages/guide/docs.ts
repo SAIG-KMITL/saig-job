@@ -1,10 +1,10 @@
 import { api } from '$lib/api';
 import type { IconComponent } from '$lib/types';
 import ScrollText from '~icons/material-symbols/article-outline';
-  import LogIn from '~icons/material-symbols/login';
-  import Upload from '~icons/material-symbols/upload';
-  import CirclePlus from '~icons/material-symbols/add-circle-outline';
-  import SquareTerminal from '~icons/material-symbols/terminal';
+import LogIn from '~icons/material-symbols/login';
+import Upload from '~icons/material-symbols/upload';
+import CirclePlus from '~icons/material-symbols/add-circle-outline';
+import SquareTerminal from '~icons/material-symbols/terminal';
 
 // ============================
 // Config
@@ -37,9 +37,17 @@ export type DocContents = Record<string, string | null>;
 
 export const TOUR_STEPS: TourStep[] = [
   { title: 'Log in', text: 'Sign in with your Linux account. Jobs and files run as that user.', icon: LogIn },
-  { title: 'Upload files', text: 'Drag files or folders from your computer onto the Files page, or use Upload.', icon: Upload },
+  {
+    title: 'Upload files',
+    text: 'Drag files or folders from your computer onto the Files page, or use Upload.',
+    icon: Upload,
+  },
   { title: 'New job', text: 'Write a command or pick a notebook, set VRAM and time, then Submit.', icon: CirclePlus },
-  { title: 'Watch logs', text: 'Open a job to follow its live log. You can cancel it from the same page.', icon: ScrollText },
+  {
+    title: 'Watch logs',
+    text: 'Open a job to follow its live log. You can cancel it from the same page.',
+    icon: ScrollText,
+  },
   { title: 'Use terminal', text: 'Open a shell on the server in Terminal. It runs as you.', icon: SquareTerminal },
 ];
 

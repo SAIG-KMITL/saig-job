@@ -122,8 +122,22 @@ function cssVar(name: string): string {
 }
 
 const ANSI_THEME_KEYS = [
-  'black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white',
-  'brightBlack', 'brightRed', 'brightGreen', 'brightYellow', 'brightBlue', 'brightMagenta', 'brightCyan', 'brightWhite',
+  'black',
+  'red',
+  'green',
+  'yellow',
+  'blue',
+  'magenta',
+  'cyan',
+  'white',
+  'brightBlack',
+  'brightRed',
+  'brightGreen',
+  'brightYellow',
+  'brightBlue',
+  'brightMagenta',
+  'brightCyan',
+  'brightWhite',
 ];
 
 function ansiTheme(): Record<string, string> {
@@ -228,7 +242,7 @@ export function createTerminalStore(deps: StoreDeps): TerminalStore {
     links.delete(id);
     link.socket?.close();
     link.session.view.dispose();
-    if (activeId === id) activeId = links.size ? [...links.keys()].pop() ?? null : null;
+    if (activeId === id) activeId = links.size ? ([...links.keys()].pop() ?? null) : null;
     emit();
   };
 

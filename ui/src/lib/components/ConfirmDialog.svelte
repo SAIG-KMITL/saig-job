@@ -12,7 +12,15 @@
     oncancel?: () => void;
   }
 
-  let { open = $bindable(false), title, message, confirmLabel = 'Confirm', danger = false, onconfirm, oncancel }: Props = $props();
+  let {
+    open = $bindable(false),
+    title,
+    message,
+    confirmLabel = 'Confirm',
+    danger = false,
+    onconfirm,
+    oncancel,
+  }: Props = $props();
 
   function confirm(): void {
     open = false;
@@ -34,5 +42,8 @@
 </Modal>
 
 <style>
-  .message { margin: 0; color: var(--text-muted); }
+  .message {
+    margin: 0;
+    color: var(--text-muted);
+  }
 </style>

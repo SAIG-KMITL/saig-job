@@ -11,9 +11,7 @@ const IMAGE_MIMES = ['image/png', 'image/jpeg'];
 // Types
 // ============================
 export type NbOutput =
-  | { kind: 'text'; text: string }
-  | { kind: 'error'; text: string }
-  | { kind: 'image'; mime: string; data: string };
+  { kind: 'text'; text: string } | { kind: 'error'; text: string } | { kind: 'image'; mime: string; data: string };
 
 export interface NbCell {
   kind: 'markdown' | 'code' | 'raw';
@@ -50,7 +48,10 @@ function outputOf(raw: RawOutput): NbOutput | null {
   if (raw.output_type === 'stream') return { kind: 'text', text: joinText(raw.text) };
   if (raw.output_type === 'error') return { kind: 'error', text: stripAnsi(joinText(raw.traceback)) };
   const data = raw.data ?? {};
-  return imageOutput(data) ?? (data['text/plain'] !== undefined ? { kind: 'text', text: joinText(data['text/plain']) } : null);
+  return (
+    imageOutput(data) ??
+    (data['text/plain'] !== undefined ? { kind: 'text', text: joinText(data['text/plain']) } : null)
+  );
 }
 
 // ============================

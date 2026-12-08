@@ -19,10 +19,24 @@
 
 <style>
   .icon-btn {
-    display: inline-grid; place-items: center; width: 32px; height: 32px;
-    border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-muted);
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--text-muted);
   }
-  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
-  .icon-btn.active { background: var(--accent-soft); color: var(--accent); }
-  .icon-btn:focus-visible { box-shadow: var(--focus); }
+  .icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .icon-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .icon-btn:focus-visible {
+    box-shadow: var(--focus);
+  }
 </style>

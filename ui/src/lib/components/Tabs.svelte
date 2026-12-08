@@ -25,19 +25,44 @@
 
 <div class="tabs" role="tablist" tabindex="-1" onkeydown={onKeydown}>
   {#each tabs as tab (tab.id)}
-    <button role="tab" class="tab" class:active={active === tab.id} aria-selected={active === tab.id} tabindex={active === tab.id ? 0 : -1} onclick={() => select(tab.id)}>
+    <button
+      role="tab"
+      class="tab"
+      class:active={active === tab.id}
+      aria-selected={active === tab.id}
+      tabindex={active === tab.id ? 0 : -1}
+      onclick={() => select(tab.id)}
+    >
       {tab.label}
     </button>
   {/each}
 </div>
 
 <style>
-  .tabs { display: flex; gap: var(--sp-1); border-bottom: 1px solid var(--border); }
-  .tab {
-    height: 36px; padding: 0 var(--sp-3); border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
-    background: none; color: var(--text-muted); font-weight: 600;
+  .tabs {
+    display: flex;
+    gap: var(--sp-1);
+    border-bottom: 1px solid var(--border);
   }
-  .tab:hover { color: var(--text); }
-  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-  .tab:focus-visible { box-shadow: var(--focus); border-radius: var(--r-sm); }
+  .tab {
+    height: 36px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    background: none;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .tab:hover {
+    color: var(--text);
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab:focus-visible {
+    box-shadow: var(--focus);
+    border-radius: var(--r-sm);
+  }
 </style>

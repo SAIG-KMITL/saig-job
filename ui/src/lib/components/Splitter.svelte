@@ -58,11 +58,33 @@
   }
 </script>
 
-<button type="button" class="splitter" class:dragging aria-label={label} onpointerdown={start} onkeydown={onKeydown}></button>
+<button type="button" class="splitter" class:dragging aria-label={label} onpointerdown={start} onkeydown={onKeydown}
+></button>
 
 <style>
-  .splitter { width: 6px; padding: 0; border: 0; border-radius: 0; cursor: col-resize; background: transparent; position: relative; }
-  .splitter::after { content: ''; position: absolute; top: 0; bottom: 0; left: 2px; width: 2px; background: transparent; }
-  .splitter:hover::after, .splitter.dragging::after { background: var(--accent); }
-  .splitter:focus-visible { box-shadow: var(--focus); }
+  .splitter {
+    width: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    cursor: col-resize;
+    background: transparent;
+    position: relative;
+  }
+  .splitter::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 2px;
+    background: transparent;
+  }
+  .splitter:hover::after,
+  .splitter.dragging::after {
+    background: var(--accent);
+  }
+  .splitter:focus-visible {
+    box-shadow: var(--focus);
+  }
 </style>

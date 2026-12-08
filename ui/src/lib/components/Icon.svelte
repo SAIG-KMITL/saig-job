@@ -11,4 +11,11 @@
   let { icon: Glyph, size = 16, label, class: className }: Props = $props();
 </script>
 
-<Glyph width={size} height={size} class={className} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'} />
+<Glyph
+  width={size}
+  height={size}
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+/>

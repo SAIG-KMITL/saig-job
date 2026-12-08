@@ -51,7 +51,6 @@
     void loadJobs();
     input?.focus();
   });
-
 </script>
 
 {#if ui.paletteOpen}
@@ -71,7 +70,12 @@
       <ul class="list" role="listbox">
         {#each matches as item, i (item.id)}
           <li role="option" aria-selected={i === selected}>
-            <button class="row" class:selected={i === selected} onmouseenter={() => (selected = i)} onclick={() => run(item)}>
+            <button
+              class="row"
+              class:selected={i === selected}
+              onmouseenter={() => (selected = i)}
+              onclick={() => run(item)}
+            >
               <span class="group">{item.group}</span>
               <span class="label">{item.label}</span>
               {#if item.hint}<span class="hint">{item.hint}</span>{/if}
@@ -86,16 +90,83 @@
 {/if}
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center; align-items: flex-start; padding-top: 12vh; }
-  .scrim { position: absolute; inset: 0; border: 0; background: rgb(0 0 0 / 0.45); }
-  .palette { position: relative; width: min(560px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
-  .search { width: 100%; height: 48px; padding: 0 var(--sp-4); border: 0; border-bottom: 1px solid var(--border); background: transparent; font-size: var(--fs-lg); }
-  .search:focus-visible { box-shadow: inset 0 -2px 0 var(--accent); }
-  .list { list-style: none; margin: 0; padding: var(--sp-1); max-height: 60vh; overflow: auto; }
-  .row { display: flex; align-items: center; gap: var(--sp-3); width: 100%; height: 36px; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-sm); background: none; text-align: left; }
-  .row.selected { background: var(--accent-soft); color: var(--accent); }
-  .group { width: 64px; font-size: var(--fs-xs); color: var(--text-faint); }
-  .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hint { font-size: var(--fs-xs); color: var(--text-faint); }
-  .none { padding: var(--sp-3); color: var(--text-muted); text-align: center; }
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 12vh;
+  }
+  .scrim {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgb(0 0 0 / 0.45);
+  }
+  .palette {
+    position: relative;
+    width: min(560px, calc(100vw - 32px));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .search {
+    width: 100%;
+    height: 48px;
+    padding: 0 var(--sp-4);
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    font-size: var(--fs-lg);
+  }
+  .search:focus-visible {
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: var(--sp-1);
+    max-height: 60vh;
+    overflow: auto;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    height: 36px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    text-align: left;
+  }
+  .row.selected {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .group {
+    width: 64px;
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
+  .label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .hint {
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
+  .none {
+    padding: var(--sp-3);
+    color: var(--text-muted);
+    text-align: center;
+  }
 </style>

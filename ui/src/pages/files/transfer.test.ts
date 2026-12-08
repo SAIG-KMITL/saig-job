@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DRAG_MIME, decodeDragPaths, encodeDragPaths, isExternalDrag, isInternalDrag, pathFromHref, retargetRelPath } from './transfer';
+import {
+  DRAG_MIME,
+  decodeDragPaths,
+  encodeDragPaths,
+  isExternalDrag,
+  isInternalDrag,
+  pathFromHref,
+  retargetRelPath,
+} from './transfer';
 
 describe('drag and drop helpers', () => {
   it('round-trips dragged paths and ignores bad payloads', () => {

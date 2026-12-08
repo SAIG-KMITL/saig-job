@@ -270,15 +270,7 @@
   </section>
 
   <aside class="right">
-    <PlanCard
-      spec={spec}
-      status={planStatus}
-      error={planError}
-      queued={queued}
-      bind:followLogs
-      busy={busy}
-      onsubmit={submit}
-    />
+    <PlanCard {spec} status={planStatus} error={planError} {queued} bind:followLogs {busy} onsubmit={submit} />
   </aside>
 </div>
 

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi, type Mock } from 'vitest';
 import {
-  createHttpTransport, nextChunkEnd, progressRatio, speedBps, UploadQueue, UploadError, type UploadTransport,
+  createHttpTransport,
+  nextChunkEnd,
+  progressRatio,
+  speedBps,
+  UploadQueue,
+  UploadError,
+  type UploadTransport,
 } from './uploads';
 
 const CHUNK = 8;
@@ -55,7 +61,11 @@ describe('UploadQueue', () => {
     await queue.idle();
 
     const offsets = transport.put.mock.calls.map((call) => [call[1], call[2].size]);
-    expect(offsets).toEqual([[0, 8], [8, 8], [16, 4]]);
+    expect(offsets).toEqual([
+      [0, 8],
+      [8, 8],
+      [16, 4],
+    ]);
     expect(transport.done).toHaveBeenCalledWith('id-/home/a/f.bin');
     expect(queue.snapshot().find((item) => item.id === id)).toMatchObject({ status: 'done', sent: 20 });
   });
@@ -144,7 +154,12 @@ describe('UploadQueue', () => {
   it('cancelling a queued file never starts it', async () => {
     let release: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => (release = resolve));
-    const transport = fakeTransport({ init: vi.fn(async (path: string) => { await gate; return `id-${path}`; }) });
+    const transport = fakeTransport({
+      init: vi.fn(async (path: string) => {
+        await gate;
+        return `id-${path}`;
+      }),
+    });
     const queue = new UploadQueue(transport, { concurrency: 1, chunkBytes: () => CHUNK });
     queue.add([source('/a', 4)]);
     const [waitingId] = queue.add([source('/b', 4)]);
@@ -210,7 +225,9 @@ describe('createHttpTransport', () => {
   });
 
   it('turns an error reply into an UploadError with the server message', async () => {
-    const fetchFn = vi.fn(async () => new Response(JSON.stringify({ error: { code: 'conflict', message: 'busy' } }), { status: 409 }));
+    const fetchFn = vi.fn(
+      async () => new Response(JSON.stringify({ error: { code: 'conflict', message: 'busy' } }), { status: 409 }),
+    );
     const transport = createHttpTransport(fetchFn as unknown as typeof fetch, () => 'tok');
     await expect(transport.done('abc')).rejects.toMatchObject({ status: 409, message: 'busy' });
   });

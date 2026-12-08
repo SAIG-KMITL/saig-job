@@ -50,7 +50,12 @@ export function planTargets(
   return targets;
 }
 
-function targetFor(name: string, taken: Set<string>, action: ConflictAction | undefined, used: Set<string>): string | null {
+function targetFor(
+  name: string,
+  taken: Set<string>,
+  action: ConflictAction | undefined,
+  used: Set<string>,
+): string | null {
   if (!taken.has(name)) return name;
   if (action === 'replace') return name;
   if (action === 'keep') return uniqueName(name, used);

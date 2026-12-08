@@ -59,25 +59,76 @@
         <span class="muted">{entry.type === 'dir' ? 'Folder' : formatSize(entry.size)}</span>
       </button>
       <span class="more">
-        <IconButton label="More actions for {entry.name}" icon={EllipsisVertical} size={16} onclick={(event) => openMore(event, entry)} />
+        <IconButton
+          label="More actions for {entry.name}"
+          icon={EllipsisVertical}
+          size={16}
+          onclick={(event) => openMore(event, entry)}
+        />
       </span>
     </li>
   {/each}
 </ul>
 
 <style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); list-style: none; margin: 0; padding: var(--sp-3); }
-  .cell { position: relative; min-width: 0; }
-  .card {
-    display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); width: 100%; min-width: 0; box-sizing: border-box;
-    padding: var(--sp-3); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-    color: var(--text); font: inherit; text-align: left; cursor: pointer;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--sp-3);
+    list-style: none;
+    margin: 0;
+    padding: var(--sp-3);
   }
-  .card:hover { background: var(--surface-2); }
-  .card:focus-visible { outline: none; box-shadow: var(--focus); }
-  .card[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); }
-  .card[data-drop='true'] { outline: 2px dashed var(--accent); outline-offset: -2px; }
-  .more { position: absolute; top: var(--sp-2); right: var(--sp-2); }
-  .label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-sm); }
-  .muted { color: var(--text-muted); font-size: var(--fs-xs); }
+  .cell {
+    position: relative;
+    min-width: 0;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-1);
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: var(--sp-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .card:hover {
+    background: var(--surface-2);
+  }
+  .card:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+  .card[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .card[data-drop='true'] {
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+  }
+  .more {
+    position: absolute;
+    top: var(--sp-2);
+    right: var(--sp-2);
+  }
+  .label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--fs-sm);
+  }
+  .muted {
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+  }
 </style>

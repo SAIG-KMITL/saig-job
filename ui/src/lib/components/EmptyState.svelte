@@ -21,9 +21,25 @@
 </div>
 
 <style>
-  .empty { display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-6) var(--sp-4); text-align: center; }
-  .empty :global(.icon) { color: var(--text-faint); }
-  .title { font-size: var(--fs-lg); }
-  .text { margin: 0; max-width: 48ch; color: var(--text-muted); }
-  .action { margin-top: var(--sp-2); }
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-2);
+    padding: var(--sp-6) var(--sp-4);
+    text-align: center;
+  }
+  .empty :global(.icon) {
+    color: var(--text-faint);
+  }
+  .title {
+    font-size: var(--fs-lg);
+  }
+  .text {
+    margin: 0;
+    max-width: 48ch;
+    color: var(--text-muted);
+  }
+  .action {
+    margin-top: var(--sp-2);
+  }
 </style>

@@ -1,26 +1,84 @@
-*, *::before, *::after { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
-  background: var(--bg); color: var(--text); font-family: var(--font);
-  font-size: var(--fs-md); line-height: var(--lh); -webkit-font-smoothing: antialiased;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
-table, .num { font-variant-numeric: tabular-nums; }
-code, pre, kbd { font-family: var(--mono); }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus { outline: none; }
-:focus-visible { box-shadow: var(--focus); border-radius: var(--r-sm); }
-h1, h2, h3 { margin: 0; font-weight: 600; }
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-md);
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+}
+table,
+.num {
+  font-variant-numeric: tabular-nums;
+}
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus {
+  outline: none;
+}
+:focus-visible {
+  box-shadow: var(--focus);
+  border-radius: var(--r-sm);
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* Static code highlight classes, see lib/highlight.ts */
-.tok-keyword { color: var(--code-keyword); }
-.tok-string { color: var(--code-string); }
-.tok-number { color: var(--code-number); }
-.tok-comment { color: var(--code-comment); }
-.tok-function { color: var(--code-function); }
-.tok-type { color: var(--code-type); }
-.tok-punct { color: var(--code-punct); }
-.tok-attr { color: var(--code-attr); }
+.tok-keyword {
+  color: var(--code-keyword);
+}
+.tok-string {
+  color: var(--code-string);
+}
+.tok-number {
+  color: var(--code-number);
+}
+.tok-comment {
+  color: var(--code-comment);
+}
+.tok-function {
+  color: var(--code-function);
+}
+.tok-type {
+  color: var(--code-type);
+}
+.tok-punct {
+  color: var(--code-punct);
+}
+.tok-attr {
+  color: var(--code-attr);
+}

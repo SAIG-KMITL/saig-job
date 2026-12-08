@@ -3,7 +3,7 @@
   import StatCard from '$lib/components/StatCard.svelte';
   import { gpuUsage } from '$lib/gpu';
   import { EMPTY_VALUE, formatGb } from '$lib/format';
-  
+
   import type { GpuReply } from '$lib/types';
 
   interface Props {
@@ -27,11 +27,19 @@
 </div>
 
 <style>
-  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
   @media (max-width: 1099px) {
-    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   @media (max-width: 767px) {
-    .stats { grid-template-columns: 1fr; }
+    .stats {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

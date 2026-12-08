@@ -44,7 +44,11 @@ describe('readDropped', () => {
   it('walks dropped folders recursively, keeping empty folders and relative paths', async () => {
     const tree = await readDropped(
       transferOf([
-        dirEntry('proj', [fileEntry('a.py', 'x'), dirEntry('data', [fileEntry('b.csv', 'y')]), dirEntry('empty', [])], 1),
+        dirEntry(
+          'proj',
+          [fileEntry('a.py', 'x'), dirEntry('data', [fileEntry('b.csv', 'y')]), dirEntry('empty', [])],
+          1,
+        ),
         fileEntry('loose.txt', 'z'),
       ]),
     );

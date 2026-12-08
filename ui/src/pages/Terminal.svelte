@@ -86,8 +86,30 @@
 </div>
 
 <style>
-  .term-page { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--term-bg); color: var(--term-fg); }
-  .banner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-3); background: var(--danger-soft); color: var(--text); font-size: var(--fs-sm); }
-  .body { flex: 1; min-height: 0; padding: var(--sp-2) var(--sp-3); }
-  .body :global(.term-host) { height: 100%; }
+  .term-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: var(--term-bg);
+    color: var(--term-fg);
+  }
+  .banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    background: var(--danger-soft);
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .body :global(.term-host) {
+    height: 100%;
+  }
 </style>

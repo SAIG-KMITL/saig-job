@@ -56,12 +56,27 @@
 
 <div class="strip" role="tablist">
   {#each sessions as session (session.id)}
-    <div class="tab" class:active={session.id === activeId} role="tab" aria-selected={session.id === activeId} tabindex="0"
-      onkeydown={(event) => event.key === 'Enter' && onselect(session.id)}>
+    <div
+      class="tab"
+      class:active={session.id === activeId}
+      role="tab"
+      aria-selected={session.id === activeId}
+      tabindex="0"
+      onkeydown={(event) => event.key === 'Enter' && onselect(session.id)}
+    >
       {#if editingId === session.id}
-        <input class="rename" bind:value={draft} use:focusInput onblur={commitRename} onkeydown={onInputKey} aria-label="Shell name" />
+        <input
+          class="rename"
+          bind:value={draft}
+          use:focusInput
+          onblur={commitRename}
+          onkeydown={onInputKey}
+          aria-label="Shell name"
+        />
       {:else}
-        <button class="name" onclick={() => onselect(session.id)} ondblclick={() => startRename(session)}>{session.title}</button>
+        <button class="name" onclick={() => onselect(session.id)} ondblclick={() => startRename(session)}>
+          {session.title}
+        </button>
       {/if}
       <IconButton label={`Close ${session.title}`} icon={X} size={14} onclick={() => onclose(session.id)} />
     </div>
@@ -70,10 +85,49 @@
 </div>
 
 <style>
-  .strip { display: flex; align-items: stretch; gap: var(--sp-1); height: 32px; padding: 0 var(--sp-2); background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
-  .tab { display: flex; align-items: center; gap: var(--sp-1); padding: 0 var(--sp-1) 0 var(--sp-3); color: var(--text-muted); border-bottom: 2px solid transparent; }
-  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
-  .tab:focus-visible { box-shadow: var(--focus); }
-  .name { border: 0; background: none; color: inherit; font: inherit; font-size: var(--fs-sm); cursor: pointer; padding: 0; white-space: nowrap; }
-  .rename { width: 120px; font: inherit; font-size: var(--fs-sm); background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 0 var(--sp-1); }
+  .strip {
+    display: flex;
+    align-items: stretch;
+    gap: var(--sp-1);
+    height: 32px;
+    padding: 0 var(--sp-2);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: 0 var(--sp-1) 0 var(--sp-3);
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+  }
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+  .tab:focus-visible {
+    box-shadow: var(--focus);
+  }
+  .name {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .rename {
+    width: 120px;
+    font: inherit;
+    font-size: var(--fs-sm);
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    padding: 0 var(--sp-1);
+  }
 </style>

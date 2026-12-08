@@ -2,8 +2,22 @@
 // Types
 // ============================
 export type FileAction =
-  | 'open' | 'up' | 'delete' | 'rename' | 'copy' | 'cut' | 'paste' | 'selectAll'
-  | 'next' | 'prev' | 'extendNext' | 'extendPrev' | 'first' | 'last' | 'clear' | 'save';
+  | 'open'
+  | 'up'
+  | 'delete'
+  | 'rename'
+  | 'copy'
+  | 'cut'
+  | 'paste'
+  | 'selectAll'
+  | 'next'
+  | 'prev'
+  | 'extendNext'
+  | 'extendPrev'
+  | 'first'
+  | 'last'
+  | 'clear'
+  | 'save';
 
 export interface KeyInput {
   key: string;

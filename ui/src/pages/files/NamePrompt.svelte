@@ -48,6 +48,13 @@
 </Modal>
 
 <style>
-  .body { display: flex; flex-direction: column; gap: var(--sp-2); }
-  .label { font-size: var(--fs-sm); color: var(--text-muted); }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+  }
+  .label {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
 </style>

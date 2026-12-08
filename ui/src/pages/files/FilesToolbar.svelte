@@ -80,9 +80,24 @@
     <IconButton label="New file" icon={FilePlus} onclick={() => model.newFile()} />
     <IconButton label="Upload files" icon={Upload} onclick={() => onupload('files')} />
     <IconButton label="Upload folder" icon={FolderUp} onclick={() => onupload('folder')} />
-    <IconButton label="List view" icon={LayoutList} active={model.view === 'list'} onclick={() => model.setView('list')} />
-    <IconButton label="Grid view" icon={LayoutGrid} active={model.view === 'grid'} onclick={() => model.setView('grid')} />
-    <IconButton label={model.showHidden ? 'Hide hidden files' : 'Show hidden files'} icon={model.showHidden ? Eye : EyeOff} active={model.showHidden} onclick={() => model.toggleHidden()} />
+    <IconButton
+      label="List view"
+      icon={LayoutList}
+      active={model.view === 'list'}
+      onclick={() => model.setView('list')}
+    />
+    <IconButton
+      label="Grid view"
+      icon={LayoutGrid}
+      active={model.view === 'grid'}
+      onclick={() => model.setView('grid')}
+    />
+    <IconButton
+      label={model.showHidden ? 'Hide hidden files' : 'Show hidden files'}
+      icon={model.showHidden ? Eye : EyeOff}
+      active={model.showHidden}
+      onclick={() => model.toggleHidden()}
+    />
     <div class="search">
       <Input bind:value={model.query} type="search" placeholder="Filter" width="200px" />
     </div>
@@ -90,9 +105,33 @@
 </div>
 
 <style>
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); }
-  .crumbs { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; flex: 1 1 240px; }
-  .path-edit { flex: 1; min-width: 0; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
-  .search { margin-left: var(--sp-2); }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    flex: 1 1 240px;
+  }
+  .path-edit {
+    flex: 1;
+    min-width: 0;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-1);
+  }
+  .search {
+    margin-left: var(--sp-2);
+  }
 </style>

@@ -17,8 +17,23 @@
 </label>
 
 <style>
-  .check { display: inline-flex; align-items: center; gap: var(--sp-2); cursor: pointer; }
-  .check.disabled { opacity: 0.5; cursor: not-allowed; }
-  input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
-  input:focus-visible { box-shadow: var(--focus); }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    cursor: pointer;
+  }
+  .check.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  input:focus-visible {
+    box-shadow: var(--focus);
+  }
 </style>

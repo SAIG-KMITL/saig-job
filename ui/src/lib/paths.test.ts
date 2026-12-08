@@ -21,16 +21,20 @@ describe('paths', () => {
   });
 
   it('lists folders first and hides files outside the filter', () => {
-    const entry = (name: string, type: 'file' | 'dir'): { name: string; type: 'file' | 'dir'; size: number; mtime: number; mode: string } => ({
+    const entry = (
+      name: string,
+      type: 'file' | 'dir',
+    ): { name: string; type: 'file' | 'dir'; size: number; mtime: number; mode: string } => ({
       name,
       type,
       size: 0,
       mtime: 0,
       mode: 'rw-r--r--',
     });
-    const names = visibleEntries([entry('b.ipynb', 'file'), entry('z', 'dir'), entry('a.py', 'file'), entry('a', 'dir')], ['.ipynb']).map(
-      (item) => item.name,
-    );
+    const names = visibleEntries(
+      [entry('b.ipynb', 'file'), entry('z', 'dir'), entry('a.py', 'file'), entry('a', 'dir')],
+      ['.ipynb'],
+    ).map((item) => item.name);
     expect(names).toEqual(['a', 'z', 'b.ipynb']);
   });
 });

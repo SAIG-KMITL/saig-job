@@ -1,13 +1,28 @@
 import { ApiError } from '$lib/api';
 import {
-  copyPath, deletePaths, listDir, makeDir, readText, renamePath, writeText, type FileEntry,
+  copyPath,
+  deletePaths,
+  listDir,
+  makeDir,
+  readText,
+  renamePath,
+  writeText,
+  type FileEntry,
 } from '$lib/filesApi';
 import { toast } from '$lib/stores/toasts.svelte';
 import { type ConflictDecision } from './conflicts';
 import { visibleEntries, type EntryFilter } from './entries';
 import { previewKindFor, type PreviewKind } from './languages';
 import { baseName, extName, isInside, joinPath, parentPath, uniqueName } from './paths';
-import { EMPTY_SELECTION, moveIndex, selectAll, selectClick, selectedInOrder, type Modifiers, type Selection } from './selection';
+import {
+  EMPTY_SELECTION,
+  moveIndex,
+  selectAll,
+  selectClick,
+  selectedInOrder,
+  type Modifiers,
+  type Selection,
+} from './selection';
 import { queueDroppedTree } from './uploadPlan';
 import type { DroppedTree } from './dropEntries';
 import { uploadQueue } from './uploadStore.svelte';
@@ -256,15 +271,33 @@ export class FilesModel {
   }
 
   newFolder(): void {
-    this.askName({ title: 'New folder', label: 'Folder name', initial: '', confirmLabel: 'Create', run: (name) => this.createFolder(name) });
+    this.askName({
+      title: 'New folder',
+      label: 'Folder name',
+      initial: '',
+      confirmLabel: 'Create',
+      run: (name) => this.createFolder(name),
+    });
   }
 
   newFile(): void {
-    this.askName({ title: 'New file', label: 'File name', initial: '', confirmLabel: 'Create', run: (name) => this.createFile(name) });
+    this.askName({
+      title: 'New file',
+      label: 'File name',
+      initial: '',
+      confirmLabel: 'Create',
+      run: (name) => this.createFile(name),
+    });
   }
 
   rename(path: string): void {
-    this.askName({ title: 'Rename', label: 'New name', initial: baseName(path), confirmLabel: 'Rename', run: (name) => this.renameTo(path, name) });
+    this.askName({
+      title: 'Rename',
+      label: 'New name',
+      initial: baseName(path),
+      confirmLabel: 'Rename',
+      run: (name) => this.renameTo(path, name),
+    });
   }
 
   async createFolder(name: string): Promise<void> {
@@ -503,7 +536,9 @@ export class FilesModel {
   }
 
   private closeTabsUnder(path: string): void {
-    this.tabs.filter((tab) => tab.path === path || tab.path.startsWith(`${path}/`)).forEach((tab) => this.dropTab(tab.path));
+    this.tabs
+      .filter((tab) => tab.path === path || tab.path.startsWith(`${path}/`))
+      .forEach((tab) => this.dropTab(tab.path));
   }
 
   private retargetTabs(from: string, to: string): void {

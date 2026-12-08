@@ -6,7 +6,12 @@ function job(id: number, status: JobStatus, name = `run-${id}`, owner = 'alice')
   return { id, owner, name, status, vram: 1, exit_code: null, started_at: null, finished_at: null };
 }
 
-const JOBS = [job(1, 'done', 'train'), job(2, 'running', 'eval'), job(3, 'killed', 'sweep', 'bob'), job(4, 'queued', 'prep')];
+const JOBS = [
+  job(1, 'done', 'train'),
+  job(2, 'running', 'eval'),
+  job(3, 'killed', 'sweep', 'bob'),
+  job(4, 'queued', 'prep'),
+];
 
 describe('filterJobs', () => {
   it('filters by status chip, with Stopped covering cancelled, killed and timeout', () => {

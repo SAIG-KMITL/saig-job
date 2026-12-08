@@ -57,7 +57,11 @@
   <div class="top">
     <Logo compact={collapsed} />
     <span class="collapse">
-      <IconButton label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} icon={collapsed ? PanelLeftOpen : PanelLeftClose} onclick={toggleSidebar} />
+      <IconButton
+        label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        icon={collapsed ? PanelLeftOpen : PanelLeftClose}
+        onclick={toggleSidebar}
+      />
     </span>
   </div>
 
@@ -75,12 +79,28 @@
     {@const active = isActive(item.path, currentPath)}
     {#if collapsed}
       <Tooltip text={item.label}>
-        <a class="item" class:active href={`#${item.path}`} aria-current={active ? 'page' : undefined} aria-label={item.label} onclick={closeDrawer}>
+        <a
+          class="item"
+          class:active
+          href={`#${item.path}`}
+          aria-current={active ? 'page' : undefined}
+          aria-label={item.label}
+          onclick={closeDrawer}
+        >
           <Icon icon={item.icon} size={18} />
         </a>
       </Tooltip>
     {:else}
-      <a class="item" class:active href={`#${item.path}`} aria-current={active ? 'page' : undefined} onclick={(event) => { event.preventDefault(); go(item.path); }}>
+      <a
+        class="item"
+        class:active
+        href={`#${item.path}`}
+        aria-current={active ? 'page' : undefined}
+        onclick={(event) => {
+          event.preventDefault();
+          go(item.path);
+        }}
+      >
         <Icon icon={item.icon} size={18} />
         <span class="label">{item.label}</span>
       </a>
@@ -107,33 +127,139 @@
 
 <style>
   .sidebar {
-    position: sticky; top: 0; height: 100vh; width: var(--sidebar-w); display: flex; flex-direction: column;
-    background: var(--surface); border-right: 1px solid var(--border); overflow: hidden;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
   }
-  .sidebar.collapsed { width: var(--sidebar-w-collapsed); }
-  .top { display: flex; align-items: center; justify-content: space-between; height: var(--topbar-h); padding: 0 var(--sp-3) 0 var(--sp-4); border-bottom: 1px solid var(--border); }
-  .collapsed .top { justify-content: center; padding: 0; flex-direction: column; height: auto; min-height: var(--topbar-h); gap: var(--sp-2); }
-  .nav { display: grid; gap: 2px; padding: var(--sp-3) var(--sp-2); flex: 1; align-content: start; }
+  .sidebar.collapsed {
+    width: var(--sidebar-w-collapsed);
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--topbar-h);
+    padding: 0 var(--sp-3) 0 var(--sp-4);
+    border-bottom: 1px solid var(--border);
+  }
+  .collapsed .top {
+    justify-content: center;
+    padding: 0;
+    flex-direction: column;
+    height: auto;
+    min-height: var(--topbar-h);
+    gap: var(--sp-2);
+  }
+  .nav {
+    display: grid;
+    gap: 2px;
+    padding: var(--sp-3) var(--sp-2);
+    flex: 1;
+    align-content: start;
+  }
   .item {
-    display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: var(--r-md);
-    color: var(--text-muted); text-decoration: none; font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
   }
-  .item:hover { background: var(--surface-2); color: var(--text); }
-  .item.active { background: var(--accent-soft); color: var(--accent); }
-  .item:focus-visible { box-shadow: var(--focus); }
-  .collapsed .item { justify-content: center; padding: 0; width: 40px; margin: 0 auto; }
-  .divider { height: 1px; margin: var(--sp-2) var(--sp-1); background: var(--border); }
-  .bottom { border-top: 1px solid var(--border); padding-bottom: var(--sp-2); }
-  .me { padding: var(--sp-2); }
-  .chip { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-width: 0; padding: var(--sp-1); border-radius: var(--r-md); }
-  .chip:hover { background: var(--surface-2); }
-  .avatar { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: var(--fs-sm); }
-  .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tag { padding: 0 6px; border-radius: 999px; font-size: var(--fs-xs); color: var(--warn); background: var(--warn-soft); }
-  .label { white-space: nowrap; }
+  .item:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .item:focus-visible {
+    box-shadow: var(--focus);
+  }
+  .collapsed .item {
+    justify-content: center;
+    padding: 0;
+    width: 40px;
+    margin: 0 auto;
+  }
+  .divider {
+    height: 1px;
+    margin: var(--sp-2) var(--sp-1);
+    background: var(--border);
+  }
+  .bottom {
+    border-top: 1px solid var(--border);
+    padding-bottom: var(--sp-2);
+  }
+  .me {
+    padding: var(--sp-2);
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+    min-width: 0;
+    padding: var(--sp-1);
+    border-radius: var(--r-md);
+  }
+  .chip:hover {
+    background: var(--surface-2);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+  }
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tag {
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: var(--fs-xs);
+    color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .label {
+    white-space: nowrap;
+  }
   @media (max-width: 767px) {
-    .sidebar { position: fixed; top: 0; left: 0; z-index: 40; width: var(--sidebar-w); transform: translateX(-100%); transition: transform var(--dur) var(--ease); }
-    .sidebar.open { transform: none; box-shadow: var(--shadow); }
-    .collapse { display: none; }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      width: var(--sidebar-w);
+      transform: translateX(-100%);
+      transition: transform var(--dur) var(--ease);
+    }
+    .sidebar.open {
+      transform: none;
+      box-shadow: var(--shadow);
+    }
+    .collapse {
+      display: none;
+    }
   }
 </style>

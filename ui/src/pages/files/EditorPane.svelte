@@ -36,7 +36,12 @@
   <div class="tabs" role="tablist">
     {#each model.tabs as item (item.path)}
       <div class="tab" class:active={item.path === model.activeTab}>
-        <button class="tab-name" role="tab" aria-selected={item.path === model.activeTab} onclick={() => (model.activeTab = item.path)}>
+        <button
+          class="tab-name"
+          role="tab"
+          aria-selected={item.path === model.activeTab}
+          onclick={() => (model.activeTab = item.path)}
+        >
           <span class="label">{item.name}</span>
           {#if isDirty(item)}<span class="dirty" aria-label="Unsaved changes"></span>{/if}
         </button>
@@ -50,13 +55,24 @@
       <span class="path" title={tab.path}>{tab.path}</span>
       <div class="actions">
         {#if tab.kind === 'markdown'}
-          <Button size="sm" variant="ghost" onclick={() => model.setTabMode(tab.path, tab.mode === 'edit' ? 'preview' : 'edit')}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onclick={() => model.setTabMode(tab.path, tab.mode === 'edit' ? 'preview' : 'edit')}
+          >
             {tab.mode === 'edit' ? 'Preview' : 'Edit'}
           </Button>
         {/if}
-        <IconButton label="Download {tab.name}" icon={Download} size={16} onclick={() => triggerDownload(tab.path, tab.name)} />
+        <IconButton
+          label="Download {tab.name}"
+          icon={Download}
+          size={16}
+          onclick={() => triggerDownload(tab.path, tab.name)}
+        />
         {#if isEditable(tab.kind, tab.mode)}
-          <Button size="sm" variant="primary" disabled={!isDirty(tab)} onclick={() => model.saveTab(tab.path)}>Save</Button>
+          <Button size="sm" variant="primary" disabled={!isDirty(tab)} onclick={() => model.saveTab(tab.path)}>
+            Save
+          </Button>
         {/if}
       </div>
     </div>
@@ -81,19 +97,94 @@
 </section>
 
 <style>
-  .pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--border); background: var(--bg); }
-  .tabs { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--border); background: var(--surface); }
-  .tab { display: flex; align-items: center; gap: var(--sp-1); padding-right: var(--sp-1); border-right: 1px solid var(--border); }
-  .tab.active { background: var(--bg); }
-  .tab-name { display: flex; align-items: center; gap: var(--sp-2); height: 34px; padding: 0 var(--sp-2) 0 var(--sp-3); border: 0; background: none; color: var(--text-muted); font: inherit; font-size: var(--fs-sm); white-space: nowrap; }
-  .tab.active .tab-name { color: var(--text); }
-  .tab-name:focus-visible { outline: none; box-shadow: var(--focus); }
-  .label { max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
-  .dirty { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); }
-  .path { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-faint); font-family: var(--mono); font-size: var(--fs-xs); min-width: 0; }
-  .actions { display: flex; align-items: center; gap: var(--sp-2); }
-  .body { flex: 1; min-height: 0; overflow: hidden; }
-  .status { padding: var(--sp-4); color: var(--text-muted); }
-  .status.error { color: var(--danger); }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    border-left: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding-right: var(--sp-1);
+    border-right: 1px solid var(--border);
+  }
+  .tab.active {
+    background: var(--bg);
+  }
+  .tab-name {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 34px;
+    padding: 0 var(--sp-2) 0 var(--sp-3);
+    border: 0;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .tab.active .tab-name {
+    color: var(--text);
+  }
+  .tab-name:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+  .label {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dirty {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    padding: var(--sp-2) var(--sp-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-faint);
+    font-family: var(--mono);
+    font-size: var(--fs-xs);
+    min-width: 0;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .status {
+    padding: var(--sp-4);
+    color: var(--text-muted);
+  }
+  .status.error {
+    color: var(--danger);
+  }
 </style>

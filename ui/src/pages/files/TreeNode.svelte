@@ -52,7 +52,12 @@
 
 <li role="none">
   <div class="row" class:active={current === path} style:padding-left="{depth * INDENT_PX + BASE_PAD_PX}px">
-    <button class="chev" aria-label={expanded ? `Collapse ${name}` : `Expand ${name}`} aria-expanded={expanded} onclick={toggle}>
+    <button
+      class="chev"
+      aria-label={expanded ? `Collapse ${name}` : `Expand ${name}`}
+      aria-expanded={expanded}
+      onclick={toggle}
+    >
       {#if expanded}<Icon icon={ChevronDown} size={14} />{:else}<Icon icon={ChevronRight} size={14} />{/if}
     </button>
     <a class="name" href="#{filesHref(path)}" aria-current={current === path ? 'page' : undefined}>
@@ -70,12 +75,51 @@
 </li>
 
 <style>
-  ul { list-style: none; margin: 0; padding: 0; }
-  .row { display: flex; align-items: center; gap: var(--sp-1); min-height: 28px; border-radius: var(--r-sm); }
-  .row:hover { background: var(--surface-2); }
-  .row.active { background: var(--accent-soft); color: var(--accent); }
-  .chev { display: inline-flex; border: 0; padding: 0; background: none; color: var(--text-faint); border-radius: var(--r-sm); }
-  .chev:focus-visible, .name:focus-visible { outline: none; box-shadow: var(--focus); }
-  .name { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; flex: 1; color: inherit; text-decoration: none; font-size: var(--fs-sm); }
-  .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    min-height: 28px;
+    border-radius: var(--r-sm);
+  }
+  .row:hover {
+    background: var(--surface-2);
+  }
+  .row.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .chev {
+    display: inline-flex;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: var(--text-faint);
+    border-radius: var(--r-sm);
+  }
+  .chev:focus-visible,
+  .name:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+  .name {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+    font-size: var(--fs-sm);
+  }
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 </style>

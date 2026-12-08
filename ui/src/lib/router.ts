@@ -63,7 +63,10 @@ export function loginRedirect(path: string): string {
   return `${LOGIN}?next=${encodeURIComponent(path)}`;
 }
 
-export function findRoute<C>(routes: RouteDef<C>[], path: string): { route: RouteDef<C>; params: Record<string, string> } | null {
+export function findRoute<C>(
+  routes: RouteDef<C>[],
+  path: string,
+): { route: RouteDef<C>; params: Record<string, string> } | null {
   for (const route of routes) {
     const params = matchPath(route.path, path);
     if (params) return { route, params };

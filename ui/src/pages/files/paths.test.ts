@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
-  baseName, crumbsFor, extName, filesHref, isInside, joinPath, parentPath, pathFromParam, shellQuote, uniqueName,
+  baseName,
+  crumbsFor,
+  extName,
+  filesHref,
+  isInside,
+  joinPath,
+  parentPath,
+  pathFromParam,
+  shellQuote,
+  uniqueName,
 } from './paths';
 
 describe('path helpers', () => {

@@ -3,7 +3,8 @@
   import X from '~icons/material-symbols/close';
   import IconButton from './IconButton.svelte';
 
-  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const FOCUSABLE =
+    'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
   interface Props {
     open?: boolean;
@@ -58,7 +59,16 @@
 
 {#if open}
   <div class="backdrop" role="presentation" onclick={close}>
-    <div class="dialog" role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={dialog} onclick={(event) => event.stopPropagation()} onkeydown={onKeydown}>
+    <div
+      class="dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      tabindex="-1"
+      bind:this={dialog}
+      onclick={(event) => event.stopPropagation()}
+      onkeydown={onKeydown}
+    >
       <header class="head">
         <h2 class="title">{title}</h2>
         <IconButton label="Close" icon={X} onclick={close} />
@@ -71,15 +81,43 @@
 
 <style>
   .backdrop {
-    position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--sp-4);
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: var(--sp-4);
     background: rgb(0 0 0 / 0.45);
   }
   .dialog {
-    width: min(480px, 100%); max-height: calc(100vh - 2 * var(--sp-4)); display: flex; flex-direction: column;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow);
+    width: min(480px, 100%);
+    max-height: calc(100vh - 2 * var(--sp-4));
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
   }
-  .head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border); }
-  .title { font-size: var(--fs-lg); }
-  .body { padding: var(--sp-5); overflow: auto; }
-  .foot { display: flex; justify-content: flex-end; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); border-top: 1px solid var(--border); }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--sp-4) var(--sp-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .title {
+    font-size: var(--fs-lg);
+  }
+  .body {
+    padding: var(--sp-5);
+    overflow: auto;
+  }
+  .foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+    padding: var(--sp-4) var(--sp-5);
+    border-top: 1px solid var(--border);
+  }
 </style>

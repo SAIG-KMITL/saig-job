@@ -59,15 +59,45 @@
 
 <style>
   .context-menu {
-    position: fixed; z-index: 70; min-width: 200px; margin: 0; padding: var(--sp-1); list-style: none;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow);
+    position: fixed;
+    z-index: 70;
+    min-width: 200px;
+    margin: 0;
+    padding: var(--sp-1);
+    list-style: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow);
   }
   .item {
-    display: flex; align-items: center; gap: var(--sp-2); width: 100%; padding: 0 var(--sp-3); min-height: 32px;
-    border: 0; border-radius: var(--r-sm); background: none; color: var(--text); font: inherit; font-size: var(--fs-sm); text-align: left;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+    padding: 0 var(--sp-3);
+    min-height: 32px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: left;
   }
-  .item:hover, .item:focus-visible { background: var(--surface-3); outline: none; }
-  .item.danger { color: var(--danger); }
-  .label { flex: 1; }
-  .hint { color: var(--text-faint); font-size: var(--fs-xs); }
+  .item:hover,
+  .item:focus-visible {
+    background: var(--surface-3);
+    outline: none;
+  }
+  .item.danger {
+    color: var(--danger);
+  }
+  .label {
+    flex: 1;
+  }
+  .hint {
+    color: var(--text-faint);
+    font-size: var(--fs-xs);
+  }
 </style>

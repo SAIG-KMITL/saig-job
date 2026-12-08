@@ -53,7 +53,10 @@ describe('api', () => {
   });
 
   it('parses the error envelope into ApiError', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(409, { error: { code: 'conflict', message: 'changed' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse(409, { error: { code: 'conflict', message: 'changed' } })),
+    );
 
     const err = await api('PUT', '/files/write').catch((e: unknown) => e);
 
@@ -72,7 +75,10 @@ describe('api', () => {
   });
 
   it('clears the session and redirects to login on 401', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(401, { error: { code: 'unauthenticated', message: 'no' } })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse(401, { error: { code: 'unauthenticated', message: 'no' } })),
+    );
 
     await expect(api('GET', '/jobs')).rejects.toMatchObject({ status: 401 });
 

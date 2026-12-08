@@ -59,6 +59,11 @@
 {/if}
 
 <style>
-  .title { font-size: var(--fs-2xl); margin-bottom: var(--sp-4); }
-  .tabs { margin-bottom: var(--sp-4); }
+  .title {
+    font-size: var(--fs-2xl);
+    margin-bottom: var(--sp-4);
+  }
+  .tabs {
+    margin-bottom: var(--sp-4);
+  }
 </style>

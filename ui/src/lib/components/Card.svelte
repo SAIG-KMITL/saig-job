@@ -15,7 +15,15 @@
 </section>
 
 <style>
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
-  .padded { padding: var(--sp-5); }
-  .elevated { box-shadow: var(--shadow); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+  }
+  .padded {
+    padding: var(--sp-5);
+  }
+  .elevated {
+    box-shadow: var(--shadow);
+  }
 </style>

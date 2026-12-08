@@ -51,6 +51,12 @@
 </Card>
 
 <style>
-  .card-body { display: grid; gap: var(--sp-3); padding: var(--sp-4); }
-  .title { font-size: var(--fs-lg); }
+  .card-body {
+    display: grid;
+    gap: var(--sp-3);
+    padding: var(--sp-4);
+  }
+  .title {
+    font-size: var(--fs-lg);
+  }
 </style>

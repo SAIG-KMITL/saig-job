@@ -20,10 +20,21 @@
 
 <style>
   .select {
-    height: 34px; padding: 0 var(--sp-3); width: 100%;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md);
+    height: 34px;
+    padding: 0 var(--sp-3);
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
   }
-  .select:hover { border-color: var(--border-strong); }
-  .select:focus-visible { border-color: var(--accent); box-shadow: var(--focus); }
-  .select.invalid { border-color: var(--danger); }
+  .select:hover {
+    border-color: var(--border-strong);
+  }
+  .select:focus-visible {
+    border-color: var(--accent);
+    box-shadow: var(--focus);
+  }
+  .select.invalid {
+    border-color: var(--danger);
+  }
 </style>

@@ -181,18 +181,69 @@
     {/if}
   {/if}
 
-  <ConfirmDialog bind:open={confirmOpen} title="Cancel job #{jobId}?" message="The job stops and its GPU memory is freed." confirmLabel="Cancel job" danger onconfirm={cancelJob} />
+  <ConfirmDialog
+    bind:open={confirmOpen}
+    title="Cancel job #{jobId}?"
+    message="The job stops and its GPU memory is freed."
+    confirmLabel="Cancel job"
+    danger
+    onconfirm={cancelJob}
+  />
 </div>
 
 <style>
-  .page { display: flex; flex-direction: column; gap: var(--sp-4); }
-  .spec { display: flex; flex-direction: column; gap: var(--sp-2); height: 480px; }
-  .spec-tools { display: flex; justify-content: flex-end; }
-  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
-  .title { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
-  h1 { margin: 0; font-size: var(--fs-2xl); overflow-wrap: anywhere; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-  .cli { display: inline-flex; align-items: center; gap: var(--sp-2); margin-left: var(--sp-2); color: var(--text-muted); font-size: var(--fs-sm); }
-  .cli code { font-family: var(--mono); }
-  .logs { height: 70vh; min-height: 320px; }
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-4);
+  }
+  .spec {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    height: 480px;
+  }
+  .spec-tools {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+  .title {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--fs-2xl);
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .cli {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-left: var(--sp-2);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  .cli code {
+    font-family: var(--mono);
+  }
+  .logs {
+    height: 70vh;
+    min-height: 320px;
+  }
 </style>

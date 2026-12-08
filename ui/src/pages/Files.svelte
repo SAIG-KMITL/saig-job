@@ -20,7 +20,14 @@
   import type { MenuItem, PageProps } from '$lib/types';
   import { actionForKey, type FileAction } from './files/keys';
   import { FilesModel, errorText } from './files/model.svelte';
-  import { DRAG_MIME, decodeDragPaths, encodeDragPaths, isExternalDrag, isInternalDrag, pathFromHref } from './files/transfer';
+  import {
+    DRAG_MIME,
+    decodeDragPaths,
+    encodeDragPaths,
+    isExternalDrag,
+    isInternalDrag,
+    pathFromHref,
+  } from './files/transfer';
   import { readDropped, treeFromFileList, type DroppedTree } from './files/dropEntries';
   import { submitHref, terminalHref } from './files/actions';
   import { extName, isInside, pathFromParam, parentPath } from './files/paths';
@@ -123,15 +130,23 @@
     const path = model.pathOf(entry);
     const isDir = entry.type === 'dir';
     const single = model.selectedPaths.length <= 1;
-    const items: MenuItem[] = [
-      { label: 'Open', icon: FolderOpen, onselect: () => void model.open(entry) },
-    ];
+    const items: MenuItem[] = [{ label: 'Open', icon: FolderOpen, onselect: () => void model.open(entry) }];
     if (!isDir) items.push({ label: 'Edit', icon: FileText, onselect: () => void editFile(path) });
-    items.push({ label: 'Download', icon: Download, onselect: () => triggerDownload(path, isDir ? `${entry.name}.zip` : entry.name) });
+    items.push({
+      label: 'Download',
+      icon: Download,
+      onselect: () => triggerDownload(path, isDir ? `${entry.name}.zip` : entry.name),
+    });
     if (single) items.push({ label: 'Rename', icon: Pencil, hint: 'F2', onselect: () => model.rename(path) });
     items.push({ label: 'Copy', icon: Copy, hint: 'Ctrl+C', onselect: () => model.copySelection('copy') });
     items.push({ label: 'Move', icon: Scissors, hint: 'Ctrl+X', onselect: () => model.copySelection('cut') });
-    items.push({ label: 'Delete', icon: Trash2, hint: 'Del', danger: true, onselect: () => model.confirmDelete(model.selectedPaths) });
+    items.push({
+      label: 'Delete',
+      icon: Trash2,
+      hint: 'Del',
+      danger: true,
+      onselect: () => model.confirmDelete(model.selectedPaths),
+    });
     items.push({ label: 'Copy path', icon: Clipboard, onselect: () => copyPathText(path) });
     const submit = isDir ? null : submitHref(path, extName(entry.name), model.path);
     if (submit !== null) items.push({ label: 'Run as job', icon: Play, onselect: () => navigate(submit) });
@@ -154,22 +169,38 @@
 
   function runAction(action: FileAction): void {
     switch (action) {
-      case 'open': return runOpen();
-      case 'up': return void model.up();
-      case 'delete': return model.confirmDelete(model.selectedPaths);
-      case 'rename': return renameSelected();
-      case 'copy': return model.copySelection('copy');
-      case 'cut': return model.copySelection('cut');
-      case 'paste': return void model.paste();
-      case 'selectAll': return model.selectEverything();
-      case 'next': return model.step(1, false);
-      case 'prev': return model.step(-1, false);
-      case 'extendNext': return model.step(1, true);
-      case 'extendPrev': return model.step(-1, true);
-      case 'first': return model.edgeStep(false);
-      case 'last': return model.edgeStep(true);
-      case 'clear': return model.clearSelection();
-      case 'save': return saveActive();
+      case 'open':
+        return runOpen();
+      case 'up':
+        return void model.up();
+      case 'delete':
+        return model.confirmDelete(model.selectedPaths);
+      case 'rename':
+        return renameSelected();
+      case 'copy':
+        return model.copySelection('copy');
+      case 'cut':
+        return model.copySelection('cut');
+      case 'paste':
+        return void model.paste();
+      case 'selectAll':
+        return model.selectEverything();
+      case 'next':
+        return model.step(1, false);
+      case 'prev':
+        return model.step(-1, false);
+      case 'extendNext':
+        return model.step(1, true);
+      case 'extendPrev':
+        return model.step(-1, true);
+      case 'first':
+        return model.edgeStep(false);
+      case 'last':
+        return model.edgeStep(true);
+      case 'clear':
+        return model.clearSelection();
+      case 'save':
+        return saveActive();
     }
   }
 
@@ -317,7 +348,15 @@
 <div class="files" class:split={model.tabs.length > 0}>
   <FilesSidebar {model} />
 
-  <section class="main" aria-label="Files" bind:this={mainPane} ondragenter={onPaneDragEnter} ondragleave={onPaneDragLeave} ondragover={onPaneDragOver} ondrop={onPaneDrop}>
+  <section
+    class="main"
+    aria-label="Files"
+    bind:this={mainPane}
+    ondragenter={onPaneDragEnter}
+    ondragleave={onPaneDragLeave}
+    ondragover={onPaneDragOver}
+    ondrop={onPaneDrop}
+  >
     <FilesToolbar {model} onupload={openPicker} ondragover={onCrumbOver} ondrop={onCrumbDrop} />
 
     <div class="content" role="presentation" onclick={onContentClick}>
@@ -336,9 +375,21 @@
       {:else if model.visible.length === 0}
         <EmptyState title="No matches" text="Nothing in this folder matches the filter." />
       {:else if model.view === 'list'}
-        <FileList rows={model.visible} pathOf={(entry) => model.pathOf(entry)} selected={model.selection.selected} {dropTarget} {handlers} />
+        <FileList
+          rows={model.visible}
+          pathOf={(entry) => model.pathOf(entry)}
+          selected={model.selection.selected}
+          {dropTarget}
+          {handlers}
+        />
       {:else}
-        <FileGrid rows={model.visible} pathOf={(entry) => model.pathOf(entry)} selected={model.selection.selected} {dropTarget} {handlers} />
+        <FileGrid
+          rows={model.visible}
+          pathOf={(entry) => model.pathOf(entry)}
+          selected={model.selection.selected}
+          {dropTarget}
+          {handlers}
+        />
       {/if}
     </div>
 
@@ -379,21 +430,56 @@
 
 <style>
   .files {
-    display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); height: 100%; min-height: 0;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
     background: var(--bg);
   }
-  .files.split { grid-template-columns: var(--sidebar-w) minmax(0, 1fr) minmax(0, 1fr); }
-  .main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; outline: none; }
-  .main:focus-visible { box-shadow: inset var(--focus); }
-  .content { flex: 1; min-height: 0; overflow: auto; }
+  .files.split {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    outline: none;
+  }
+  .main:focus-visible {
+    box-shadow: inset var(--focus);
+  }
+  .content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
   .overlay {
-    position: absolute; inset: var(--sp-3); z-index: 40; display: flex; align-items: center; justify-content: center;
-    border: 2px dashed var(--accent); border-radius: var(--r-lg); background: var(--accent-soft);
-    color: var(--accent); font-weight: 600; pointer-events: none;
+    position: absolute;
+    inset: var(--sp-3);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--accent);
+    border-radius: var(--r-lg);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    pointer-events: none;
   }
   @media (max-width: 767px) {
-    .files, .files.split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-    .files.split .main { display: none; }
-    .files.split :global(.pane) { border-left: 0; }
+    .files,
+    .files.split {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    .files.split .main {
+      display: none;
+    }
+    .files.split :global(.pane) {
+      border-left: 0;
+    }
   }
 </style>

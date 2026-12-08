@@ -150,7 +150,15 @@ export class UploadQueue {
     const ids = sources.map((source) => {
       const id = this.nextId++;
       this.sources.set(id, source);
-      this.items.push({ id, path: source.path, size: source.size, sent: 0, status: 'queued', error: null, uploadId: null });
+      this.items.push({
+        id,
+        path: source.path,
+        size: source.size,
+        sent: 0,
+        status: 'queued',
+        error: null,
+        uploadId: null,
+      });
       return id;
     });
     this.pump();
@@ -177,7 +185,9 @@ export class UploadQueue {
   }
 
   clearFinished(): void {
-    this.items = this.items.filter((item) => item.status === 'queued' || item.status === 'uploading' || item.status === 'error');
+    this.items = this.items.filter(
+      (item) => item.status === 'queued' || item.status === 'uploading' || item.status === 'error',
+    );
     this.notify();
   }
 

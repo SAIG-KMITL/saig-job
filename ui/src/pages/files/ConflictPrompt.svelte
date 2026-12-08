@@ -28,7 +28,9 @@
 </script>
 
 <Modal open={request !== null} title="Name already exists" onclose={() => answer('skip')}>
-  <p class="text"><span class="name">{request?.name ?? ''}</span> is already in this folder. What should happen to the new file?</p>
+  <p class="text">
+    <span class="name">{request?.name ?? ''}</span> is already in this folder. What should happen to the new file?
+  </p>
   <label class="apply"><Checkbox bind:checked={applyAll}>Apply to all</Checkbox></label>
   {#snippet footer()}
     <Button variant="secondary" onclick={() => answer('skip')}>Skip</Button>
@@ -38,7 +40,15 @@
 </Modal>
 
 <style>
-  .text { margin: 0 0 var(--sp-3); color: var(--text-muted); }
-  .name { color: var(--text); font-family: var(--mono); }
-  .apply { font-size: var(--fs-sm); }
+  .text {
+    margin: 0 0 var(--sp-3);
+    color: var(--text-muted);
+  }
+  .name {
+    color: var(--text);
+    font-family: var(--mono);
+  }
+  .apply {
+    font-size: var(--fs-sm);
+  }
 </style>

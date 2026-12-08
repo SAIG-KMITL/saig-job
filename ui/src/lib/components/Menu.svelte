@@ -51,22 +51,70 @@
 </div>
 
 <style>
-  .menu { position: relative; display: inline-flex; }
-  .trigger { display: inline-flex; border: 0; padding: 0; background: none; color: inherit; border-radius: var(--r-md); }
-  .trigger:focus-visible { box-shadow: var(--focus); }
+  .menu {
+    position: relative;
+    display: inline-flex;
+  }
+  .trigger {
+    display: inline-flex;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    border-radius: var(--r-md);
+  }
+  .trigger:focus-visible {
+    box-shadow: var(--focus);
+  }
   .panel {
-    position: absolute; top: calc(100% + 6px); z-index: 60; min-width: 200px; margin: 0; padding: var(--sp-1);
-    list-style: none; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow);
+    position: absolute;
+    top: calc(100% + 6px);
+    z-index: 60;
+    min-width: 200px;
+    margin: 0;
+    padding: var(--sp-1);
+    list-style: none;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow);
   }
-  .panel.left { left: 0; }
-  .panel.right { right: 0; }
-  .panel.up { top: auto; bottom: calc(100% + 6px); }
+  .panel.left {
+    left: 0;
+  }
+  .panel.right {
+    right: 0;
+  }
+  .panel.up {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
   .item {
-    display: flex; align-items: center; gap: 10px; width: 100%; height: 34px; padding: 0 var(--sp-3);
-    border: 0; border-radius: var(--r-sm); background: none; color: var(--text); text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 34px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--text);
+    text-align: left;
   }
-  .item:hover, .item:focus-visible { background: var(--surface-3); outline: none; }
-  .item.danger { color: var(--danger); }
-  .label { flex: 1; }
-  .hint { font-size: var(--fs-xs); color: var(--text-faint); }
+  .item:hover,
+  .item:focus-visible {
+    background: var(--surface-3);
+    outline: none;
+  }
+  .item.danger {
+    color: var(--danger);
+  }
+  .label {
+    flex: 1;
+  }
+  .hint {
+    font-size: var(--fs-xs);
+    color: var(--text-faint);
+  }
 </style>

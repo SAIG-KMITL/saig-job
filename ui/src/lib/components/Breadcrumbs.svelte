@@ -16,9 +16,28 @@
 </nav>
 
 <style>
-  .crumbs { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; font-size: var(--fs-sm); color: var(--text-muted); }
-  .seg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; text-decoration: none; }
-  a.seg:hover { color: var(--text); }
-  .current { color: var(--text); }
-  .sep { color: var(--text-faint); }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+  .seg {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit;
+    text-decoration: none;
+  }
+  a.seg:hover {
+    color: var(--text);
+  }
+  .current {
+    color: var(--text);
+  }
+  .sep {
+    color: var(--text-faint);
+  }
 </style>

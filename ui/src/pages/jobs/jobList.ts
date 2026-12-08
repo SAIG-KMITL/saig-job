@@ -83,7 +83,9 @@ export function jobColumns(includeOwner: boolean): Column<JobSummary>[] {
     { key: 'status', label: 'Status', sortable: true, value: (job) => job.status },
     { key: 'vram', label: 'VRAM GB', sortable: true, align: 'right', value: (job) => job.vram },
   ];
-  const owner: Column<JobSummary>[] = includeOwner ? [{ key: 'owner', label: 'Owner', sortable: true, value: (job) => job.owner }] : [];
+  const owner: Column<JobSummary>[] = includeOwner
+    ? [{ key: 'owner', label: 'Owner', sortable: true, value: (job) => job.owner }]
+    : [];
   const tail: Column<JobSummary>[] = [
     { key: 'started', label: 'Started / Duration', sortable: true, value: (job) => job.started_at ?? 0 },
     { key: 'exit', label: 'Exit', sortable: true, align: 'right', value: (job) => job.exit_code ?? '' },

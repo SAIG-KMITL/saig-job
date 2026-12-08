@@ -74,9 +74,22 @@
 </script>
 
 <div class="chart" bind:clientWidth={width}>
-  <svg width={frame.width} height={CHART_HEIGHT} role="img" aria-label={label} onpointermove={onPointerMove} onpointerleave={onPointerLeave}>
+  <svg
+    width={frame.width}
+    height={CHART_HEIGHT}
+    role="img"
+    aria-label={label}
+    onpointermove={onPointerMove}
+    onpointerleave={onPointerLeave}
+  >
     {#each yLabels as value (value)}
-      <line class="grid" x1={CHART_PAD.left} x2={frame.width - CHART_PAD.right} y1={scaleY(value, max)} y2={scaleY(value, max)} />
+      <line
+        class="grid"
+        x1={CHART_PAD.left}
+        x2={frame.width - CHART_PAD.right}
+        y1={scaleY(value, max)}
+        y2={scaleY(value, max)}
+      />
       <text class="tick end" x={CHART_PAD.left - LABEL_GAP} y={scaleY(value, max)}>{formatY(value)}</text>
     {/each}
     <line class="total" x1={CHART_PAD.left} x2={frame.width - CHART_PAD.right} y1={totalY} y2={totalY} />
@@ -102,24 +115,72 @@
 </div>
 
 <style>
-  .chart { position: relative; width: 100%; }
-  svg { display: block; overflow: visible; }
-  .grid { stroke: var(--border); stroke-width: 1; }
-  .total { stroke: var(--border-strong); stroke-width: 1; stroke-dasharray: 4 4; }
-  .cross { stroke: var(--border-strong); stroke-width: 1; }
-  .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
-  .fill { fill: var(--accent-soft); stroke: none; }
-  .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-  .tick { font-size: var(--fs-xs); fill: var(--text-muted); font-variant-numeric: tabular-nums; }
-  .end { text-anchor: end; dominant-baseline: middle; }
-  .middle { text-anchor: middle; }
+  .chart {
+    position: relative;
+    width: 100%;
+  }
+  svg {
+    display: block;
+    overflow: visible;
+  }
+  .grid {
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .total {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+  }
+  .cross {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+  }
+  .line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .fill {
+    fill: var(--accent-soft);
+    stroke: none;
+  }
+  .dot {
+    fill: var(--accent);
+    stroke: var(--surface);
+    stroke-width: 2;
+  }
+  .tick {
+    font-size: var(--fs-xs);
+    fill: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .end {
+    text-anchor: end;
+    dominant-baseline: middle;
+  }
+  .middle {
+    text-anchor: middle;
+  }
   .tooltip {
-    position: absolute; transform: translateY(-50%); padding: var(--sp-1) var(--sp-2);
-    border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface-2);
-    box-shadow: var(--shadow); font-size: var(--fs-xs); white-space: nowrap; pointer-events: none;
+    position: absolute;
+    transform: translateY(-50%);
+    padding: var(--sp-1) var(--sp-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    box-shadow: var(--shadow);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    pointer-events: none;
   }
   .empty {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    color: var(--text-muted); font-size: var(--fs-sm);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
   }
 </style>

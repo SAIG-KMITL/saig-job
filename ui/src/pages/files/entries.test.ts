@@ -30,7 +30,10 @@ describe('sorting and filtering', () => {
 
   it('hides dotfiles unless asked and matches the query case-insensitively', () => {
     const entries = [entry('.env'), entry('Notes.md'), entry('run.py')];
-    expect(filterEntries(entries, { query: '', showHidden: false }).map((item) => item.name)).toEqual(['Notes.md', 'run.py']);
+    expect(filterEntries(entries, { query: '', showHidden: false }).map((item) => item.name)).toEqual([
+      'Notes.md',
+      'run.py',
+    ]);
     expect(filterEntries(entries, { query: 'NOTE', showHidden: true }).map((item) => item.name)).toEqual(['Notes.md']);
     expect(visibleEntries(entries, { query: 'env', showHidden: true })).toHaveLength(1);
   });

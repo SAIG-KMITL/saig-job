@@ -25,7 +25,17 @@ const JOB: JobRow = {
 describe('specOf', () => {
   it('keeps only the submitted spec fields', () => {
     const spec = specOf(JOB);
-    expect(Object.keys(spec).sort()).toEqual(['command', 'cpus', 'env', 'mem_gb', 'mounts', 'name', 'timeout_s', 'vram', 'workdir']);
+    expect(Object.keys(spec).sort()).toEqual([
+      'command',
+      'cpus',
+      'env',
+      'mem_gb',
+      'mounts',
+      'name',
+      'timeout_s',
+      'vram',
+      'workdir',
+    ]);
   });
 });
 
