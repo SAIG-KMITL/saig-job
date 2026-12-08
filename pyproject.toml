@@ -27,6 +27,7 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["saig_job"]
+artifacts = ["saig_job/web/static"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

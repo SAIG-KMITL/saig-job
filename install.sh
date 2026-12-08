@@ -168,11 +168,17 @@ install_tls() {
     make_self_signed_cert "$cert" "$key"
 }
 
+# Not every hostname supports -I, so fall back to ip.
+host_ips() {
+    hostname -I 2>/dev/null && return
+    ip -o addr show scope global 2>/dev/null | awk '{split($4, a, "/"); print a[1]}'
+}
+
 make_self_signed_cert() {
     local cert="$1" key="$2" host san ip
     host="$(hostname)"
     san="DNS:$host"
-    for ip in $(hostname -I 2>/dev/null || true); do
+    for ip in $(host_ips); do
         san="$san,IP:$ip"
     done
     log "Making a self-signed TLS certificate for $host ($cert)"
