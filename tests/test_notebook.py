@@ -98,7 +98,7 @@ def test_wrong_suffix_is_rejected(cfg, project, name):
 
 
 def test_non_text_notebook_is_rejected(cfg, project):
-    with pytest.raises(SpecError, match="must be a .ipynb file"):
+    with pytest.raises(SpecError, match=r"must be a .ipynb file"):
         normalize(notebook_job(notebook=5), cfg, project)
 
 

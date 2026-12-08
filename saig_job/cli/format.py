@@ -64,7 +64,7 @@ def job_time(row: dict[str, Any], now: float) -> str:
 
 def _table_columns(show_owner: bool) -> list[str]:
     owner = ["OWNER"] if show_owner else []
-    return ["ID", "STATUS"] + owner + ["NAME", "VRAM (GB)", "TIME", "EXIT"]
+    return ["ID", "STATUS", *owner, "NAME", "VRAM (GB)", "TIME", "EXIT"]
 
 
 def _table_cells(row: dict[str, Any], show_owner: bool, now: float) -> list[tuple[str, str]]:
@@ -97,7 +97,7 @@ def print_table(
     lines = [header] + [_table_cells(row, show_owner, clock) for row in rows]
     widths = [max(len(line[column][0]) for line in lines) for column in range(len(header))]
     for line in lines:
-        print("  ".join(_pad_and_paint(cell, width) for cell, width in zip(line, widths)).rstrip())
+        print("  ".join(_pad_and_paint(cell, width) for cell, width in zip(line, widths, strict=True)).rstrip())
 
 
 def gpu_bar(used: float, total: float) -> str:

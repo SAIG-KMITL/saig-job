@@ -135,7 +135,7 @@ def test_job_log_path_is_in_owner_home(tmp_path, monkeypatch):
 
 def test_job_log_path_fails_when_home_is_missing(tmp_path, monkeypatch):
     monkeypatch.setattr(users, "user_home", lambda user: tmp_path / "nohome")
-    with pytest.raises(ValueError, match="home folder .* is missing"):
+    with pytest.raises(ValueError, match=r"home folder .* is missing"):
         job_log_path("alice", 7)
 
 

@@ -248,7 +248,7 @@ def test_logs_without_id_and_no_jobs_says_how_to_start(monkeypatch):
 
     patch_send(monkeypatch, lambda cfg, request: {"ok": True, "jobs": []})
 
-    with pytest.raises(CliError, match="No jobs yet. Start one with: saig-job run --vram 4 -- <command>"):
+    with pytest.raises(CliError, match=r"No jobs yet. Start one with: saig-job run --vram 4 -- <command>"):
         commands.cmd_logs(SimpleNamespace(), SimpleNamespace(id=None, follow=False), [])
 
 

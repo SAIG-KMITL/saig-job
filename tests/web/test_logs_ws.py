@@ -60,18 +60,22 @@ def test_end_reports_failed_job_exit_code(make_client, worker):
 
 def test_unknown_job_closes_with_daemon_message(make_client, worker):
     worker.replies["logs"] = [{"ok": False, "error": "There is no job 4. See your jobs with: saig-job status"}]
-    with make_client().websocket_connect("/ws/logs/4", headers=SAME_ORIGIN) as socket:
-        with pytest.raises(WebSocketDisconnect) as closed:
-            socket.receive_json()
+    with (
+        make_client().websocket_connect("/ws/logs/4", headers=SAME_ORIGIN) as socket,
+        pytest.raises(WebSocketDisconnect) as closed,
+    ):
+        socket.receive_json()
     assert closed.value.code == CLOSE_POLICY_VIOLATION
     assert closed.value.reason.startswith("There is no job 4")
 
 
 def test_daemon_down_closes_with_message(make_client, worker):
     worker.down = True
-    with make_client().websocket_connect("/ws/logs/4", headers=SAME_ORIGIN) as socket:
-        with pytest.raises(WebSocketDisconnect) as closed:
-            socket.receive_json()
+    with (
+        make_client().websocket_connect("/ws/logs/4", headers=SAME_ORIGIN) as socket,
+        pytest.raises(WebSocketDisconnect) as closed,
+    ):
+        socket.receive_json()
     assert closed.value.code == CLOSE_POLICY_VIOLATION
     assert "not reachable" in closed.value.reason
 
@@ -87,8 +91,10 @@ def test_offset_query_starts_reading_from_that_byte(make_client, worker):
 
 def test_bad_origin_closes_4403_without_polling_daemon(make_client, worker):
     worker.replies["logs"] = [logs_reply("secret\n", 7, "done")]
-    with make_client().websocket_connect("/ws/logs/4", headers=BAD_ORIGIN) as socket:
-        with pytest.raises(WebSocketDisconnect) as closed:
-            socket.receive_json()
+    with (
+        make_client().websocket_connect("/ws/logs/4", headers=BAD_ORIGIN) as socket,
+        pytest.raises(WebSocketDisconnect) as closed,
+    ):
+        socket.receive_json()
     assert closed.value.code == CLOSE_BAD_ORIGIN
     assert [req for req in worker.requests if req["op"] == "logs"] == []

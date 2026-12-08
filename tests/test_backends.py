@@ -137,7 +137,7 @@ def test_on_busy_and_on_free_run_configured_commands(tmp_path):
 
 def test_failing_command_raises_with_stderr(tmp_path):
     controller = CommandInference("echo nope >&2; false", "true", "")
-    with pytest.raises(RuntimeError, match="on_busy.*exit 1.*nope"):
+    with pytest.raises(RuntimeError, match=r"on_busy.*exit 1.*nope"):
         controller.stop()
 
 

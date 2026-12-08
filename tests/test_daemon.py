@@ -78,7 +78,7 @@ def test_workdir_that_is_not_a_folder_is_rejected(cfg, home):
 
 def test_image_field_is_rejected_with_admin_message(cfg, home):
     spec = {"command": "echo hi", "vram": 4, "image": "evil:latest"}
-    with pytest.raises(SpecError, match="^image is set by the admin in the config; remove the image line$"):
+    with pytest.raises(SpecError, match=r"^image is set by the admin in the config; remove the image line$"):
         normalize_spec(spec, USER, cfg, str(home))
 
 
