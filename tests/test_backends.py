@@ -352,3 +352,13 @@ def test_make_runner_selects_by_config(tmp_path):
     cfg.runner_backend = "bogus"
     with pytest.raises(ValueError):
         make_runner(cfg)
+
+
+def test_fake_runner_writes_a_note_to_the_job_log(tmp_path, monkeypatch):
+    monkeypatch.setattr("saig_job.runtime.runner.chown_to_owner", lambda path, owner: None)
+    log_path = tmp_path / "job.log"
+    job = {"id": 7, "owner": "alice", "command": "python train.py", "log_path": str(log_path), "fake_duration_s": 2}
+    FakeRunner().start(job, tmp_path, [])
+    text = log_path.read_text()
+    assert "would run: python train.py" in text
+    assert "done after 2 s" in text

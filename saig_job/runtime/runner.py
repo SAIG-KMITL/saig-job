@@ -22,6 +22,9 @@ GPU_DEVICE = "device=0"
 CONTAINER_PREFIX = "saigjob-"
 WORKDIR_TARGET = "/work"
 FAKE_DEFAULT_DURATION_S = 1.0
+FAKE_LOG_TEXT = (
+    "[fake runner] would run: {command}\n[fake runner] in {workdir}, no GPU or Docker, done after {duration:g} s\n"
+)
 KILLED_EXIT_CODE = -9
 LOG = get_logger("runner")
 
@@ -188,6 +191,15 @@ class DockerRunner:
             log.close()
 
 
+# Local testing has no real output, so leave a note in the log to show the pipeline works.
+def _write_fake_log(job: dict, workdir: Path, duration: float) -> None:
+    if not job.get("log_path"):
+        return
+    text = FAKE_LOG_TEXT.format(command=job.get("command", ""), workdir=workdir, duration=duration)
+    with _open_job_log(Path(job["log_path"]), job["owner"]) as log:
+        log.write(text.encode())
+
+
 class FakeRunner:
     def __init__(self, clock=time.monotonic):
         self._clock = clock
@@ -196,6 +208,7 @@ class FakeRunner:
     def start(self, job: dict, workdir: Path, mounts: list[str]) -> RunHandle:
         job_id = job["id"]
         duration = float(job.get("fake_duration_s", FAKE_DEFAULT_DURATION_S))
+        _write_fake_log(job, workdir, duration)
         self._runs[job_id] = _FakeRun(started=self._clock(), duration=duration)
         return RunHandle(job_id=job_id, container_id=None, pid=job_id)
 
