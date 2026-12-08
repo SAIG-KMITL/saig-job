@@ -68,7 +68,9 @@
         <Input bind:value={draft} mono autofocus width="100%" />
       </div>
     {:else}
-      <Breadcrumbs items={crumbItems.length ? crumbItems : [{ label: '/' }]} />
+      <div class="path-trail">
+        <Breadcrumbs items={crumbItems.length ? crumbItems : [{ label: '/' }]} />
+      </div>
       <IconButton label="Edit path" icon={Pencil} size={14} onclick={startEdit} />
     {/if}
   </div>
@@ -99,7 +101,7 @@
       onclick={() => model.toggleHidden()}
     />
     <div class="search">
-      <Input bind:value={model.query} type="search" placeholder="Filter" width="200px" />
+      <Input bind:value={model.query} type="search" placeholder="Filter" width="220px" />
     </div>
   </div>
 </div>
@@ -107,11 +109,12 @@
 <style>
   .toolbar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
-    padding: var(--sp-2) var(--sp-3);
+    height: 44px;
+    padding: 0 var(--sp-3);
     border-bottom: 1px solid var(--brand-line);
   }
   .crumbs {
@@ -119,7 +122,15 @@
     align-items: center;
     gap: var(--sp-2);
     min-width: 0;
-    flex: 1 1 240px;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .path-trail {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .path-trail :global(.crumbs) {
+    width: 100%;
   }
   .path-edit {
     flex: 1;
@@ -127,11 +138,15 @@
   }
   .actions {
     display: flex;
-    flex-wrap: wrap;
+    flex: none;
     align-items: center;
     gap: var(--sp-1);
   }
   .search {
     margin-left: var(--sp-2);
+  }
+  .search :global(.input) {
+    height: 36px;
+    border-radius: var(--r-pill);
   }
 </style>

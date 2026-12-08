@@ -75,7 +75,7 @@
     {#snippet cell(row, key)}
       {#if key === 'name'}
         <span class="name">
-          <Icon icon={iconFor(row)} size={16} /><span class="label" title={row.name}>{showEdgeSpaces(row.name)}</span>
+          <Icon icon={iconFor(row)} size={18} /><span class="label" title={row.name}>{showEdgeSpaces(row.name)}</span>
         </span>
       {:else if key === 'size'}
         <span class="muted tnum">{row.type === 'dir' ? '—' : formatSize(row.size)}</span>
@@ -98,6 +98,13 @@
 <style>
   .files-list {
     min-height: 0;
+  }
+  .files-list :global(th) {
+    height: 36px;
+  }
+  .files-list :global(td) {
+    height: 44px;
+    font-size: 14px;
   }
   .files-list :global(tr[aria-selected='true']) {
     background: var(--brand-wash);

@@ -66,8 +66,6 @@
     font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .head {
     display: flex;
