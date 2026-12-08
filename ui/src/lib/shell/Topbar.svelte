@@ -3,6 +3,9 @@
   import Bell from '~icons/material-symbols/notifications-outline';
   import MenuIcon from '~icons/material-symbols/menu';
   import Search from '~icons/material-symbols/search';
+  import DarkMode from '~icons/material-symbols/dark-mode-outline';
+  import LightMode from '~icons/material-symbols/light-mode-outline';
+  import { theme, toggleTheme } from '$lib/stores/theme.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
   import Kbd from '$lib/components/Kbd.svelte';
   import { markAllRead, notifications } from '$lib/stores/notifications.svelte';
@@ -29,6 +32,11 @@
       <span class="placeholder">Search</span>
       <Kbd>Ctrl K</Kbd>
     </button>
+    <IconButton
+      label={theme.value === 'dark' ? 'Use light theme' : 'Use dark theme'}
+      icon={theme.value === 'dark' ? LightMode : DarkMode}
+      onclick={toggleTheme}
+    />
     <span class="bell">
       <IconButton label="Notifications" icon={Bell} onclick={markAllRead} />
       {#if notifications.unread > 0}<span class="unread" aria-label="{notifications.unread} unread"></span>{/if}
