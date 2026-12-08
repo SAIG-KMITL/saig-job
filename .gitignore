@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 ui/node_modules/
 saig_job/web/static/
+
+# Local env overrides for the UI dev server
+ui/.env.local
+ui/.env.*.local

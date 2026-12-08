@@ -1,26 +1,64 @@
 import { fileURLToPath, URL } from 'node:url';
+import type { ProxyOptions } from 'vite';
+import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
-const backend = 'https://127.0.0.1:8443';
+// ============================
+// Config
+// ============================
 
-export default defineConfig({
-  plugins: [svelte()],
-  resolve: {
-    alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) },
-  },
-  server: {
-    proxy: {
-      '/api': { target: backend, secure: false },
-      '/ws': { target: backend, secure: false, ws: true },
+const DEFAULT_BACKEND = 'https://127.0.0.1:8443';
+const BACKEND_ENV = 'SAIG_API_URL';
+const INSECURE_ENV = 'SAIG_API_INSECURE';
+
+// ============================
+// Helpers
+// ============================
+
+// The server checks that the WebSocket origin matches its own host, so present the backend's origin.
+function backendProxy(target: string, verifyTls: boolean, ws: boolean): ProxyOptions {
+  const origin = new URL(target).origin;
+  return {
+    target,
+    ws,
+    changeOrigin: true,
+    secure: verifyTls,
+    configure: (proxy) => {
+      proxy.on('proxyReq', (req) => req.setHeader('origin', origin));
+      proxy.on('proxyReqWs', (req) => req.setHeader('origin', origin));
     },
-  },
-  build: {
-    outDir: '../saig_job/web/static',
-    emptyOutDir: true,
-  },
-  test: {
-    environment: 'jsdom',
-    include: ['src/**/*.test.ts'],
-  },
+  };
+}
+
+// ============================
+// Entry point
+// ============================
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'SAIG_');
+  const backend = env[BACKEND_ENV] || DEFAULT_BACKEND;
+  const verifyTls = env[INSECURE_ENV] !== '1' && !backend.startsWith(DEFAULT_BACKEND);
+
+  return {
+    plugins: [svelte()],
+    optimizeDeps: { exclude: ['lucide-svelte'] },
+    resolve: {
+      alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) },
+    },
+    server: {
+      proxy: {
+        '/api': backendProxy(backend, verifyTls, false),
+        '/ws': backendProxy(backend, verifyTls, true),
+      },
+    },
+    build: {
+      outDir: '../saig_job/web/static',
+      emptyOutDir: true,
+    },
+    test: {
+      environment: 'jsdom',
+      include: ['src/**/*.test.ts'],
+    },
+  };
 });

@@ -80,3 +80,21 @@ Passwords are checked by PAM, the Linux login system. `pam_service` picks which 
 | The page shows error 502 `daemon_down` | The job daemon is not running. Run `systemctl status saig-jobd --no-pager`, then `sudo systemctl restart saig-jobd`. |
 | The page does not open at all | Run `systemctl status saig-jobw --no-pager` and read the log. Check the port is open in the firewall. |
 | Changes in the config do nothing | Restart the service: `sudo systemctl restart saig-jobw`. |
+
+## Work on the UI against a real server
+
+Run the UI on your own computer while it talks to a real server. The dev server sends `/api` and `/ws` to that server, so you log in with your normal Linux account there.
+
+```bash
+cd ui
+cp .env.example .env.local   # then set SAIG_API_URL
+bun install
+bun run dev                  # open http://localhost:5173
+```
+
+| Variable | What it does | Default |
+|---|---|---|
+| `SAIG_API_URL` | Server to send `/api` and `/ws` to | `https://127.0.0.1:8443` |
+| `SAIG_API_INSECURE` | `1` accepts a self-signed certificate | Off for remote servers, on for the local default |
+
+You can also set them for one run: `SAIG_API_URL=https://gpu-box:8443 SAIG_API_INSECURE=1 bun run dev`.
