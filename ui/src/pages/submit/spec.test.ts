@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   emptyForm,
+  folderName,
   formToSpec,
-  formatMount,
+  formatLongDuration,
   formatTimeout,
-  parseMount,
+  isNotebookPath,
   parseSpecYaml,
   parseTimeout,
   prefillFromQuery,
@@ -46,12 +47,25 @@ describe('timeouts', () => {
   });
 });
 
-describe('mounts', () => {
-  it('round-trips read-only and read-write mounts', () => {
-    expect(parseMount('datasets:/data:ro')).toEqual({ source: 'datasets', target: '/data', mode: 'ro' });
-    expect(formatMount({ source: 'datasets', target: '/data', mode: 'ro' })).toBe('datasets:/data:ro');
-    expect(parseMount('out:/work')).toEqual({ source: 'out', target: '/work', mode: 'rw' });
-    expect(formatMount({ source: 'out', target: '/work', mode: 'rw' })).toBe('out:/work');
+describe('long durations', () => {
+  it('writes hours and minutes for the time limit slider', () => {
+    expect(formatLongDuration(9000)).toBe('2 h 30 min');
+    expect(formatLongDuration(900)).toBe('15 min');
+    expect(formatLongDuration(3600)).toBe('1 h');
+    expect(formatLongDuration(0)).toBe('0 min');
+  });
+});
+
+describe('paths', () => {
+  it('takes the folder name for the name placeholder', () => {
+    expect(folderName('/srv/u/proj/')).toBe('proj');
+    expect(folderName('/')).toBe('');
+  });
+
+  it('switches a typed .ipynb path to notebook mode', () => {
+    expect(isNotebookPath('train.ipynb')).toBe(true);
+    expect(isNotebookPath('nb/train.ipynb ')).toBe(true);
+    expect(isNotebookPath('jupyter nbconvert train.ipynb')).toBe(false);
   });
 });
 
@@ -61,6 +75,19 @@ describe('form to spec', () => {
     expect(formToSpec(form)).toEqual({ command: 'python train.py', vram: 4 });
   });
 
+  it('omits cpus, memory and time limit while their checkboxes are off', () => {
+    const spec = formToSpec({ ...emptyForm('/srv/u'), command: 'python a.py', cpus: null, mem: null, timeoutS: null });
+    expect(spec).toEqual({ command: 'python a.py', vram: 4 });
+    expect(spec).not.toHaveProperty('cpus');
+    expect(spec).not.toHaveProperty('mem');
+    expect(spec).not.toHaveProperty('timeout');
+  });
+
+  it('sends a time limit in the daemon duration form', () => {
+    const form = { ...emptyForm('/srv/u'), command: 'python a.py', timeoutS: 9000 };
+    expect(formToSpec(form).timeout).toBe('150m');
+  });
+
   it('builds a notebook spec with every field', () => {
     const form = {
       ...emptyForm('/srv/u'),
@@ -68,15 +95,11 @@ describe('form to spec', () => {
       notebook: 'nb/train.ipynb',
       name: 'train',
       vram: '12',
-      cpus: '2',
-      mem: '6',
-      timeoutHours: '1',
-      timeoutMinutes: '30',
-      env: [
-        { key: 'WANDB_MODE', value: 'offline' },
-        { key: ' ', value: 'x' },
-      ],
-      mounts: [{ source: 'datasets', target: '/data', mode: 'ro' as const }],
+      cpus: 2,
+      mem: 6,
+      timeoutS: 5400,
+      env: 'WANDB_MODE=offline\n# note\n',
+      mounts: 'datasets:/data:ro\n',
     };
     expect(formToSpec(form)).toEqual({
       name: 'train',
@@ -109,13 +132,21 @@ describe('spec to form', () => {
       env: { A: '1' },
     };
     const form = specToForm(spec, '/srv/u');
-    expect(form.timeoutHours).toBe('1');
-    expect(form.timeoutMinutes).toBe('30');
+    expect(form.timeoutS).toBe(5400);
+    expect(form.env).toBe('A=1');
+    expect(form.mounts).toBe('datasets:/data:ro');
     expect(formToSpec(form)).toEqual(spec);
   });
 
   it('detects notebook specs', () => {
     expect(specToForm({ notebook: 'a.ipynb', vram: 2 }, '/h').kind).toBe('notebook');
+  });
+
+  it('leaves optional limits empty when the spec has none', () => {
+    const form = specToForm({ command: 'python a.py', vram: 4 }, '/h');
+    expect(form.cpus).toBeNull();
+    expect(form.mem).toBeNull();
+    expect(form.timeoutS).toBeNull();
   });
 });
 

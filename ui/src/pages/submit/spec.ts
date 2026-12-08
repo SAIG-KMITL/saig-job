@@ -1,4 +1,5 @@
 import { parse, stringify } from 'yaml';
+import { formatEnvText, formatMountText, parseEnvText, parseMountText } from '$lib/envText';
 
 // ============================
 // Config
@@ -11,26 +12,14 @@ const DURATION_UNIT_S: Record<string, number> = { '': 1, s: 1, m: SECONDS_PER_MI
 const SAFE_ARG_RE = /^[A-Za-z0-9_@%+=:,./-]+$/;
 const RUN_COMMAND = 'saig-job run';
 const SUBMIT_COMMAND = 'saig-job submit';
-const MOUNT_MODES = ['ro', 'rw'] as const;
-const DEFAULT_MOUNT_MODE: MountMode = 'rw';
+const NOTEBOOK_PATH_RE = /^\S+\.ipynb$/;
+const DEFAULT_VRAM_GB = '4';
 
 // ============================
 // Types
 // ============================
 
 export type RunKind = 'command' | 'notebook';
-export type MountMode = (typeof MOUNT_MODES)[number];
-
-export interface EnvRow {
-  key: string;
-  value: string;
-}
-
-export interface MountRow {
-  source: string;
-  target: string;
-  mode: MountMode;
-}
 
 export interface SubmitForm {
   kind: RunKind;
@@ -39,12 +28,11 @@ export interface SubmitForm {
   name: string;
   workdir: string;
   vram: string;
-  cpus: string;
-  mem: string;
-  timeoutHours: string;
-  timeoutMinutes: string;
-  env: EnvRow[];
-  mounts: MountRow[];
+  cpus: number | null;
+  mem: number | null;
+  timeoutS: number | null;
+  env: string;
+  mounts: string;
 }
 
 export interface JobSpec {
@@ -91,7 +79,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function numberOrUndefined(text: string): number | undefined {
+export function numberOrUndefined(text: string): number | undefined {
   const trimmed = text.trim();
   if (!trimmed) return undefined;
   const value = Number(trimmed);
@@ -124,37 +112,20 @@ export function parseTimeout(text: string): number | null {
   return seconds > 0 ? seconds : null;
 }
 
-export function formatMount(row: MountRow): string {
-  const base = `${row.source}:${row.target}`;
-  return row.mode === 'ro' ? `${base}:ro` : base;
+export function formatLongDuration(seconds: number): string {
+  const hours = Math.floor(seconds / SECONDS_PER_HOUR);
+  const minutes = Math.floor((seconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
+  const parts = [hours > 0 ? `${hours} h` : '', minutes > 0 || hours === 0 ? `${minutes} min` : ''];
+  return parts.filter(Boolean).join(' ');
 }
 
-export function parseMount(text: string): MountRow {
-  const parts = text.split(':');
-  const last = parts[parts.length - 1] as MountMode;
-  const hasMode = parts.length > 2 && (MOUNT_MODES as readonly string[]).includes(last);
-  const fields = hasMode ? parts.slice(0, -1) : parts;
-  return {
-    source: fields[0] ?? '',
-    target: fields.slice(1).join(':'),
-    mode: hasMode ? last : DEFAULT_MOUNT_MODE,
-  };
+export function folderName(path: string): string {
+  const trimmed = path.replace(/\/+$/, '');
+  return trimmed.slice(trimmed.lastIndexOf('/') + 1);
 }
 
-function envFromRows(rows: EnvRow[]): Record<string, string> {
-  return Object.fromEntries(rows.filter((row) => row.key.trim()).map((row) => [row.key.trim(), row.value]));
-}
-
-function timeoutFromForm(form: SubmitForm): string | undefined {
-  const hours = numberOrUndefined(form.timeoutHours);
-  const minutes = numberOrUndefined(form.timeoutMinutes);
-  if (hours === undefined && minutes === undefined) return undefined;
-  return formatTimeout((hours ?? 0) * SECONDS_PER_HOUR + (minutes ?? 0) * SECONDS_PER_MINUTE);
-}
-
-function runTargetFromForm(form: SubmitForm): Pick<JobSpec, 'command' | 'notebook'> {
-  if (form.kind === 'notebook') return { notebook: form.notebook.trim() };
-  return { command: form.command.trim() };
+export function isNotebookPath(text: string): boolean {
+  return NOTEBOOK_PATH_RE.test(text.trim());
 }
 
 function runFlags(spec: JobSpec): string[] {
@@ -182,24 +153,28 @@ export function emptyForm(workdir: string): SubmitForm {
     notebook: '',
     name: '',
     workdir,
-    vram: '',
-    cpus: '',
-    mem: '',
-    timeoutHours: '',
-    timeoutMinutes: '',
-    env: [],
-    mounts: [],
+    vram: DEFAULT_VRAM_GB,
+    cpus: null,
+    mem: null,
+    timeoutS: null,
+    env: '',
+    mounts: '',
   };
 }
 
-function mountsFromForm(rows: MountRow[]): string[] | undefined {
-  const mounts = rows.filter((row) => row.source.trim() && row.target.trim()).map(formatMount);
+function envOrUndefined(text: string): Record<string, string> | undefined {
+  const env = parseEnvText(text).env;
+  return Object.keys(env).length > 0 ? env : undefined;
+}
+
+function mountsOrUndefined(text: string): string[] | undefined {
+  const mounts = parseMountText(text).mounts;
   return mounts.length > 0 ? mounts : undefined;
 }
 
-function envOrUndefined(rows: EnvRow[]): Record<string, string> | undefined {
-  const env = envFromRows(rows);
-  return Object.keys(env).length > 0 ? env : undefined;
+function runTargetFromForm(form: SubmitForm): Pick<JobSpec, 'command' | 'notebook'> {
+  if (form.kind === 'notebook') return { notebook: form.notebook.trim() };
+  return { command: form.command.trim() || undefined };
 }
 
 export function formToSpec(form: SubmitForm): JobSpec {
@@ -207,16 +182,15 @@ export function formToSpec(form: SubmitForm): JobSpec {
     name: form.name.trim() || undefined,
     ...runTargetFromForm(form),
     vram: numberOrUndefined(form.vram),
-    cpus: numberOrUndefined(form.cpus),
-    mem: numberOrUndefined(form.mem),
-    timeout: timeoutFromForm(form),
-    mounts: mountsFromForm(form.mounts),
+    cpus: form.cpus ?? undefined,
+    mem: form.mem ?? undefined,
+    timeout: form.timeoutS === null ? undefined : formatTimeout(form.timeoutS),
+    mounts: mountsOrUndefined(form.mounts),
     env: envOrUndefined(form.env),
   });
 }
 
 export function specToForm(spec: JobSpec, workdir: string): SubmitForm {
-  const seconds = spec.timeout === undefined ? null : parseTimeout(spec.timeout);
   return {
     kind: spec.notebook === undefined ? 'command' : 'notebook',
     command: textOf(spec.command),
@@ -224,12 +198,11 @@ export function specToForm(spec: JobSpec, workdir: string): SubmitForm {
     name: textOf(spec.name),
     workdir,
     vram: textOf(spec.vram),
-    cpus: textOf(spec.cpus),
-    mem: textOf(spec.mem),
-    timeoutHours: seconds === null ? '' : String(Math.floor(seconds / SECONDS_PER_HOUR)),
-    timeoutMinutes: seconds === null ? '' : String(Math.floor((seconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE)),
-    env: Object.entries(spec.env ?? {}).map(([key, value]) => ({ key, value })),
-    mounts: (spec.mounts ?? []).map(parseMount),
+    cpus: spec.cpus ?? null,
+    mem: spec.mem ?? null,
+    timeoutS: spec.timeout === undefined ? null : parseTimeout(spec.timeout),
+    env: formatEnvText(spec.env ?? {}),
+    mounts: formatMountText(spec.mounts ?? []),
   };
 }
 
