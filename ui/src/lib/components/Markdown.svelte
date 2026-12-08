@@ -115,6 +115,10 @@
   .markdown :global(ol) {
     margin: 0 0 var(--sp-3);
   }
+  .markdown :global(p),
+  .markdown :global(blockquote) {
+    text-align: left;
+  }
   .markdown :global(a) {
     color: var(--brand);
   }
@@ -145,6 +149,45 @@
     padding-left: var(--sp-3);
     border-left: 3px solid var(--brand-line);
     color: var(--text-muted);
+  }
+  .markdown :global(.alert) {
+    --alert-color: var(--brand);
+    margin: 0 0 var(--sp-3);
+    padding: 12px 16px;
+    border-left: 3px solid var(--alert-color);
+    border-radius: 12px;
+    background: var(--panel);
+    color: var(--text);
+  }
+  .markdown :global(.alert-note) {
+    --alert-color: var(--brand);
+  }
+  .markdown :global(.alert-tip) {
+    --alert-color: var(--ok);
+  }
+  .markdown :global(.alert-important) {
+    --alert-color: #8250df;
+  }
+  .markdown :global(.alert-warning) {
+    --alert-color: var(--warn);
+  }
+  .markdown :global(.alert-caution) {
+    --alert-color: var(--bad-text);
+  }
+  .markdown :global(.alert-title) {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
+    color: var(--alert-color);
+    font-weight: 600;
+  }
+  .markdown :global(.alert > :last-child) {
+    margin-bottom: 0;
+  }
+  .markdown :global(.alert-icon) {
+    flex: none;
+    fill: currentColor;
   }
   .markdown :global(img) {
     max-width: 100%;

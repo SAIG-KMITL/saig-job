@@ -1,5 +1,6 @@
 import DOMPurify from 'dompurify';
-import { marked } from 'marked';
+import { Marked } from 'marked';
+import { githubAlerts } from './markdown/alerts';
 
 // ============================
 // Config
@@ -22,6 +23,7 @@ export type LinkRewriter = (href: string) => string;
 // ============================
 
 const keepHref: LinkRewriter = (href) => href;
+const parser = new Marked(githubAlerts());
 
 export function slugify(text: string): string {
   const slug = text
@@ -75,7 +77,7 @@ function wrapCodeBlocks(doc: Document): void {
 // ============================
 
 export function renderMarkdown(source: string, rewriteLink: LinkRewriter = keepHref): string {
-  const html = marked.parse(source, { async: false });
+  const html = parser.parse(source, { async: false });
   const clean = DOMPurify.sanitize(html);
   const doc = new DOMParser().parseFromString(clean, 'text/html');
   rewriteLinks(doc, rewriteLink);
