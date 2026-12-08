@@ -6,7 +6,7 @@
   const tone = $derived(statusTone(status));
 </script>
 
-<span class="badge {tone}">■ {status}</span>
+<span class="badge {tone}">{status}</span>
 
 <style>
   .badge {
