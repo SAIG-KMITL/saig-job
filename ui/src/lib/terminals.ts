@@ -121,6 +121,15 @@ function cssVar(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
+const ANSI_THEME_KEYS = [
+  'black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white',
+  'brightBlack', 'brightRed', 'brightGreen', 'brightYellow', 'brightBlue', 'brightMagenta', 'brightCyan', 'brightWhite',
+];
+
+function ansiTheme(): Record<string, string> {
+  return Object.fromEntries(ANSI_THEME_KEYS.map((key, index) => [key, cssVar(`--ansi-${index}`)]));
+}
+
 export function createXtermView(fontSize: number): TermView {
   const term = new Terminal({
     fontFamily: cssVar('--mono'),
@@ -132,6 +141,7 @@ export function createXtermView(fontSize: number): TermView {
       foreground: cssVar('--term-fg'),
       cursor: cssVar('--accent'),
       selectionBackground: cssVar('--term-selection'),
+      ...ansiTheme(),
     },
   });
   const fit = new FitAddon();

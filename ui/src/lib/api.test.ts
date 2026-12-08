@@ -2,7 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError } from './api';
 import { session, setSession } from './stores/session.svelte';
 
-const ME = { user: { name: 'alice', uid: 1000, home: '/home/alice', is_admin: false }, csrf: 'tok-123' };
+const ME = {
+  user: { name: 'alice', uid: 1000, home: '/home/alice', is_admin: false },
+  csrf: 'tok-123',
+  config: { jobs_root: '/jobs', upload_chunk_bytes: 1024, home: '/home/alice' },
+};
 
 function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return new Response(body === undefined ? null : JSON.stringify(body), {

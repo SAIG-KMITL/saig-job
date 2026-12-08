@@ -8,9 +8,16 @@ export interface SessionUser {
   is_admin: boolean;
 }
 
+export interface AppConfig {
+  jobs_root: string;
+  upload_chunk_bytes: number;
+  home: string;
+}
+
 export interface Me {
   user: SessionUser;
   csrf: string;
+  config: AppConfig;
 }
 
 export interface JobSummary {

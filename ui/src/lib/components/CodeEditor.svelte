@@ -3,38 +3,11 @@
   import { basicSetup, EditorView } from 'codemirror';
   import { Compartment, EditorState, type Extension } from '@codemirror/state';
   import { keymap } from '@codemirror/view';
-  import { json } from '@codemirror/lang-json';
-  import { markdown } from '@codemirror/lang-markdown';
-  import { python } from '@codemirror/lang-python';
-  import { yaml } from '@codemirror/lang-yaml';
+  import { codeExtensions } from '$lib/codeTheme';
+  import { loadLanguageSupport, type CodeLanguage } from '$lib/codeLanguages';
 
   // ============================
-  // Config
-  // ============================
-
-  export type CodeLanguage = 'yaml' | 'python' | 'markdown' | 'json' | 'text';
-
-  const LANGUAGES: Record<CodeLanguage, () => Extension> = {
-    yaml: () => yaml(),
-    python: () => python(),
-    markdown: () => markdown(),
-    json: () => json(),
-    text: () => [],
-  };
-
-  const THEME = EditorView.theme({
-    '&': { height: '100%', color: 'var(--text)', backgroundColor: 'var(--surface-2)', fontSize: 'var(--fs-md)' },
-    '.cm-content': { fontFamily: 'var(--mono)', caretColor: 'var(--accent)' },
-    '&.cm-focused': { outline: 'none', boxShadow: 'var(--focus)' },
-    '.cm-gutters': { backgroundColor: 'var(--surface-2)', color: 'var(--text-faint)', borderRight: '1px solid var(--border)' },
-    '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--accent-soft)' },
-    '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'var(--accent-soft)' },
-    '.cm-cursor': { borderLeftColor: 'var(--accent)' },
-    '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: 'var(--lh)' },
-  });
-
-  // ============================
-  // Main logic
+  // Types
   // ============================
 
   interface Props {
@@ -44,6 +17,14 @@
     onchange?: (text: string) => void;
     onSave?: (text: string) => void;
   }
+
+  // ============================
+  // Helpers
+  // ============================
+
+  // ============================
+  // Main logic
+  // ============================
 
   let { value = $bindable(''), language = 'text', readonly = false, onchange, onSave }: Props = $props();
 
@@ -83,10 +64,10 @@
       doc: value,
       extensions: [
         basicSetup,
-        THEME,
+        codeExtensions(),
         saveKeymap(),
         listener(),
-        languageSlot.of(LANGUAGES[language]()),
+        languageSlot.of([]),
         readonlySlot.of(readonlyExtension(readonly)),
       ],
     });
@@ -104,7 +85,16 @@
   });
 
   $effect(() => {
-    view?.dispatch({ effects: languageSlot.reconfigure(LANGUAGES[language]()) });
+    const target = view;
+    const name = language;
+    if (!target) return;
+    let stale = false;
+    void loadLanguageSupport(name).then((support) => {
+      if (!stale) target.dispatch({ effects: languageSlot.reconfigure(support?.extension ?? []) });
+    });
+    return () => {
+      stale = true;
+    };
   });
 
   $effect(() => {

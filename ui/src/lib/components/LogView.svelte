@@ -61,6 +61,7 @@
   }
 
   function onKeydown(event: KeyboardEvent): void {
+    if (!root?.contains(document.activeElement)) return;
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
       event.preventDefault();
       focusSearch();
@@ -77,7 +78,9 @@
   });
 </script>
 
-<div class="log" bind:this={root} role="region" aria-label="Log output" tabindex="-1" onkeydown={onKeydown}>
+<svelte:window onkeydown={onKeydown} />
+
+<div class="log" bind:this={root} role="region" aria-label="Log output" tabindex="-1">
   <div class="toolbar">
     <div class="search">
       <Input type="search" placeholder="Find in log" bind:value={query} width="240px" mono />
@@ -121,7 +124,7 @@
   .count { font-size: var(--fs-xs); color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .actions { display: flex; gap: var(--sp-2); }
   .viewport { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-3) var(--sp-4); }
-  .lines { font-family: var(--mono); font-size: var(--fs-sm); line-height: var(--lh); color: ghostwhite; }
+  .lines { font-family: var(--mono); font-size: var(--fs-sm); line-height: var(--lh); color: var(--term-fg); }
   .line { white-space: pre; min-height: 1lh; }
   .lines.wrap .line { white-space: pre-wrap; overflow-wrap: anywhere; }
   .hit { background: var(--warn-soft); color: var(--warn); border-radius: 2px; }

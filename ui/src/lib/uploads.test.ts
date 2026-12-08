@@ -17,6 +17,7 @@ interface FakeTransport {
   init: Mock<(path: string, size: number) => Promise<string>>;
   put: Mock<(id: string, offset: number, chunk: Blob, signal: AbortSignal) => Promise<number>>;
   done: Mock<(id: string) => Promise<void>>;
+  cancel: Mock<(id: string) => Promise<void>>;
 }
 
 function fakeTransport(overrides: Partial<UploadTransport> = {}): FakeTransport {
@@ -24,12 +25,13 @@ function fakeTransport(overrides: Partial<UploadTransport> = {}): FakeTransport 
     init: vi.fn(async (path: string) => `id-${path}`),
     put: vi.fn(async (_id: string, offset: number, chunk: Blob) => offset + chunk.size),
     done: vi.fn(async () => undefined),
+    cancel: vi.fn(async () => undefined),
   };
   return { ...base, ...overrides } as unknown as FakeTransport;
 }
 
 function queueOf(transport: UploadTransport): UploadQueue {
-  return new UploadQueue(transport, { concurrency: 3, chunkBytes: CHUNK });
+  return new UploadQueue(transport, { concurrency: 3, chunkBytes: () => CHUNK });
 }
 
 describe('chunk math', () => {
@@ -143,7 +145,7 @@ describe('UploadQueue', () => {
     let release: () => void = () => undefined;
     const gate = new Promise<void>((resolve) => (release = resolve));
     const transport = fakeTransport({ init: vi.fn(async (path: string) => { await gate; return `id-${path}`; }) });
-    const queue = new UploadQueue(transport, { concurrency: 1, chunkBytes: CHUNK });
+    const queue = new UploadQueue(transport, { concurrency: 1, chunkBytes: () => CHUNK });
     queue.add([source('/a', 4)]);
     const [waitingId] = queue.add([source('/b', 4)]);
     queue.cancel(waitingId);
@@ -172,6 +174,15 @@ describe('UploadQueue', () => {
     expect(transport.put).toHaveBeenCalledTimes(1);
     expect(transport.done).not.toHaveBeenCalled();
     expect(queue.snapshot()[0].status).toBe('cancelled');
+  });
+
+  it('cancelling a started upload tells the server to drop it', async () => {
+    const transport = fakeTransport({ put: vi.fn(() => new Promise<number>(() => undefined)) });
+    const queue = queueOf(transport);
+    const [id] = queue.add([source('/big', 24)]);
+    await vi.waitFor(() => expect(transport.put).toHaveBeenCalledTimes(1));
+    queue.cancel(id);
+    expect(transport.cancel).toHaveBeenCalledWith('id-/big');
   });
 
   it('notifies subscribers on change', async () => {

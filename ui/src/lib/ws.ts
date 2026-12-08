@@ -18,13 +18,15 @@ export function wsUrl(path: string, loc: Location = window.location): string {
   return `${scheme}://${loc.host}${path}`;
 }
 
-export function openWs(path: string, handlers: WsHandlers): WsHandle {
+export type WsPath = string | (() => string);
+
+export function openWs(path: WsPath, handlers: WsHandlers): WsHandle {
   let socket: WebSocket | null = null;
   let closed = false;
   let attempt = 0;
 
   const connect = (): void => {
-    socket = new WebSocket(wsUrl(path));
+    socket = new WebSocket(wsUrl(typeof path === 'string' ? path : path()));
     socket.binaryType = 'arraybuffer';
     socket.onopen = () => {
       attempt = 0;

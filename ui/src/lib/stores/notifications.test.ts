@@ -4,7 +4,11 @@ import { finishKind, isTerminal, JOB_POLL_MS, newlyFinished, notifications, watc
 import { toasts } from './toasts.svelte';
 import type { JobSummary, JobStatus } from '../types';
 
-const ME = { user: { name: 'alice', uid: 1000, home: '/home/alice', is_admin: false }, csrf: 'tok' };
+const ME = {
+  user: { name: 'alice', uid: 1000, home: '/home/alice', is_admin: false },
+  csrf: 'tok',
+  config: { jobs_root: '/jobs', upload_chunk_bytes: 1024, home: '/home/alice' },
+};
 
 function job(id: number, status: JobStatus): JobSummary {
   return { id, owner: 'alice', name: `run${id}`, status, vram: 1, exit_code: null, started_at: null, finished_at: null };
