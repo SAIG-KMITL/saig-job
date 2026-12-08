@@ -15,49 +15,50 @@
   const used = $derived(reply?.used ?? null);
 </script>
 
-<Card padded={false}>
-  <div class="card-body">
-    <h2 class="title">Your limits</h2>
-    {#if limits && used}
-      <div class="row">
+<Card>
+  <h2 class="title">Your limits</h2>
+  {#if limits && used}
+    <div class="items">
+      <div class="item">
         <div class="head">
           <span>VRAM</span><span class="num">{vramUsed.toFixed(1)} / {limits.max_vram_gb.toFixed(1)} GB</span>
         </div>
         <Meter value={vramUsed} max={limits.max_vram_gb} />
       </div>
-      <div class="row">
+      <div class="item">
         <div class="head"><span>Running</span><span class="num">{used.running} / {limits.max_running}</span></div>
         <Meter value={used.running} max={limits.max_running} unit="" />
       </div>
-      <div class="row">
+      <div class="item">
         <div class="head"><span>Queued</span><span class="num">{used.queued} / {limits.max_queued}</span></div>
         <Meter value={used.queued} max={limits.max_queued} unit="" />
       </div>
-      <div class="row">
+      <div class="item">
         <div class="head"><span>Max timeout</span><span class="num">{formatDuration(limits.max_timeout_s)}</span></div>
       </div>
-    {:else}
-      <div class="head"><span>{EMPTY_VALUE}</span></div>
-    {/if}
-  </div>
+    </div>
+  {:else}
+    <div class="head"><span>{EMPTY_VALUE}</span></div>
+  {/if}
 </Card>
 
 <style>
-  .card-body {
-    display: grid;
-    gap: var(--sp-4);
-    padding: var(--sp-4);
-    align-content: start;
-  }
   .title {
     margin: 0 0 var(--sp-2);
     font-size: var(--fs-md);
     font-weight: 600;
     color: var(--brand-title);
   }
-  .row {
+  .items {
+    display: grid;
+    gap: var(--sp-3);
+  }
+  .item {
     display: grid;
     gap: 6px;
+  }
+  .item :global(.track) {
+    height: 6px;
   }
   .head {
     display: flex;
@@ -66,6 +67,8 @@
     color: var(--text-muted);
   }
   .num {
+    font-weight: 500;
+    color: var(--brand-title);
     font-variant-numeric: tabular-nums;
   }
 </style>
