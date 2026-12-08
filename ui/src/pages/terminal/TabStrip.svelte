@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { middleClick } from '$lib/middleClick';
   import CirclePlus from '~icons/material-symbols/add-circle-outline';
   import X from '~icons/material-symbols/close';
   import IconButton from '$lib/components/IconButton.svelte';
@@ -19,8 +20,6 @@
     onrename: (id: number, title: string) => void;
     onadd: () => void;
   }
-
-  const MIDDLE_BUTTON = 1;
 
   let { sessions, activeId, onselect, onclose, onrename, onadd }: Props = $props();
 
@@ -65,8 +64,7 @@
       aria-selected={session.id === activeId}
       tabindex="0"
       onkeydown={(event) => event.key === 'Enter' && onselect(session.id)}
-      onmousedown={(event) => event.button === MIDDLE_BUTTON && event.preventDefault()}
-      onauxclick={(event) => event.button === MIDDLE_BUTTON && onclose(session.id)}
+      {...middleClick(() => onclose(session.id))}
     >
       {#if editingId === session.id}
         <input

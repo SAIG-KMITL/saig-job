@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { middleClick } from '$lib/middleClick';
   import Download from '~icons/material-symbols/download';
   import X from '~icons/material-symbols/close';
   import Button from '$lib/components/Button.svelte';
@@ -35,7 +36,7 @@
 <section class="pane" aria-label="Editor">
   <div class="tabs" role="tablist">
     {#each model.tabs as item (item.path)}
-      <div class="tab" class:active={item.path === model.activeTab}>
+      <div class="tab" class:active={item.path === model.activeTab} {...middleClick(() => model.closeTab(item.path))}>
         <button
           class="tab-name"
           role="tab"
