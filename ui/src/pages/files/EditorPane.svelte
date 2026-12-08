@@ -38,6 +38,7 @@
     {#each model.tabs as item (item.path)}
       <div class="tab" class:active={item.path === model.activeTab} {...middleClick(() => model.closeTab(item.path))}>
         <button
+          type="button"
           class="tab-name"
           role="tab"
           aria-selected={item.path === model.activeTab}

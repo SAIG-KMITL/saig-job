@@ -33,7 +33,14 @@
 <svelte:window onpointerdown={onWindowPointer} />
 
 <div class="menu" bind:this={root} onkeydown={onKeydown} role="presentation">
-  <button class="trigger" aria-haspopup="menu" aria-expanded={open} aria-label={label} onclick={() => (open = !open)}>
+  <button
+    type="button"
+    class="trigger"
+    aria-haspopup="menu"
+    aria-expanded={open}
+    aria-label={label}
+    onclick={() => (open = !open)}
+  >
     {@render trigger()}
   </button>
   {#if open}
@@ -45,7 +52,7 @@
     >
       {#each items as item (item.label)}
         <li role="none">
-          <button role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
+          <button type="button" role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
             {#if item.icon}<Icon icon={item.icon} size={16} />{/if}
             <span class="label">{item.label}</span>
             {#if item.hint}<span class="hint">{item.hint}</span>{/if}

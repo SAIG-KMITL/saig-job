@@ -57,7 +57,7 @@
 
 {#if ui.paletteOpen}
   <div class="backdrop" transition:fade={{ duration: EXIT_MS }}>
-    <button class="scrim" tabindex="-1" aria-label="Close search" onclick={close}></button>
+    <button type="button" class="scrim" tabindex="-1" aria-label="Close search" onclick={close}></button>
     <div
       class="palette"
       role="dialog"
@@ -81,6 +81,7 @@
         {#each matches as item, i (item.id)}
           <li role="option" aria-selected={i === selected}>
             <button
+              type="button"
               class="row"
               class:selected={i === selected}
               onmouseenter={() => (selected = i)}

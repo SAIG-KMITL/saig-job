@@ -37,7 +37,7 @@
   <dt>Timeout</dt>
   <dd>{formatDuration(job.timeout_s)}</dd>
   <dt>Working folder</dt>
-  <dd><button class="link" onclick={() => navigate(`/files${job.workdir}`)}>{job.workdir}</button></dd>
+  <dd><button type="button" class="link" onclick={() => navigate(`/files${job.workdir}`)}>{job.workdir}</button></dd>
   <dt>Environment</dt>
   <dd>{envCount} variable{envCount === 1 ? '' : 's'}</dd>
   <dt>Mounts</dt>

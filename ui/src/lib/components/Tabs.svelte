@@ -33,6 +33,7 @@
 <div class="tabs" class:underline role="tablist" tabindex="-1" onkeydown={onKeydown}>
   {#each tabs as tab (tab.id)}
     <button
+      type="button"
       role="tab"
       class="tab"
       class:active={active === tab.id}

@@ -13,7 +13,7 @@
   let { label, icon, size = 18, active = false, onclick }: Props = $props();
 </script>
 
-<button class="icon-btn" class:active aria-label={label} title={label} {onclick}>
+<button type="button" class="icon-btn" class:active aria-label={label} title={label} {onclick}>
   <Icon {icon} {size} />
 </button>
 

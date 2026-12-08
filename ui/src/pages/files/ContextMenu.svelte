@@ -48,7 +48,7 @@
 <ul class="context-menu" role="menu" style:left="{left}px" style:top="{y}px">
   {#each items as item (item.label)}
     <li role="none">
-      <button role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
+      <button type="button" role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
         {#if item.icon}<Icon icon={item.icon} size={16} />{/if}
         <span class="label">{item.label}</span>
         {#if item.hint}<span class="hint">{item.hint}</span>{/if}

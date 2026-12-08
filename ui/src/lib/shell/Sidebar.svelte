@@ -104,7 +104,7 @@
   <div class="bottom">
     {#if !collapsed}<GpuMeter />{/if}
     <div class="rule"></div>
-    <button class="logout" onclick={leave}>
+    <button type="button" class="logout" onclick={leave}>
       <Icon icon={LogOut} size={18} />
       {#if !collapsed}<span>Log out</span>{/if}
     </button>

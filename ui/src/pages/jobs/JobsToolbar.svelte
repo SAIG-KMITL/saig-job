@@ -22,6 +22,7 @@
     <div class="chips" role="group" aria-label="Filter by status">
       {#each STATUS_CHIPS as option (option.id)}
         <button
+          type="button"
           class="chip"
           class:active={chip === option.id}
           aria-pressed={chip === option.id}

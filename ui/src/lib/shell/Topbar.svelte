@@ -27,7 +27,7 @@
     <h1 class="title">{title}</h1>
   </div>
   <div class="right">
-    <button class="search" onclick={openPalette} aria-label="Search or run">
+    <button type="button" class="search" onclick={openPalette} aria-label="Search or run">
       <Icon icon={Search} size={18} />
       <span class="placeholder">Search</span>
       <Kbd>Ctrl K</Kbd>

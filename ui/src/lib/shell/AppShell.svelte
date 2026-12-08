@@ -14,7 +14,7 @@
 <div class="shell" class:collapsed={ui.sidebarCollapsed}>
   <Sidebar />
   {#if ui.drawerOpen}
-    <button class="scrim" aria-label="Close menu" onclick={() => (ui.drawerOpen = false)}></button>
+    <button type="button" class="scrim" aria-label="Close menu" onclick={() => (ui.drawerOpen = false)}></button>
   {/if}
   <div class="panel">
     <Topbar />

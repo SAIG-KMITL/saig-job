@@ -76,7 +76,7 @@
           aria-label="Shell name"
         />
       {:else}
-        <button class="name" onclick={() => onselect(session.id)} ondblclick={() => startRename(session)}>
+        <button type="button" class="name" onclick={() => onselect(session.id)} ondblclick={() => startRename(session)}>
           {session.title}
         </button>
       {/if}

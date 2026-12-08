@@ -125,7 +125,9 @@
   </div>
 
   {#if !follow}
-    <button class="jump" onclick={jumpToBottom}><Icon icon={ArrowDown} size={14} /> Jump to bottom</button>
+    <button type="button" class="jump" onclick={jumpToBottom}>
+      <Icon icon={ArrowDown} size={14} /> Jump to bottom
+    </button>
   {/if}
 </div>
 

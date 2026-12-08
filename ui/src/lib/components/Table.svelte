@@ -39,7 +39,7 @@
             aria-sort={sort?.key === column.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
           >
             {#if column.sortable}
-              <button class="sort" onclick={() => toggleSort(column.key)}>
+              <button type="button" class="sort" onclick={() => toggleSort(column.key)}>
                 {column.label}{sort?.key === column.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
               </button>
             {:else}

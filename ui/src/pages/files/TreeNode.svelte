@@ -53,6 +53,7 @@
 <li role="none">
   <div class="row" class:active={current === path} style:padding-left="{depth * INDENT_PX + BASE_PAD_PX}px">
     <button
+      type="button"
       class="chev"
       aria-label={expanded ? `Collapse ${name}` : `Expand ${name}`}
       aria-expanded={expanded}
