@@ -206,17 +206,19 @@
   }
   .empty {
     margin: 0;
+    font-style: normal;
     color: var(--term-fg);
   }
   .end {
     margin-top: var(--sp-2);
+    font-style: normal;
     color: var(--term-fg);
   }
   .end.ok {
     color: var(--ok);
   }
   .end.danger {
-    color: var(--bad);
+    color: var(--bad-text);
   }
   .end.warn {
     color: var(--warn);
