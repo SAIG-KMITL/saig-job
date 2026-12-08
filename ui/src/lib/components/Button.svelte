@@ -51,6 +51,14 @@
     font-weight: 500;
     font-size: var(--fs-md);
     padding: 0 var(--sp-5);
+    transition:
+      background-color var(--t-fast),
+      border-color var(--t-fast),
+      color var(--t-fast),
+      transform var(--t-fast);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
   .sm {
     height: 32px;

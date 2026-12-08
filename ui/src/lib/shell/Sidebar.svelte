@@ -26,6 +26,25 @@
   const user = $derived(currentUser());
   const collapsed = $derived(ui.sidebarCollapsed);
 
+  let navEl = $state<HTMLElement | undefined>();
+  let mark = $state({ x: 0, y: 0, w: 0, h: 0, shown: false });
+
+  function measure(): void {
+    const el = navEl?.querySelector<HTMLElement>('.item.active');
+    if (!el || !navEl) {
+      mark = { x: 0, y: 0, w: 0, h: 0, shown: false };
+      return;
+    }
+    const box = el.getBoundingClientRect();
+    const origin = navEl.getBoundingClientRect();
+    mark = { x: box.left - origin.left, y: box.top - origin.top, w: box.width, h: box.height, shown: true };
+  }
+
+  $effect(() => {
+    void [currentPath, collapsed, navEl];
+    measure();
+  });
+
   async function leave(): Promise<void> {
     await logout();
     navigate('/login', true);
@@ -51,7 +70,7 @@
   }
 </script>
 
-<aside class="sidebar" class:collapsed class:open={ui.drawerOpen}>
+<aside class="sidebar" class:collapsed class:open={ui.drawerOpen} ontransitionend={measure}>
   <div class="top">
     <Logo compact={collapsed} />
   </div>
@@ -65,7 +84,15 @@
     </span>
   </div>
 
-  <nav class="nav" aria-label="Main">
+  <nav class="nav" aria-label="Main" bind:this={navEl}>
+    <span
+      class="indicator"
+      class:shown={mark.shown}
+      aria-hidden="true"
+      style:transform="translate({mark.x}px, {mark.y}px)"
+      style:width="{mark.w}px"
+      style:height="{mark.h}px"
+    ></span>
     {#each nav.main as item (item.path)}
       {@render link(item)}
     {/each}
@@ -141,6 +168,7 @@
     background: var(--panel);
     border-radius: var(--r-panel);
     overflow: hidden;
+    transition: width var(--t-med) var(--ease-out);
   }
   .sidebar.collapsed {
     width: var(--sidebar-w-collapsed);
@@ -169,8 +197,26 @@
     display: grid;
     gap: 2px;
     align-content: start;
+    position: relative;
     flex: 1;
     margin-top: var(--sp-2);
+  }
+  .indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: var(--r-item);
+    background: var(--brand-subtle);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform var(--t-med) var(--ease-out),
+      width var(--t-med) var(--ease-out),
+      height var(--t-med) var(--ease-out),
+      opacity var(--t-fast);
+  }
+  .indicator.shown {
+    opacity: 1;
   }
   .item {
     display: flex;
@@ -183,12 +229,21 @@
     font-size: var(--fs-md);
     font-weight: 500;
     text-decoration: none;
+    position: relative;
+    z-index: 1;
+    transition:
+      background-color var(--t-fast),
+      color var(--t-fast),
+      transform var(--t-fast);
   }
   .item:hover {
     background: var(--brand-wash);
   }
-  .item.active {
-    background: var(--brand-subtle);
+  .item.active:hover {
+    background: none;
+  }
+  .item:active {
+    transform: scale(0.97);
   }
   .item:focus-visible {
     box-shadow: 0 0 0 3px var(--brand-subtle);
@@ -215,8 +270,16 @@
     color: var(--bad-text);
     font-size: var(--fs-md);
   }
+  .logout {
+    transition:
+      background-color var(--t-fast),
+      transform var(--t-fast);
+  }
   .logout:hover {
     background: var(--brand-wash);
+  }
+  .logout:active {
+    transform: scale(0.97);
   }
   .chip {
     display: flex;

@@ -2,11 +2,12 @@
   import X from '~icons/material-symbols/close';
   import { dismissToast, toasts } from '$lib/stores/toasts.svelte';
   import IconButton from './IconButton.svelte';
+  import { glide } from './motion';
 </script>
 
 <div class="stack" role="status" aria-live="polite">
   {#each toasts.items as item (item.id)}
-    <div class="toast {item.kind}">
+    <div class="toast {item.kind}" in:glide={{ token: '--t-med', x: 16 }} out:glide={{ token: '--t-med' }}>
       <span class="text">{item.text}</span>
       <IconButton label="Dismiss" icon={X} size={14} onclick={() => dismissToast(item.id)} />
     </div>

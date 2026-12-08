@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import X from '~icons/material-symbols/close';
   import IconButton from './IconButton.svelte';
+  import { glide } from './motion';
 
   const FOCUSABLE =
     'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -58,9 +59,10 @@
 </script>
 
 {#if open}
-  <div class="backdrop" role="presentation" onclick={close}>
+  <div class="backdrop" role="presentation" onclick={close} transition:glide>
     <div
       class="dialog"
+      in:glide={{ token: '--t-med', y: 8, scale: 0.98 }}
       role="dialog"
       aria-modal="true"
       aria-label={title}

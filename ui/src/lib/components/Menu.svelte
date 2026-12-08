@@ -2,6 +2,7 @@
   import Icon from '$lib/components/Icon.svelte';
   import type { Snippet } from 'svelte';
   import type { IconComponent, MenuItem } from '$lib/types';
+  import { EXIT_MS, glide } from './motion';
 
   interface Props {
     label: string;
@@ -36,7 +37,12 @@
     {@render trigger()}
   </button>
   {#if open}
-    <ul class="panel {align} {up ? 'up' : ''}" role="menu">
+    <ul
+      class="panel {align} {up ? 'up' : ''}"
+      role="menu"
+      in:glide={{ token: '--t-fast', scale: 0.97 }}
+      out:glide={{ duration: EXIT_MS, scale: 0.97 }}
+    >
       {#each items as item (item.label)}
         <li role="none">
           <button role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
@@ -78,6 +84,10 @@
     border: 1.5px solid var(--brand-line);
     border-radius: var(--r-input);
     box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
+    transform-origin: top;
+  }
+  .panel.up {
+    transform-origin: bottom;
   }
   .panel.left {
     left: 0;
@@ -101,6 +111,7 @@
     background: none;
     color: var(--text);
     text-align: left;
+    transition: background-color var(--t-fast);
   }
   .item:hover,
   .item:focus-visible {
