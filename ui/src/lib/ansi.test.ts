@@ -13,9 +13,9 @@ describe('parseAnsi', () => {
   it('splits segments on basic foreground and bright background colors', () => {
     const [line] = parseAnsi(`${ESC}[31mred${ESC}[0m plain ${ESC}[102mgreen-bg`);
     expect(line.map((seg) => seg.text)).toEqual(['red', ' plain ', 'green-bg']);
-    expect(line[0].style.fg).toBe('red');
+    expect(line[0].style.fg).toBe('var(--ansi-1)');
     expect(line[1].style.fg).toBeNull();
-    expect(line[2].style.bg).toBe('lightgreen');
+    expect(line[2].style.bg).toBe('var(--ansi-10)');
   });
 
   it('keeps bold, dim, italic and underline until reset codes', () => {
@@ -26,7 +26,7 @@ describe('parseAnsi', () => {
 
   it('carries style across newlines', () => {
     const lines = parseAnsi(`${ESC}[32mstart\nstill green${ESC}[m\nback`);
-    expect(lines[1][0].style.fg).toBe('green');
+    expect(lines[1][0].style.fg).toBe('var(--ansi-2)');
     expect(lines[2][0].style.fg).toBeNull();
   });
 
@@ -50,7 +50,7 @@ describe('applySgr', () => {
 
 describe('color256', () => {
   it('maps the basic, cube and gray ranges', () => {
-    expect(color256(9)).toBe('salmon');
+    expect(color256(9)).toBe('var(--ansi-9)');
     expect(color256(16)).toBe('rgb(0, 0, 0)');
     expect(color256(231)).toBe('rgb(255, 255, 255)');
     expect(color256(232)).toBe('rgb(8, 8, 8)');
@@ -72,7 +72,7 @@ describe('splitMatches', () => {
       [' ok ', false],
       ['error', true],
     ]);
-    expect(pieces[0].style.fg).toBe('red');
+    expect(pieces[0].style.fg).toBe('var(--ansi-1)');
   });
 
   it('returns the whole line unmarked for an empty query', () => {

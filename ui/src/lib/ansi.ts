@@ -34,10 +34,8 @@ const COLOR_RGB = 2;
 const CUBE_STEPS = [0, 95, 135, 175, 215, 255];
 const GRAY_BASE = 8;
 const GRAY_STEP = 10;
-const ANSI_COLORS = [
-  'black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white',
-  'gray', 'salmon', 'lightgreen', 'gold', 'cornflowerblue', 'violet', 'paleturquoise', 'ghostwhite',
-];
+const ANSI_COLOR_COUNT = 16;
+const ANSI_COLORS = Array.from({ length: ANSI_COLOR_COUNT }, (_, index) => `var(--ansi-${index})`);
 const BASIC_COUNT = 8;
 const FG_BASE = 30;
 const FG_BRIGHT_BASE = 90;

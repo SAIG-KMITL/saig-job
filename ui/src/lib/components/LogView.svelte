@@ -121,7 +121,7 @@
   .count { font-size: var(--fs-xs); color: var(--text-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .actions { display: flex; gap: var(--sp-2); }
   .viewport { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-3) var(--sp-4); }
-  .lines { font-family: var(--mono); font-size: var(--fs-sm); line-height: var(--lh); color: ghostwhite; }
+  .lines { font-family: var(--mono); font-size: var(--fs-sm); line-height: var(--lh); color: var(--term-fg); }
   .line { white-space: pre; min-height: 1lh; }
   .lines.wrap .line { white-space: pre-wrap; overflow-wrap: anywhere; }
   .hit { background: var(--warn-soft); color: var(--warn); border-radius: 2px; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { Ban, Copy } from 'lucide-svelte';
   import { api, ApiError } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
@@ -37,6 +38,7 @@
   interface LogChunk {
     type: 'chunk';
     text: string;
+    offset: number;
   }
 
   interface LogEnd {
@@ -59,6 +61,7 @@
   let nowS = $state(Date.now() / 1000);
   let logText = $state('');
   let endText = $state('');
+  let logOffset = $state(0);
   let confirmOpen = $state(false);
 
   // ============================
@@ -85,7 +88,10 @@
 
   function onLogMessage(data: unknown): void {
     const message = data as LogMessage;
-    if (message.type === 'chunk') logText += message.text;
+    if (message.type === 'chunk') {
+      logText += message.text;
+      logOffset = message.offset;
+    }
     if (message.type === 'end') {
       endText = endLine(message.status, message.exit_code);
       void loadJob();
@@ -121,7 +127,16 @@
     void jobId;
     logText = '';
     endText = '';
-    const socket: WsHandle = openWs(`/ws/logs/${jobId}`, { onMessage: onLogMessage, onClose: () => (endText = endText || 'Live connection closed. Reload to resume.') });
+    logOffset = 0;
+    const socket: WsHandle = untrack(() =>
+      openWs(() => `/ws/logs/${jobId}?offset=${logOffset}`, {
+        reconnect: true,
+        onMessage: (data) => {
+          onLogMessage(data);
+          if ((data as LogMessage).type === 'end') socket.close();
+        },
+      }),
+    );
     return () => socket.close();
   });
 </script>
