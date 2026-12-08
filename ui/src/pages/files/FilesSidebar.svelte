@@ -54,7 +54,6 @@
     overflow: auto;
     padding: var(--sp-3);
     background: var(--panel);
-    border-right: 1px solid var(--brand-line);
   }
   section {
     display: flex;
