@@ -357,6 +357,7 @@
     display: flex;
     flex-direction: column;
     min-height: 100%;
+    padding: var(--sp-2);
   }
 
   .body {
