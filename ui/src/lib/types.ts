@@ -100,4 +100,18 @@ export interface UserLimits {
 export interface LimitsReply {
   limits: UserLimits;
   used: { queued: number; running: number };
+
+export type FileEntryType = 'file' | 'dir' | 'link';
+
+export interface FileEntry {
+  name: string;
+  type: FileEntryType;
+  size: number;
+  mtime: number;
+  mode: string;
+}
+
+export interface FileListReply {
+  path: string;
+  entries: FileEntry[];
 }
