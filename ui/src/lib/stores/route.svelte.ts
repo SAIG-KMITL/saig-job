@@ -2,6 +2,8 @@ import { resolve, type Resolved, type RouteDef } from '../router';
 import type { PageComponent } from '../types';
 import { session } from './session.svelte';
 
+const APP_TITLE = 'SAIG Job';
+
 // ============================
 // Types
 // ============================
@@ -71,7 +73,7 @@ export function resolveCurrent(): void {
     return;
   }
   route.current = result;
-  document.title = `${result.route.meta.title} · saig-job`;
+  document.title = `${result.route.meta.title} - ${APP_TITLE}`;
   void showComponent(result.route);
 }
 
