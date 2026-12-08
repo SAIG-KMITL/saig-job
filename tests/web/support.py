@@ -1,20 +1,33 @@
-from types import SimpleNamespace
+import pwd
 
 from fastapi.responses import JSONResponse
 
-from saig_job.web.deps import ApiError, DaemonDown
+from saig_job.daemon.client import DaemonDown
+from saig_job.web.errors import ApiError
+from saig_job.web.session import Session, SessionUser
 
 # ============================
 # Config
 # ============================
 
-USER_SESSION = SimpleNamespace(name="alice", is_admin=False, csrf="token")
-ADMIN_SESSION = SimpleNamespace(name="root", is_admin=True, csrf="token")
 DAEMON_METHOD = "daemon.request"
+CSRF_TOKEN = "token"
+DEFAULT_UID = 1000
+DEFAULT_GID = 1000
+DEFAULT_SHELL = "/bin/sh"
 
 # ============================
 # Helpers
 # ============================
+
+
+def passwd_for(name: str, home: str, uid: int = DEFAULT_UID, gid: int = DEFAULT_GID) -> pwd.struct_passwd:
+    return pwd.struct_passwd((name, "x", uid, gid, "", home, DEFAULT_SHELL))
+
+
+def build_session(pw: pwd.struct_passwd, *, is_admin: bool = False) -> Session:
+    user = SessionUser.from_pw(pw, is_admin)
+    return Session(id=f"sid-{pw.pw_name}", csrf=CSRF_TOKEN, user=user, created=0.0, last_seen=0.0)
 
 
 class FakeWorker:

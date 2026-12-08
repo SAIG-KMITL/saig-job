@@ -10,35 +10,10 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from saig_job.web.auth import current_session, require_csrf
+from saig_job.web.errors import ApiError
 from saig_job.web.fileops import register_operations
-
-try:
-    from saig_job.web.errors import ApiError
-except ImportError:
-
-    class ApiError(Exception):
-        def __init__(self, status: int, code: str, message: str) -> None:
-            super().__init__(message)
-            self.status = status
-            self.code = code
-            self.message = message
-
-try:
-    from saig_job.web.auth import current_session, require_csrf
-except ImportError:
-
-    def current_session(request: Request) -> Any:
-        raise ApiError(status=401, code="unauthenticated", message="login required")
-
-    def require_csrf(request: Request) -> None:
-        raise ApiError(status=403, code="forbidden", message="csrf check unavailable")
-
-try:
-    from saig_job.web.privdrop import register
-except ImportError:
-
-    def register(name: str) -> Any:
-        return lambda func: func
+from saig_job.web.privdrop import register
 
 # ============================
 # Config

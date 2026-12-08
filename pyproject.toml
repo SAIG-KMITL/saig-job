@@ -17,6 +17,7 @@ dependencies = [
 [project.scripts]
 saig-job = "saig_job.cli.main:main"
 saig-jobd = "saig_job.daemon.server:main"
+saig-jobw = "saig_job.web.app:main"
 
 [dependency-groups]
 dev = [

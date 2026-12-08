@@ -6,14 +6,8 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends, WebSocket
 
 from saig_job.core.log import get_logger
+from saig_job.web.auth import current_session
 from saig_job.web.pty import ShellLimitError, ShellProcess, spawn_shell
-
-try:
-    from saig_job.web.auth import current_session
-except ImportError:
-
-    async def current_session(websocket: WebSocket) -> None:
-        return None
 
 # ============================
 # Config
@@ -34,10 +28,6 @@ router = APIRouter()
 # ============================
 # Helpers
 # ============================
-
-
-def drop_privileges_enabled() -> bool:
-    return True
 
 
 def clamp_size(value: int) -> int:
@@ -119,7 +109,6 @@ async def run_session(websocket: WebSocket, shell: ShellProcess) -> None:
 async def terminal_socket(
     websocket: WebSocket,
     session: Any = Depends(current_session),
-    drop_privileges: bool = Depends(drop_privileges_enabled),
     cols: int = DEFAULT_COLS,
     rows: int = DEFAULT_ROWS,
 ) -> None:
@@ -132,15 +121,15 @@ async def terminal_socket(
         return
     try:
         shell = spawn_shell(
-            session.user,
-            drop_privileges=drop_privileges,
+            session.user.pw,
+            drop_privileges=websocket.app.state.drop_privileges,
             cols=clamp_size(cols),
             rows=clamp_size(rows),
         )
     except ShellLimitError as exc:
         await websocket.close(CLOSE_TRY_LATER, reason=str(exc))
         return
-    logger.info("shell opened pid=%d user=%s", shell.pid, session.user.pw_name)
+    logger.info("shell opened pid=%d user=%s", shell.pid, session.user.name)
     try:
         await run_session(websocket, shell)
     finally:

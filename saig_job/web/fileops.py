@@ -349,6 +349,14 @@ OPERATIONS: dict[str, Callable[..., Any]] = {
 }
 
 
+def as_worker_method(func: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(func)
+    def method(_ctx: Any, **params: Any) -> Any:
+        return func(**params)
+
+    return method
+
+
 def register_operations(register: Callable[[str], Callable[[Callable[..., Any]], Any]]) -> None:
     for name, func in OPERATIONS.items():
-        register(f"files.{name}")(func)
+        register(f"files.{name}")(as_worker_method(func))

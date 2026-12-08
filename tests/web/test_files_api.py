@@ -12,9 +12,9 @@ from fastapi.testclient import TestClient
 
 from saig_job.web.api import files
 from saig_job.web.api.files import router
+from saig_job.web.errors import ApiError
 from saig_job.web.fileops import OPERATIONS, FileError
-
-ApiError = files.ApiError
+from support import build_session, passwd_for
 
 # ============================
 # Config
@@ -69,7 +69,7 @@ def env(tmp_path):
     app.state.cfg = SimpleNamespace(jobs_root=jobs, web=SimpleNamespace(upload_chunk_mb=CHUNK_BYTES / MIB))
     app.add_exception_handler(ApiError, api_error_response)
     app.state.worker_for = lambda session: worker
-    session = SimpleNamespace(user=SimpleNamespace(name="alice", home=str(home)))
+    session = build_session(passwd_for("alice", str(home)))
     app.dependency_overrides[files.current_session] = lambda: session
     app.dependency_overrides[files.require_csrf] = lambda: None
     client = TestClient(app)

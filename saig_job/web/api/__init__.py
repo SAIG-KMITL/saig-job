@@ -6,7 +6,8 @@ from typing import Any
 from fastapi import APIRouter, Depends
 
 from saig_job.web.api import admin, gpu, jobs
-from saig_job.web.deps import ApiError, current_session
+from saig_job.web.auth import current_session
+from saig_job.web.errors import ApiError
 
 # ============================
 # Config

@@ -2,7 +2,6 @@ import pytest
 
 import saig_job.web.api as api
 from saig_job.jobs.templates import JOB_TEMPLATE
-from support import ADMIN_SESSION, USER_SESSION
 
 # ============================
 # Config
@@ -50,7 +49,7 @@ def test_list_jobs_asks_daemon_for_all_rows_of_caller(make_client, worker):
 
 def test_list_jobs_all_flag_is_passed_to_daemon(make_client, worker):
     reply(worker, "status", {"ok": True, "jobs": []})
-    make_client(ADMIN_SESSION).get("/api/jobs?all=1")
+    make_client(admin=True).get("/api/jobs?all=1")
     assert last_request(worker)["all"] is True
 
 
@@ -181,7 +180,7 @@ def test_daemon_down_maps_to_502(make_client, worker):
 
 
 def test_unauthenticated_request_is_rejected(make_client, worker):
-    response = make_client(session=None).get("/api/queue")
+    response = make_client(logged_in=False).get("/api/queue")
     assert response.status_code == 401
     assert worker.requests == []
 
@@ -193,26 +192,26 @@ def test_post_without_csrf_token_is_rejected(make_client, worker):
 
 
 def test_admin_list_is_refused_for_regular_user(make_client, worker):
-    response = make_client(USER_SESSION).get("/api/admin/jobs")
+    response = make_client().get("/api/admin/jobs")
     assert response.status_code == 403
     assert worker.requests == []
 
 
 def test_admin_list_asks_daemon_for_all_jobs(make_client, worker):
     reply(worker, "status", {"ok": True, "jobs": [JOB_A, JOB_C]})
-    response = make_client(ADMIN_SESSION).get("/api/admin/jobs")
+    response = make_client(admin=True).get("/api/admin/jobs")
     assert response.json()["jobs"] == [JOB_A, JOB_C]
     assert last_request(worker) == {"op": "status", "all": True, "limit": None}
 
 
 def test_admin_cancel_is_refused_for_regular_user(make_client, worker):
-    response = make_client(USER_SESSION, enforce_csrf=False).post("/api/admin/jobs/3/cancel")
+    response = make_client().post("/api/admin/jobs/3/cancel")
     assert response.status_code == 403
     assert worker.requests == []
 
 
 def test_admin_cancel_sends_cancel_for_any_job(make_client, worker):
     reply(worker, "cancel", OK)
-    response = make_client(ADMIN_SESSION).post("/api/admin/jobs/3/cancel")
+    response = make_client(admin=True).post("/api/admin/jobs/3/cancel")
     assert response.status_code == 200
     assert last_request(worker) == {"op": "cancel", "id": 3}

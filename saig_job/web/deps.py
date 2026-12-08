@@ -5,6 +5,10 @@ from typing import Any
 from fastapi import Depends
 from starlette.requests import HTTPConnection
 
+from saig_job.daemon.client import DaemonDown
+from saig_job.web.auth import current_session, require_csrf
+from saig_job.web.errors import ApiError
+
 # ============================
 # Config
 # ============================
@@ -15,47 +19,8 @@ NO_ERROR_TEXT = "The job daemon failed without a message."
 DAEMON_DOWN_TEXT = "The job daemon is not reachable. Try again in a moment."
 
 # ============================
-# Types
-# ============================
-
-try:
-    from saig_job.web.errors import ApiError
-except ImportError:
-
-    class ApiError(Exception):
-        def __init__(self, status: int, code: str, message: str) -> None:
-            super().__init__(message)
-            self.status = status
-            self.code = code
-            self.message = message
-
-
-try:
-    from saig_job.daemon.client import DaemonDown
-except ImportError:
-
-    class DaemonDown(Exception):
-        pass
-
-
-# ============================
 # Helpers
 # ============================
-
-try:
-    from saig_job.web.auth import current_session, require_admin, require_csrf
-except ImportError:
-
-    def current_session() -> Any:
-        raise ApiError(401, "unauthenticated", "Log in first.")
-
-    def require_csrf() -> None:
-        raise ApiError(403, "forbidden", "Missing or wrong CSRF token.")
-
-    def require_admin(session: Any = Depends(current_session)) -> Any:
-        if not session.is_admin:
-            raise ApiError(403, "forbidden", "Only admins can do this.")
-        return session
 
 
 CSRF_CHECK = [Depends(require_csrf)]

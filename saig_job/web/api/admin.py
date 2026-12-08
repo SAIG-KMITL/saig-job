@@ -4,7 +4,8 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 
-from saig_job.web.deps import CSRF_CHECK, Daemon, get_daemon, require_admin
+from saig_job.web.auth import require_admin
+from saig_job.web.deps import CSRF_CHECK, Daemon, get_daemon
 
 # ============================
 # Config

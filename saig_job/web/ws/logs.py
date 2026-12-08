@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 
 from saig_job.core.log import get_logger
 from saig_job.daemon.protocol import TERMINAL_STATUSES
-from saig_job.web.deps import ApiError, Daemon, get_daemon
+from saig_job.web.deps import Daemon, get_daemon
+from saig_job.web.errors import ApiError
 
 # ============================
 # Config

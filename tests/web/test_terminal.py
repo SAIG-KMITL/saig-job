@@ -1,9 +1,9 @@
 import asyncio
 import json
 import os
+import pwd
 import re
 import time
-from types import SimpleNamespace
 
 import pytest
 from fastapi import FastAPI
@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from saig_job.web.pty import MAX_SHELLS_PER_USER, ShellLimitError, spawn_shell
 from saig_job.web.ws import terminal
+from support import build_session, passwd_for
 
 # ============================
 # Config
@@ -28,22 +29,16 @@ BAD_ORIGIN = "http://evil.example"
 # ============================
 
 
-def fake_user(tmp_path) -> SimpleNamespace:
-    return SimpleNamespace(
-        pw_name="tester",
-        pw_uid=os.getuid(),
-        pw_gid=os.getgid(),
-        pw_dir=str(tmp_path),
-        pw_shell="/bin/sh",
-    )
+def fake_user(tmp_path) -> pwd.struct_passwd:
+    return passwd_for("tester", str(tmp_path), os.getuid(), os.getgid())
 
 
-def make_app(user: SimpleNamespace, session_present: bool = True) -> FastAPI:
+def make_app(user: pwd.struct_passwd, session_present: bool = True) -> FastAPI:
     app = FastAPI()
     app.include_router(terminal.router)
-    session = SimpleNamespace(user=user) if session_present else None
+    session = build_session(user) if session_present else None
     app.dependency_overrides[terminal.current_session] = lambda: session
-    app.dependency_overrides[terminal.drop_privileges_enabled] = lambda: False
+    app.state.drop_privileges = False
     return app
 
 

@@ -2,12 +2,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import importlib
 import pwd
 from collections.abc import AsyncIterator, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
-from types import ModuleType
 from typing import Callable
 
 import uvicorn
@@ -16,28 +14,26 @@ from fastapi.responses import FileResponse, Response
 
 from saig_job.core.config import Config, config_path, load_config
 from saig_job.core.log import get_logger
+from saig_job.web.api import router as api_router
+from saig_job.web.api.files import router as files_router
 from saig_job.web.auth import router as auth_router
 from saig_job.web.errors import api_error, install_error_handlers
 from saig_job.web.privdrop import UserWorker
 from saig_job.web.session import LoginLimiter, Session, SessionStore
+from saig_job.web.ws.logs import router as logs_router
+from saig_job.web.ws.terminal import router as terminal_router
 
 # ============================
 # Config
 # ============================
 
-API_ROUTER_MODULES = (
-    "saig_job.web.api.jobs",
-    "saig_job.web.api.gpu",
-    "saig_job.web.api.admin",
-    "saig_job.web.api.files",
-    "saig_job.web.ws.logs",
-    "saig_job.web.ws.terminal",
-)
 STATIC_DIR = Path(__file__).parent / "static"
 INDEX_FILE = "index.html"
 SPA_EXCLUDED_ROOTS = frozenset({"api", "ws"})
 SWEEP_INTERVAL_S = 60
-CONTENT_SECURITY_POLICY = "default-src 'self'; connect-src 'self' ws: wss:"
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; connect-src 'self' ws: wss:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:"
+)
 SECURITY_HEADERS = {
     "Content-Security-Policy": CONTENT_SECURITY_POLICY,
     "X-Frame-Options": "DENY",
@@ -51,22 +47,6 @@ log = get_logger("web")
 # ============================
 # Helpers
 # ============================
-
-
-def import_optional(name: str) -> ModuleType | None:
-    try:
-        return importlib.import_module(name)
-    except ModuleNotFoundError as err:
-        if name == err.name or name.startswith(f"{err.name}."):
-            return None
-        raise
-
-
-def include_optional_routers(app: FastAPI, names: Sequence[str]) -> None:
-    for name in names:
-        module = import_optional(name)
-        if module is not None:
-            app.include_router(module.router)
 
 
 def add_security_headers(app: FastAPI) -> None:
@@ -95,9 +75,9 @@ def mount_spa(app: FastAPI, root: Path) -> None:
         return spa_file(root, full_path)
 
 
-def default_worker_factory(cfg: Config) -> Callable[[pwd.struct_passwd], UserWorker]:
+def default_worker_factory(cfg: Config, drop_privileges: bool) -> Callable[[pwd.struct_passwd], UserWorker]:
     def factory(pw: pwd.struct_passwd) -> UserWorker:
-        return UserWorker.start(pw, daemon_socket=cfg.socket_path)
+        return UserWorker.start(pw, daemon_socket=cfg.socket_path, drop_privileges=drop_privileges)
 
     return factory
 
@@ -114,9 +94,15 @@ async def sweep_forever(store: SessionStore) -> None:
             log.info("expired %d idle or old session(s)", expired)
 
 
-def create_app(cfg: Config, *, store: SessionStore | None = None, worker_factory: Callable | None = None) -> FastAPI:
+def create_app(
+    cfg: Config,
+    *,
+    store: SessionStore | None = None,
+    worker_factory: Callable | None = None,
+    drop_privileges: bool = True,
+) -> FastAPI:
     workers: dict[str, UserWorker] = {}
-    make_worker = worker_factory or default_worker_factory(cfg)
+    make_worker = worker_factory or default_worker_factory(cfg, drop_privileges)
 
     def close_worker(session: Session) -> None:
         worker = workers.pop(session.id, None)
@@ -156,8 +142,12 @@ def create_app(cfg: Config, *, store: SessionStore | None = None, worker_factory
     app.state.limiter = LoginLimiter(cfg.web.login_max_fails, cfg.web.login_window_s)
     app.state.workers = workers
     app.state.worker_for = worker_for
+    app.state.drop_privileges = drop_privileges
 
-    include_optional_routers(app, API_ROUTER_MODULES)
+    app.include_router(api_router)
+    app.include_router(files_router)
+    app.include_router(logs_router)
+    app.include_router(terminal_router)
     install_error_handlers(app)
     app.include_router(auth_router)
     add_security_headers(app)
