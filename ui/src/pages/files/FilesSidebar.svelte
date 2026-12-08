@@ -53,8 +53,8 @@
     min-height: 0;
     overflow: auto;
     padding: var(--sp-3);
-    background: var(--bg);
-    border-right: 1px solid var(--line);
+    background: var(--panel);
+    border-right: 1px solid var(--brand-line);
   }
   section {
     display: flex;
@@ -96,7 +96,7 @@
     text-decoration: none;
   }
   .pin a:hover {
-    color: var(--accent);
+    color: var(--brand);
   }
   .hint {
     color: var(--text-muted);

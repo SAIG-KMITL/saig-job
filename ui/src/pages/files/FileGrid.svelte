@@ -92,27 +92,27 @@
     min-width: 0;
     box-sizing: border-box;
     padding: var(--sp-3);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
+    background: var(--panel);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
   }
   .card:hover {
-    background: var(--bg-alt);
+    background: var(--brand-wash);
   }
   .card:focus-visible {
     outline: none;
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .card[aria-pressed='true'] {
-    background: var(--bg-alt);
-    border-color: var(--accent);
+    background: var(--brand-wash);
+    border-color: var(--brand);
   }
   .card[data-drop='true'] {
-    outline: 2px dashed var(--accent);
+    outline: 2px dashed var(--brand);
     outline-offset: -2px;
   }
   .more {

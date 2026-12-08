@@ -45,47 +45,54 @@
     align-items: center;
     justify-content: center;
     gap: var(--sp-2);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: var(--bg);
-    color: var(--text);
+    border: 1.5px solid transparent;
+    border-radius: var(--r-pill);
     white-space: nowrap;
-    font-weight: 400;
+    font-weight: 500;
+    font-size: var(--fs-md);
+    padding: 0 var(--sp-5);
   }
   .sm {
-    height: 26px;
-    padding: 0 var(--sp-3);
+    height: 32px;
+    padding: 0 var(--sp-4);
     font-size: var(--fs-sm);
   }
   .md {
-    height: 30px;
-    padding: 0 var(--sp-3);
-    font-size: var(--fs-md);
+    height: 40px;
   }
   .full {
     width: 100%;
   }
   .primary {
-    border-color: var(--accent);
-    background: var(--accent);
+    border-color: var(--brand-strong);
+    background: var(--brand-strong);
     color: var(--accent-fg);
   }
+  .secondary {
+    border-color: var(--brand-strong);
+    background: var(--panel);
+    color: var(--brand-body);
+  }
   .secondary:hover:not(:disabled) {
-    background: var(--bg-alt);
+    background: var(--brand-wash);
+  }
+  :global([data-theme='dark']) .secondary {
+    border-color: var(--brand-line);
+    color: var(--text-muted);
   }
   .ghost {
-    border-color: transparent;
     background: transparent;
-    color: var(--text);
+    color: var(--brand-body);
   }
   .ghost:hover:not(:disabled) {
-    background: var(--bg-alt);
+    background: var(--brand-wash);
   }
   .danger {
-    color: var(--bad);
+    border-color: var(--bad);
+    background: var(--panel);
+    color: var(--bad-text);
   }
   .danger.filled {
-    border-color: var(--bad);
     background: var(--bad);
     color: var(--accent-fg);
   }
@@ -94,6 +101,6 @@
     cursor: not-allowed;
   }
   .btn:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

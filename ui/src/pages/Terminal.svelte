@@ -100,7 +100,7 @@
     justify-content: space-between;
     gap: var(--sp-3);
     padding: var(--sp-2) var(--sp-3);
-    background: var(--bg-alt);
+    background: var(--brand-wash);
     color: var(--text);
     font-size: var(--fs-sm);
   }

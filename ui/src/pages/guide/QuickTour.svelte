@@ -42,13 +42,13 @@
     width: 24px;
     height: 24px;
     border-radius: 999px;
-    background: var(--bg-alt);
-    color: var(--accent);
+    background: var(--brand-wash);
+    color: var(--brand);
     font-size: var(--fs-sm);
     font-weight: 600;
   }
   .step :global(.icon) {
-    color: var(--accent);
+    color: var(--brand);
     margin-top: 2px;
   }
   .title {

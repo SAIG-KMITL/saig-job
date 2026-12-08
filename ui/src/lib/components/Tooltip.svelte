@@ -23,10 +23,10 @@
     white-space: nowrap;
     font-size: var(--fs-sm);
     color: var(--text);
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-radius: var(--r-sm);
-    box-shadow: var(--shadow);
+    background: var(--brand-wash);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-item);
+    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
     opacity: 0;
     pointer-events: none;
     z-index: 50;

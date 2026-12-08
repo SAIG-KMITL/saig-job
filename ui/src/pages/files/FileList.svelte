@@ -98,10 +98,10 @@
     min-height: 0;
   }
   .files-list :global(tr[aria-selected='true']) {
-    background: var(--bg-alt);
+    background: var(--brand-wash);
   }
   .files-list :global(tr[data-drop='true']) {
-    outline: 2px dashed var(--accent);
+    outline: 2px dashed var(--brand);
     outline-offset: -2px;
   }
   .name {

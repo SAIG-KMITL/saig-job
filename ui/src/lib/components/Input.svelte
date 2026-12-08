@@ -44,19 +44,21 @@
 
 <style>
   .input {
-    height: 30px;
-    padding: 0 var(--sp-3);
+    height: 44px;
+    padding: 0 var(--sp-4);
     width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
+    background: var(--panel);
+    color: var(--text);
+    border: 1.5px solid var(--brand-line);
+    border-radius: var(--r-input);
   }
   .input::placeholder {
     color: var(--text-muted);
   }
   .input:focus-visible {
-    border-color: var(--accent);
-    box-shadow: var(--focus);
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
+    outline: none;
   }
   .input.invalid {
     border-color: var(--bad);

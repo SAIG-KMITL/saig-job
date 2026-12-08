@@ -108,10 +108,10 @@
   .palette {
     position: relative;
     width: min(560px, calc(100vw - 32px));
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    box-shadow: var(--shadow);
+    background: var(--panel);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
+    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
     overflow: hidden;
   }
   .search {
@@ -119,12 +119,12 @@
     height: 48px;
     padding: 0 var(--sp-4);
     border: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--brand-line);
     background: transparent;
     font-size: var(--fs-lg);
   }
   .search:focus-visible {
-    box-shadow: inset 0 -2px 0 var(--accent);
+    box-shadow: inset 0 -2px 0 var(--brand);
   }
   .list {
     list-style: none;
@@ -138,15 +138,15 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    height: 28px;
+    height: 36px;
     padding: 0 var(--sp-3);
     border: 0;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-item);
     background: none;
     text-align: left;
   }
   .row.selected {
-    background: var(--bg-alt);
+    background: var(--brand-wash);
   }
   .group {
     width: 64px;

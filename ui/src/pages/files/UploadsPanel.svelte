@@ -94,10 +94,10 @@
     max-height: 60vh;
     display: flex;
     flex-direction: column;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    box-shadow: var(--shadow);
+    background: var(--panel);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
+    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
     overflow: hidden;
   }
   .panel.collapsed {
@@ -108,7 +108,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--sp-2) var(--sp-3);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--brand-line);
   }
   .title {
     font-size: var(--fs-sm);
@@ -147,14 +147,14 @@
   }
   .bar {
     height: 6px;
-    background: var(--bg-alt);
+    background: var(--brand-wash);
     border-radius: 999px;
     overflow: hidden;
   }
   .fill {
     display: block;
     height: 100%;
-    background: var(--accent);
+    background: var(--brand);
   }
   .fill.error {
     background: var(--bad);

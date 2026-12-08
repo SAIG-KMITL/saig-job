@@ -12,8 +12,8 @@
 <style>
   .skeleton {
     display: block;
-    border-radius: var(--r-sm);
-    background: linear-gradient(90deg, var(--bg-alt), var(--bg-alt), var(--bg-alt));
+    border-radius: var(--r-item);
+    background: linear-gradient(90deg, var(--brand-wash), var(--brand-wash), var(--brand-wash));
     background-size: 200% 100%;
   }
 </style>

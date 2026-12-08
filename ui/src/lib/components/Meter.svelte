@@ -32,23 +32,28 @@
 <style>
   .meter {
     display: grid;
-    gap: 6px;
+    gap: var(--sp-1);
   }
   .head {
     display: flex;
     justify-content: space-between;
     font-size: var(--fs-sm);
-    color: var(--text-muted);
+    color: var(--text-caption);
+  }
+  .head .num {
+    font-weight: 500;
+    color: var(--brand-title);
   }
   .track {
-    height: 6px;
-    background: var(--bg-alt);
+    height: 8px;
+    border-radius: var(--r-pill);
+    background: var(--brand-wash);
     overflow: hidden;
   }
   .fill {
     height: 100%;
     transition: width 150ms;
-    background: var(--accent);
+    background: var(--brand);
   }
   .fill.warn {
     background: var(--warn);

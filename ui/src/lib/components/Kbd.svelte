@@ -13,10 +13,10 @@
     padding: 1px 6px;
     text-align: center;
     font-size: 12px;
+    font-family: var(--mono);
     color: var(--text-muted);
-    background: var(--bg-alt);
-    border: 1px solid var(--line);
-    border-bottom-width: 2px;
-    border-radius: var(--r-sm);
+    background: var(--panel);
+    border: 1px solid var(--brand-line);
+    border-radius: 6px;
   }
 </style>

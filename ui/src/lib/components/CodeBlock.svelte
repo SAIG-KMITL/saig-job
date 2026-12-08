@@ -45,8 +45,8 @@
   .code {
     position: relative;
     background: var(--term-bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
   }
   pre {
     margin: 0;

@@ -64,22 +64,22 @@
   .chip {
     height: 28px;
     padding: 0 var(--sp-3);
-    border: 1px solid var(--line);
+    border: 1px solid var(--brand-line);
     border-radius: 999px;
-    background: var(--bg);
+    background: var(--panel);
     color: var(--text-muted);
     font-size: var(--fs-sm);
   }
   .chip:hover {
     color: var(--text);
-    border-color: var(--line);
+    border-color: var(--brand-line);
   }
   .chip.active {
-    background: var(--bg-alt);
-    color: var(--accent);
-    border-color: var(--accent);
+    background: var(--brand-wash);
+    color: var(--brand);
+    border-color: var(--brand);
   }
   .chip:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

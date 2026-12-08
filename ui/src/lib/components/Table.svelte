@@ -68,6 +68,9 @@
 <style>
   .table-wrap {
     overflow: auto;
+    border: 1.5px solid var(--brand-line);
+    border-radius: var(--r-panel);
+    background: var(--panel);
   }
   .table {
     width: 100%;
@@ -78,23 +81,21 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    height: 32px;
-    padding: 0 var(--sp-3);
+    height: 40px;
+    padding: 0 var(--sp-4);
     text-align: left;
     font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--text-muted);
-    background: var(--bg-alt);
-    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    color: var(--text-caption);
+    background: var(--panel);
   }
   td {
-    height: 32px;
-    padding: 0 var(--sp-3);
-    border-bottom: 1px solid var(--line);
-    font-variant-numeric: tabular-nums;
+    height: 72px;
+    padding: 0 var(--sp-4);
+    text-align: left;
   }
   tbody tr:hover {
-    background: var(--bg-alt);
+    background: var(--brand-wash);
   }
   .clickable {
     cursor: pointer;
@@ -110,12 +111,12 @@
     color: inherit;
   }
   .sort:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .empty-cell {
     height: auto;
-    padding: var(--sp-4) var(--sp-3);
-    text-align: left;
+    padding: var(--sp-5) var(--sp-4);
+    text-align: center;
     color: var(--text-muted);
   }
 </style>

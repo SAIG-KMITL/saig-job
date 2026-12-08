@@ -61,10 +61,10 @@
     padding: 0;
     background: none;
     color: inherit;
-    border-radius: var(--r-md);
+    border-radius: var(--r-input);
   }
   .trigger:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .panel {
     position: absolute;
@@ -74,10 +74,10 @@
     margin: 0;
     padding: var(--sp-1);
     list-style: none;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    box-shadow: var(--shadow);
+    background: var(--panel);
+    border: 1.5px solid var(--brand-line);
+    border-radius: var(--r-input);
+    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
   }
   .panel.left {
     left: 0;
@@ -94,17 +94,17 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 28px;
+    height: 36px;
     padding: 0 var(--sp-3);
     border: 0;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-item);
     background: none;
     color: var(--text);
     text-align: left;
   }
   .item:hover,
   .item:focus-visible {
-    background: var(--bg-alt);
+    background: var(--brand-wash);
     outline: none;
   }
   .item.danger {

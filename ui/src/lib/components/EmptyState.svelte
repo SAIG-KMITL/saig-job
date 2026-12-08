@@ -19,13 +19,15 @@
 <style>
   .empty {
     display: grid;
-    justify-items: start;
+    justify-items: center;
     gap: var(--sp-2);
-    padding: var(--sp-4) 0;
+    padding: var(--sp-5) var(--sp-4);
+    text-align: center;
   }
   .title {
     font-size: var(--fs-md);
     font-weight: 600;
+    color: var(--brand-title);
   }
   .text {
     margin: 0;
@@ -33,6 +35,6 @@
     color: var(--text-muted);
   }
   .action {
-    margin-top: var(--sp-1);
+    margin-top: var(--sp-2);
   }
 </style>

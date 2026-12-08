@@ -222,9 +222,9 @@
     gap: var(--sp-3);
     margin-bottom: var(--sp-3);
     padding: var(--sp-2) var(--sp-3);
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: var(--bg-alt);
+    border: 1px solid var(--brand-line);
+    border-radius: var(--r-input);
+    background: var(--brand-wash);
     font-size: var(--fs-sm);
   }
   .mono {

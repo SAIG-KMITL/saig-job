@@ -41,27 +41,34 @@
 <style>
   .tabs {
     display: flex;
-    gap: var(--sp-4);
-    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    gap: var(--sp-2);
   }
   .tab {
     height: 32px;
-    padding: 0;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    background: none;
-    color: var(--text-muted);
+    padding: 0 var(--sp-4);
+    border: 1.5px solid var(--brand-strong);
+    border-radius: var(--r-pill);
+    background: var(--panel);
+    color: var(--brand-body);
+    font-size: var(--fs-sm);
   }
   .tab:hover {
-    color: var(--text);
+    background: var(--brand-wash);
   }
   .tab.active {
-    color: var(--text);
-    font-weight: 600;
-    border-bottom-color: var(--accent);
+    background: var(--brand-strong);
+    color: var(--accent-fg);
+  }
+  :global([data-theme='dark']) .tab {
+    border-color: var(--brand-line);
+    color: var(--text-muted);
+  }
+  :global([data-theme='dark']) .tab.active {
+    border-color: var(--brand-strong);
+    color: var(--accent-fg);
   }
   .tab:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
 </style>

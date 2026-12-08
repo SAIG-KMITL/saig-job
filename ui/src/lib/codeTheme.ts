@@ -25,17 +25,17 @@ export const CODE_TAG_TOKENS: { tag: Tag | readonly Tag[]; token: CodeToken }[] 
 ];
 
 const EDITOR_THEME = EditorView.theme({
-  '&': { height: '100%', color: 'var(--text)', backgroundColor: 'var(--bg-alt)', fontSize: 'var(--fs-md)' },
-  '.cm-content': { fontFamily: 'var(--mono)', caretColor: 'var(--accent)' },
-  '&.cm-focused': { outline: 'none', boxShadow: 'var(--focus)' },
+  '&': { height: '100%', color: 'var(--text)', backgroundColor: 'var(--brand-wash)', fontSize: 'var(--fs-md)' },
+  '.cm-content': { fontFamily: 'var(--mono)', caretColor: 'var(--brand)' },
+  '&.cm-focused': { outline: 'none', boxShadow: '0 0 0 3px var(--brand-subtle)' },
   '.cm-gutters': {
-    backgroundColor: 'var(--bg-alt)',
+    backgroundColor: 'var(--brand-wash)',
     color: 'var(--text-muted)',
-    borderRight: '1px solid var(--line)',
+    borderRight: '1px solid var(--brand-line)',
   },
-  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--bg-alt)' },
-  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'var(--bg-alt)' },
-  '.cm-cursor': { borderLeftColor: 'var(--accent)' },
+  '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'var(--brand-wash)' },
+  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: 'var(--brand-wash)' },
+  '.cm-cursor': { borderLeftColor: 'var(--brand)' },
   '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: 'var(--lh)' },
 });
 

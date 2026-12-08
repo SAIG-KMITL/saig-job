@@ -1,19 +1,45 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon.svelte';
-  import PanelLeftClose from '~icons/material-symbols/left-panel-close-outline';
-  import PanelLeftOpen from '~icons/material-symbols/left-panel-open-outline';
-  import { isActive, visibleNav, type NavItem } from '$lib/nav';
-  import { navigate, route } from '$lib/stores/route.svelte';
-  import { currentUser } from '$lib/stores/session.svelte';
-  import { toggleSidebar, ui } from '$lib/stores/ui.svelte';
+  import Menu from '$lib/components/Menu.svelte';
   import Tooltip from '$lib/components/Tooltip.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
+  import Bell from '~icons/material-symbols/notifications-active-outline';
+  import Keyboard from '~icons/material-symbols/keyboard-outline';
+  import LogOut from '~icons/material-symbols/logout';
+  import Moon from '~icons/material-symbols/dark-mode-outline';
+  import PanelLeftClose from '~icons/material-symbols/left-panel-close-outline';
+  import PanelLeftOpen from '~icons/material-symbols/left-panel-open-outline';
+  import Sun from '~icons/material-symbols/light-mode-outline';
+  import { logout } from '$lib/auth';
+  import { isActive, visibleNav, type NavItem } from '$lib/nav';
+  import { requestBrowserNotifications } from '$lib/stores/notifications.svelte';
+  import { navigate, route } from '$lib/stores/route.svelte';
+  import { currentUser } from '$lib/stores/session.svelte';
+  import { theme, toggleTheme } from '$lib/stores/theme.svelte';
+  import { toggleSidebar, ui } from '$lib/stores/ui.svelte';
+  import type { MenuItem } from '$lib/types';
   import GpuMeter from './GpuMeter.svelte';
   import Logo from './Logo.svelte';
 
   const nav = $derived(visibleNav(currentUser()?.is_admin ?? false));
   const currentPath = $derived(route.current?.kind === 'match' ? route.current.path : '/');
+  const user = $derived(currentUser());
   const collapsed = $derived(ui.sidebarCollapsed);
+
+  async function leave(): Promise<void> {
+    await logout();
+    navigate('/login', true);
+  }
+
+  async function enableNotifications(): Promise<void> {
+    await requestBrowserNotifications();
+  }
+
+  const menuItems = $derived<MenuItem[]>([
+    { label: 'Theme', icon: theme.value === 'dark' ? Sun : Moon, hint: theme.value, onselect: toggleTheme },
+    { label: 'Shortcuts', icon: Keyboard, hint: '?', onselect: () => (ui.shortcutsOpen = true) },
+    { label: 'Notifications', icon: Bell, onselect: enableNotifications },
+  ]);
 
   function closeDrawer(): void {
     ui.drawerOpen = false;
@@ -28,6 +54,8 @@
 <aside class="sidebar" class:collapsed class:open={ui.drawerOpen}>
   <div class="top">
     <Logo compact={collapsed} />
+  </div>
+  <div class="rule">
     <span class="collapse">
       <IconButton
         label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -37,17 +65,36 @@
     </span>
   </div>
 
-  {#if !collapsed}<GpuMeter />{/if}
-
   <nav class="nav" aria-label="Main">
     {#each nav.main as item (item.path)}
       {@render link(item)}
     {/each}
     {#if nav.admin}
-      <div class="divider" role="separator"></div>
       {@render link(nav.admin)}
     {/if}
   </nav>
+
+  <div class="bottom">
+    {#if !collapsed}<GpuMeter />{/if}
+    <div class="rule"></div>
+    <button class="logout" onclick={leave}>
+      <Icon icon={LogOut} size={18} />
+      {#if !collapsed}<span>Log out</span>{/if}
+    </button>
+    <Menu label="User menu" items={menuItems} align="left" up>
+      {#snippet trigger()}
+        <span class="chip">
+          <span class="avatar" aria-hidden="true">{user?.name.slice(0, 1).toUpperCase() ?? '?'}</span>
+          {#if !collapsed}
+            <span class="who">
+              <span class="name">{user?.name ?? ''}</span>
+              {#if user?.is_admin}<span class="tag">admin</span>{/if}
+            </span>
+          {/if}
+        </span>
+      {/snippet}
+    </Menu>
+  </div>
 
   {#snippet link(item: NavItem)}
     {@const active = isActive(item.path, currentPath)}
@@ -61,7 +108,7 @@
           aria-label={item.label}
           onclick={closeDrawer}
         >
-          <Icon icon={item.icon} size={16} />
+          <Icon icon={item.icon} size={22} />
         </a>
       </Tooltip>
     {:else}
@@ -75,7 +122,7 @@
           go(item.path);
         }}
       >
-        <Icon icon={item.icon} size={16} />
+        <Icon icon={item.icon} size={22} />
         <span class="label">{item.label}</span>
       </a>
     {/if}
@@ -85,70 +132,127 @@
 <style>
   .sidebar {
     position: sticky;
-    top: 0;
-    height: 100vh;
+    top: var(--sp-3);
+    height: calc(100vh - 2 * var(--sp-3));
     width: var(--sidebar-w);
     display: flex;
     flex-direction: column;
-    background: var(--bg-alt);
-    border-right: 1px solid var(--line);
+    padding: var(--sp-4);
+    background: var(--panel);
+    border-radius: var(--r-panel);
     overflow: hidden;
   }
   .sidebar.collapsed {
     width: var(--sidebar-w-collapsed);
+    padding: var(--sp-3) var(--sp-2);
   }
   .top {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: var(--topbar-h);
-    padding: 0 var(--sp-2) 0 var(--sp-3);
-    border-bottom: 1px solid var(--line);
-  }
-  .collapsed .top {
     justify-content: center;
-    padding: 0;
-    flex-direction: column;
-    height: auto;
-    min-height: var(--topbar-h);
-    gap: var(--sp-2);
+    padding: var(--sp-2) 0;
+  }
+  .rule {
+    position: relative;
+    height: 1px;
+    margin: var(--sp-2) 0;
+    background: var(--brand-line);
+  }
+  .collapse {
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--panel);
+    border-radius: var(--r-pill);
   }
   .nav {
     display: grid;
-    padding: var(--sp-2) 0;
-    flex: 1;
+    gap: 2px;
     align-content: start;
+    flex: 1;
+    margin-top: var(--sp-2);
   }
   .item {
     display: flex;
     align-items: center;
-    gap: var(--sp-2);
-    height: 28px;
+    gap: var(--sp-3);
+    height: 40px;
     padding: 0 var(--sp-3);
-    border-left: 3px solid transparent;
-    color: var(--text);
+    border-radius: var(--r-item);
+    color: var(--brand-title);
+    font-size: var(--fs-md);
+    font-weight: 500;
     text-decoration: none;
   }
   .item:hover {
-    background: color-mix(in srgb, var(--line) 40%, transparent);
+    background: var(--brand-wash);
   }
   .item.active {
-    font-weight: 600;
-    background: var(--bg);
-    border-left-color: var(--accent);
+    background: var(--brand-subtle);
   }
   .item:focus-visible {
-    box-shadow: var(--focus);
+    box-shadow: 0 0 0 3px var(--brand-subtle);
   }
   .collapsed .item {
     justify-content: center;
     padding: 0;
-    height: 36px;
+    width: 40px;
+    margin: 0 auto;
   }
-  .divider {
-    height: 1px;
-    margin: var(--sp-2) var(--sp-3);
-    background: var(--line);
+  .bottom {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .logout {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 36px;
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-radius: var(--r-item);
+    background: transparent;
+    color: var(--bad-text);
+    font-size: var(--fs-md);
+  }
+  .logout:hover {
+    background: var(--brand-wash);
+  }
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: 100%;
+    min-width: 0;
+    padding: var(--sp-1);
+    border-radius: var(--r-item);
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--brand-subtle);
+    color: var(--brand-strong);
+    font-weight: 600;
+    font-size: var(--fs-sm);
+  }
+  .who {
+    display: grid;
+    min-width: 0;
+  }
+  .name {
+    overflow: hidden;
+    font-weight: 600;
+    color: var(--brand-title);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tag {
+    font-size: var(--fs-sm);
+    color: var(--text-caption);
   }
   .label {
     white-space: nowrap;
@@ -156,15 +260,14 @@
   @media (max-width: 767px) {
     .sidebar {
       position: fixed;
-      top: 0;
-      left: 0;
+      top: var(--sp-3);
+      left: var(--sp-3);
       z-index: 40;
       width: var(--sidebar-w);
-      transform: translateX(-100%);
+      transform: translateX(calc(-100% - var(--sp-3)));
     }
     .sidebar.open {
       transform: none;
-      box-shadow: var(--shadow);
     }
     .collapse {
       display: none;

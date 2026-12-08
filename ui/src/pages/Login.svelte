@@ -82,7 +82,7 @@
     display: grid;
     place-items: center;
     padding: var(--sp-4);
-    background: var(--bg);
+    background: var(--panel);
   }
   .box {
     width: 380px;

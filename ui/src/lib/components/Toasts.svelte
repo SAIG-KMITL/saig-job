@@ -28,11 +28,10 @@
     align-items: center;
     gap: var(--sp-2);
     padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--run);
-    border-radius: var(--r-md);
-    box-shadow: var(--shadow);
+    background: var(--panel);
+    border: 1.5px solid var(--brand-line);
+    border-left: 3px solid var(--brand);
+    border-radius: var(--r-input);
     font-size: var(--fs-sm);
   }
   .toast.ok {

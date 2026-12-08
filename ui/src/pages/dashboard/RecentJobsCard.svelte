@@ -63,7 +63,7 @@
   }
   .more {
     font-size: var(--fs-sm);
-    color: var(--accent);
+    color: var(--brand);
     text-decoration: none;
   }
   .mono {
