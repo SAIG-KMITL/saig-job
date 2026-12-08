@@ -126,4 +126,9 @@
   .code-editor :global(.cm-editor) {
     height: 100%;
   }
+
+  .code-editor :global(.cm-content:focus-visible) {
+    box-shadow: none;
+    border-radius: 0;
+  }
 </style>
