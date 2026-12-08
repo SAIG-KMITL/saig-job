@@ -266,6 +266,9 @@
     flex: 1;
     min-width: 0;
   }
+  .path-edit :global(.input) {
+    height: 30px;
+  }
   .actions-row {
     position: relative;
     display: flex;
@@ -297,7 +300,7 @@
     margin-left: auto;
   }
   .search :global(.input) {
-    height: 36px;
+    height: 32px;
     border-radius: var(--r-pill);
   }
 </style>
