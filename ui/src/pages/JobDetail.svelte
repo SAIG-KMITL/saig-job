@@ -1,0 +1,176 @@
+<script lang="ts">
+  import { Ban, Copy } from 'lucide-svelte';
+  import { api, ApiError } from '$lib/api';
+  import Button from '$lib/components/Button.svelte';
+  import CodeBlock from '$lib/components/CodeBlock.svelte';
+  import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
+  import CopyButton from '$lib/components/CopyButton.svelte';
+  import EmptyState from '$lib/components/EmptyState.svelte';
+  import LogView from '$lib/components/LogView.svelte';
+  import StatusBadge from '$lib/components/StatusBadge.svelte';
+  import Tabs from '$lib/components/Tabs.svelte';
+  import { openWs, type WsHandle } from '$lib/ws';
+  import { navigate } from '$lib/stores/route.svelte';
+  import { toast } from '$lib/stores/toasts.svelte';
+  import type { PageProps, Tab } from '$lib/types';
+  import { isActive } from './jobs/jobList';
+  import { endLine, logFileName, specOf, type JobRow } from './jobs/detail';
+  import JobDetails from './jobs/JobDetails.svelte';
+  import { toYaml } from '$lib/yaml';
+
+  // ============================
+  // Config
+  // ============================
+
+  const POLL_MS = 3000;
+  const TABS: Tab[] = [
+    { id: 'logs', label: 'Logs' },
+    { id: 'details', label: 'Details' },
+    { id: 'spec', label: 'Spec' },
+  ];
+  const DEFAULT_TAB = 'logs';
+
+  // ============================
+  // Types
+  // ============================
+
+  interface LogChunk {
+    type: 'chunk';
+    text: string;
+  }
+
+  interface LogEnd {
+    type: 'end';
+    status: string;
+    exit_code: number | null;
+  }
+
+  type LogMessage = LogChunk | LogEnd;
+
+  // ============================
+  // State
+  // ============================
+
+  let { params, query }: PageProps = $props();
+  const jobId = $derived(Number(params.id));
+  let tab = $state(query.get('tab') ?? DEFAULT_TAB);
+  let job = $state<JobRow | null>(null);
+  let notFound = $state(false);
+  let nowS = $state(Date.now() / 1000);
+  let logText = $state('');
+  let endText = $state('');
+  let confirmOpen = $state(false);
+
+  // ============================
+  // Derived
+  // ============================
+
+  const active = $derived(job !== null && isActive(job.status));
+  const specText = $derived(job === null ? '' : toYaml(specOf(job)));
+  const cliLogs = $derived(`saig-job logs -f ${jobId}`);
+
+  // ============================
+  // Helpers
+  // ============================
+
+  async function loadJob(): Promise<void> {
+    const reply = await api<{ job: JobRow }>('GET', `/jobs/${jobId}`).catch((error: unknown) => {
+      notFound = error instanceof ApiError && error.status === 404;
+      return null;
+    });
+    if (!reply) return;
+    job = reply.job;
+    nowS = Date.now() / 1000;
+  }
+
+  function onLogMessage(data: unknown): void {
+    const message = data as LogMessage;
+    if (message.type === 'chunk') logText += message.text;
+    if (message.type === 'end') {
+      endText = endLine(message.status, message.exit_code);
+      void loadJob();
+    }
+  }
+
+  async function cancelJob(): Promise<void> {
+    await api('POST', `/jobs/${jobId}/cancel`).catch(() => null);
+    toast(`Cancel sent for job #${jobId}`, 'info');
+    await loadJob();
+  }
+
+  function clone(): void {
+    navigate(`/submit?clone=${jobId}`);
+  }
+
+  // ============================
+  // Effects
+  // ============================
+
+  $effect(() => {
+    void jobId;
+    void loadJob();
+  });
+
+  $effect(() => {
+    if (!active) return;
+    const timer = setInterval(loadJob, POLL_MS);
+    return () => clearInterval(timer);
+  });
+
+  $effect(() => {
+    void jobId;
+    logText = '';
+    endText = '';
+    const socket: WsHandle = openWs(`/ws/logs/${jobId}`, { onMessage: onLogMessage, onClose: () => (endText = endText || 'Live connection closed. Reload to resume.') });
+    return () => socket.close();
+  });
+</script>
+
+<div class="page">
+  {#if notFound}
+    <EmptyState title="Job not found" text="It may have been removed, or it belongs to another user." />
+  {:else if job}
+    <header class="head">
+      <div class="title">
+        <h1>Job #{job.id} · {job.name}</h1>
+        <StatusBadge status={job.status} />
+      </div>
+      <div class="actions">
+        {#if active}
+          <Button variant="danger" size="sm" onclick={() => (confirmOpen = true)}>
+            <Ban size={14} aria-hidden="true" /> Cancel
+          </Button>
+        {/if}
+        <Button size="sm" onclick={clone}>
+          <Copy size={14} aria-hidden="true" /> Clone
+        </Button>
+        <span class="cli"><CopyButton text={cliLogs} label="Copy CLI command" /> <code>{cliLogs}</code></span>
+      </div>
+    </header>
+
+    <Tabs tabs={TABS} bind:active={tab} />
+
+    {#if tab === 'logs'}
+      <div class="logs">
+        <LogView text={logText} filename={logFileName(job)} {endText} />
+      </div>
+    {:else if tab === 'details'}
+      <JobDetails {job} {nowS} />
+    {:else}
+      <CodeBlock text={specText} />
+    {/if}
+  {/if}
+
+  <ConfirmDialog bind:open={confirmOpen} title="Cancel job #{jobId}?" message="The job stops and its GPU memory is freed." confirmLabel="Cancel job" danger onconfirm={cancelJob} />
+</div>
+
+<style>
+  .page { display: flex; flex-direction: column; gap: var(--sp-4); }
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .title { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+  h1 { margin: 0; font-size: var(--fs-2xl); overflow-wrap: anywhere; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+  .cli { display: inline-flex; align-items: center; gap: var(--sp-2); margin-left: var(--sp-2); color: var(--text-muted); font-size: var(--fs-sm); }
+  .cli code { font-family: var(--mono); }
+  .logs { height: 70vh; min-height: 320px; }
+</style>
