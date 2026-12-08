@@ -28,6 +28,18 @@ DEFAULTS: dict[str, Any] = {
     "jobs_root": "/srv/saig-jobs",
     "defaults": {"image": "python:3.12", "cpus": 1.0, "mem_gb": 8.0, "timeout_s": "4h"},
     "default_limits": {"max_running": 2, "max_queued": 20, "max_vram_gb": 31.0, "max_timeout_s": "24h"},
+    "web": {
+        "bind": "0.0.0.0",
+        "port": 8443,
+        "tls_cert": "/etc/saig-job/tls/cert.pem",
+        "tls_key": "/etc/saig-job/tls/key.pem",
+        "session_idle_s": 3600,
+        "session_max_s": 43200,
+        "login_max_fails": 5,
+        "login_window_s": 300,
+        "upload_chunk_mb": 8,
+        "pam_service": "login",
+    },
 }
 SOCKET_NAME = "saig-job.sock"
 CONFIG_ENV = "SAIG_JOB_CONFIG"
@@ -39,9 +51,11 @@ GPU_BACKENDS = ("nvidia-smi", "fake")
 RUNNER_BACKENDS = ("docker", "fake")
 JOB_DEFAULT_KEYS = frozenset(DEFAULTS["defaults"])
 LIMIT_KEYS = frozenset(DEFAULTS["default_limits"])
+WEB_KEYS = frozenset(DEFAULTS["web"])
 DURATION_PATTERN = re.compile(r"^\s*(\d+)\s*([smh]?)\s*$")
 SECONDS_PER_MINUTE = 60
 SECONDS_PER_HOUR = 3600
+MAX_PORT = 65535
 DURATION_UNIT_S = {"": 1, "s": 1, "m": SECONDS_PER_MINUTE, "h": SECONDS_PER_HOUR}
 
 # ============================
@@ -66,6 +80,20 @@ class UserLimits:
 
 
 @dataclass(frozen=True)
+class WebConfig:
+    bind: str
+    port: int
+    tls_cert: Path
+    tls_key: Path
+    session_idle_s: float
+    session_max_s: float
+    login_max_fails: int
+    login_window_s: float
+    upload_chunk_mb: float
+    pam_service: str
+
+
+@dataclass(frozen=True)
 class Config:
     state_dir: Path
     socket_path: Path
@@ -86,6 +114,7 @@ class Config:
     mount_allowlist: dict[str, str]
     jobs_root: Path
     runner_backend: str
+    web: WebConfig
 
 # ============================
 # Helpers
@@ -158,6 +187,29 @@ def _limits(values: dict[str, Any]) -> UserLimits:
     )
 
 
+def _port(value: Any, key: str) -> int:
+    number = int(value)
+    if not 0 < number <= MAX_PORT:
+        raise ValueError(f"{key} must be between 1 and {MAX_PORT}; got {value!r}")
+    return number
+
+
+def _web(values: dict[str, Any]) -> WebConfig:
+    _reject_unknown(values, WEB_KEYS, "web")
+    return WebConfig(
+        bind=str(values["bind"]),
+        port=_port(values["port"], "web.port"),
+        tls_cert=_expand(values["tls_cert"]),
+        tls_key=_expand(values["tls_key"]),
+        session_idle_s=_positive(values["session_idle_s"], "web.session_idle_s"),
+        session_max_s=_positive(values["session_max_s"], "web.session_max_s"),
+        login_max_fails=int(_positive(values["login_max_fails"], "web.login_max_fails")),
+        login_window_s=_positive(values["login_window_s"], "web.login_window_s"),
+        upload_chunk_mb=_positive(values["upload_chunk_mb"], "web.upload_chunk_mb"),
+        pam_service=str(values["pam_service"]),
+    )
+
+
 def _job_defaults(values: dict[str, Any]) -> JobDefaults:
     _reject_unknown(values, JOB_DEFAULT_KEYS, "defaults")
     return JobDefaults(
@@ -211,6 +263,7 @@ def load_config(path: Path) -> Config:
         mount_allowlist={str(name): str(_expand(host)) for name, host in (raw.get("mount_allowlist") or {}).items()},
         jobs_root=_expand(values["jobs_root"]),
         runner_backend=_choice(values["runner_backend"], RUNNER_BACKENDS, "runner_backend"),
+        web=_web({**DEFAULTS["web"], **(raw.get("web") or {})}),
     )
 
 

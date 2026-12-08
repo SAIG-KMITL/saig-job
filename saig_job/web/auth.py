@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import secrets
+from typing import Any
+
+from fastapi import APIRouter, Depends, Request, Response
+from starlette.requests import HTTPConnection
+from pydantic import BaseModel
+from starlette.concurrency import run_in_threadpool
+
+from saig_job.accounts.pam import authenticate, passwd_entry
+from saig_job.web.errors import ApiError
+from saig_job.web.session import Session
+
+# ============================
+# Config
+# ============================
+
+SESSION_COOKIE = "saig_session"
+CSRF_HEADER = "X-CSRF-Token"
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+UNKNOWN_IP = "unknown"
+BAD_LOGIN_TEXT = "wrong user name or password"
+RATE_LIMIT_TEXT = "too many failed logins; wait and try again"
+LOGIN_REQUIRED_TEXT = "log in first"
+CSRF_FAILED_TEXT = "bad CSRF token"
+ADMIN_ONLY_TEXT = "admins only"
+
+router = APIRouter()
+
+# ============================
+# Types
+# ============================
+
+
+class LoginBody(BaseModel):
+    username: str
+    password: str
+
+# ============================
+# Helpers
+# ============================
+
+
+def session_reply(session: Session) -> dict[str, Any]:
+    user = session.user
+    body = {"name": user.name, "uid": user.uid, "home": user.home, "is_admin": user.is_admin}
+    return {"user": body, "csrf": session.csrf}
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else UNKNOWN_IP
+
+
+def set_session_cookie(response: Response, request: Request, session: Session) -> None:
+    max_age = int(request.app.state.cfg.web.session_max_s)
+    response.set_cookie(
+        SESSION_COOKIE, session.id, max_age=max_age, path="/", httponly=True, secure=True, samesite="strict"
+    )
+
+
+def clear_session_cookie(response: Response) -> None:
+    response.delete_cookie(SESSION_COOKIE, path="/", httponly=True, secure=True, samesite="strict")
+
+# ============================
+# Dependencies
+# ============================
+
+
+def current_session(conn: HTTPConnection) -> Session | None:
+    session_id = conn.cookies.get(SESSION_COOKIE)
+    session = conn.app.state.sessions.get(session_id) if session_id else None
+    if session is None and conn.scope["type"] == "http":
+        raise ApiError(401, "unauthenticated", LOGIN_REQUIRED_TEXT)
+    return session
+
+
+def require_csrf(request: Request, session: Session = Depends(current_session)) -> Session:
+    if request.method in SAFE_METHODS:
+        return session
+    sent = request.headers.get(CSRF_HEADER, "")
+    if not secrets.compare_digest(sent.encode(), session.csrf.encode()):
+        raise ApiError(403, "forbidden", CSRF_FAILED_TEXT)
+    return session
+
+
+def require_admin(session: Session = Depends(require_csrf)) -> Session:
+    if not session.user.is_admin:
+        raise ApiError(403, "forbidden", ADMIN_ONLY_TEXT)
+    return session
+
+# ============================
+# Routes
+# ============================
+
+
+@router.post("/api/auth/login")
+async def login(body: LoginBody, request: Request, response: Response) -> dict[str, Any]:
+    state = request.app.state
+    key = (client_ip(request), body.username)
+    if state.limiter.blocked(key):
+        raise ApiError(429, "rate_limited", RATE_LIMIT_TEXT)
+    passed = await run_in_threadpool(authenticate, body.username, body.password, state.cfg.web.pam_service)
+    if not passed:
+        state.limiter.record_failure(key)
+        raise ApiError(401, "unauthenticated", BAD_LOGIN_TEXT)
+    state.limiter.reset(key)
+    pw = passwd_entry(body.username)
+    if pw is None:
+        raise ApiError(401, "unauthenticated", BAD_LOGIN_TEXT)
+    session = state.sessions.create(pw, is_admin=body.username in state.cfg.admins)
+    set_session_cookie(response, request, session)
+    return session_reply(session)
+
+
+@router.post("/api/auth/logout")
+def logout(request: Request, response: Response, session: Session = Depends(require_csrf)) -> dict[str, Any]:
+    request.app.state.sessions.drop(session.id)
+    clear_session_cookie(response)
+    return {}
+
+
+@router.get("/api/auth/me")
+def me(session: Session = Depends(current_session)) -> dict[str, Any]:
+    return session_reply(session)
