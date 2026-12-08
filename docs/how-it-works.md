@@ -45,15 +45,14 @@ Your own jobs run in the order you sent them. One exception: if your next job do
 
 | File | Job |
 |---|---|
-| `saig_job/cli.py` | The `saig-job` command |
-| `saig_job/daemon.py` | Socket server, checks, main loop |
-| `saig_job/scheduler.py` | Queue, pausing and restarting inference |
-| `saig_job/fairshare.py` | Who goes next |
-| `saig_job/watchdog.py` | Stops jobs that use too much VRAM |
-| `saig_job/runner.py` | Starts jobs with Docker (or a fake runner for tests) |
-| `saig_job/inference.py` | Stop, start and health check of inference |
-| `saig_job/gpu.py` | Reads GPU memory (`nvidia-smi` or fake) |
-| `saig_job/users.py` | User names, limits, folder checks |
+| `saig_job/cli/` | The `saig-job` command: parse, format, send to the daemon |
+| `saig_job/daemon/` | Socket server (`server.py`), checks (`service.py`), reply format (`protocol.py`) |
+| `saig_job/jobs/` | Job spec checks (`spec.py`), job database (`store.py`), notebook jobs |
+| `saig_job/scheduling/` | Queue (`scheduler.py`), who goes next (`fairshare.py`), VRAM limit (`watchdog.py`) |
+| `saig_job/runtime/runner.py` | Starts jobs with Docker (or a fake runner for tests) |
+| `saig_job/gpu/` | GPU memory reading (`gpu.py`) and inference stop/start/health (`inference.py`) |
+| `saig_job/accounts/users.py` | User names, limits, folder checks |
+| `saig_job/core/` | Config (`config.py`), logging (`log.py`), colors (`color.py`) |
 
 ## Notes for admins
 
