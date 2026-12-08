@@ -9,10 +9,11 @@
     rowKey: (row: T) => string | number;
     cell: Snippet<[T, string]>;
     empty?: Snippet;
-    onrowclick?: (row: T) => void;
+    onrowclick?: (row: T, event: MouseEvent) => void;
+    rowAttrs?: (row: T) => Record<string, unknown>;
   }
 
-  let { columns, rows, rowKey, cell, empty, onrowclick }: Props = $props();
+  let { columns, rows, rowKey, cell, empty, onrowclick, rowAttrs }: Props = $props();
   let sort = $state<SortState | null>(null);
 
   const valueOf = (row: T, key: string): string | number => {
@@ -43,7 +44,7 @@
     </thead>
     <tbody>
       {#each sorted as row (rowKey(row))}
-        <tr class:clickable={!!onrowclick} onclick={() => onrowclick?.(row)}>
+        <tr class:clickable={!!onrowclick} {...rowAttrs?.(row)} onclick={(event) => onrowclick?.(row, event)}>
           {#each columns as column (column.key)}
             <td class:right={column.align === 'right'} data-label={column.label}>{@render cell(row, column.key)}</td>
           {/each}
