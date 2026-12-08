@@ -82,17 +82,19 @@ copy_app() {
 
 # The web UI is built once here, before copy_app, so the installed app has its static files.
 build_ui() {
-    if [[ -f "$SRC_DIR/saig_job/web/static/index.html" ]]; then
-        log "Using the prebuilt web UI"
+    local prebuilt="$SRC_DIR/saig_job/web/static/index.html"
+    if command -v bun >/dev/null 2>&1; then
+        log "Building the web UI"
+        (cd "$SRC_DIR/ui" && bun install --frozen-lockfile && bun run build)
         return
     fi
-    if ! command -v bun >/dev/null 2>&1; then
-        printf 'bun is needed to build the web UI. Install it from https://bun.sh and run this again.\n' >&2
-        printf 'With sudo, bun must also be on the root PATH.\n' >&2
-        exit 1
+    if [[ -f "$prebuilt" ]]; then
+        log "bun not found, using the web UI that is already built (it may be older than the code)"
+        return
     fi
-    log "Building the web UI"
-    (cd "$SRC_DIR/ui" && bun install --frozen-lockfile && bun run build)
+    printf 'bun is needed to build the web UI. Install it from https://bun.sh and run this again.\n' >&2
+    printf 'With sudo, bun must also be on the root PATH.\n' >&2
+    exit 1
 }
 
 build_venv() {
