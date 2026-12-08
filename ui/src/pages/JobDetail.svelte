@@ -2,7 +2,7 @@
   import { Ban, Copy } from 'lucide-svelte';
   import { api, ApiError } from '$lib/api';
   import Button from '$lib/components/Button.svelte';
-  import CodeBlock from '$lib/components/CodeBlock.svelte';
+  import CodeEditor from '$lib/components/CodeEditor.svelte';
   import ConfirmDialog from '$lib/components/ConfirmDialog.svelte';
   import CopyButton from '$lib/components/CopyButton.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';
@@ -157,7 +157,10 @@
     {:else if tab === 'details'}
       <JobDetails {job} {nowS} />
     {:else}
-      <CodeBlock text={specText} />
+      <div class="spec">
+        <div class="spec-tools"><CopyButton text={specText} label="Copy spec" /></div>
+        <CodeEditor value={specText} language="yaml" readonly />
+      </div>
     {/if}
   {/if}
 
@@ -166,6 +169,8 @@
 
 <style>
   .page { display: flex; flex-direction: column; gap: var(--sp-4); }
+  .spec { display: flex; flex-direction: column; gap: var(--sp-2); height: 480px; }
+  .spec-tools { display: flex; justify-content: flex-end; }
   .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
   .title { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
   h1 { margin: 0; font-size: var(--fs-2xl); overflow-wrap: anywhere; }

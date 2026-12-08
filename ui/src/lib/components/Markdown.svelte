@@ -1,6 +1,7 @@
 <script lang="ts">
   import { mount, unmount } from 'svelte';
   import { CODE_BLOCK_CLASS, COPY_SLOT_CLASS, renderMarkdown, type LinkRewriter } from '$lib/markdown';
+  import { toCodeLanguage } from '$lib/codeLanguages';
   import CopyButton from './CopyButton.svelte';
 
   // ============================
@@ -9,6 +10,7 @@
 
   const IN_PAGE_LINK = 'a[href^="#"]';
   const ROUTE_PREFIX = '#/';
+  const LANGUAGE_CLASS_PREFIX = 'language-';
 
   interface Props {
     source: string;
@@ -39,6 +41,18 @@
     return () => mounted.forEach((component) => void unmount(component));
   }
 
+  function codeLanguageOf(code: HTMLElement): string {
+    const className = [...code.classList].find((name) => name.startsWith(LANGUAGE_CLASS_PREFIX)) ?? '';
+    return className.slice(LANGUAGE_CLASS_PREFIX.length);
+  }
+
+  async function highlightBlocks(root: HTMLElement): Promise<void> {
+    const { highlightInto } = await import('$lib/highlight');
+    root.querySelectorAll<HTMLElement>('pre > code').forEach((code) => {
+      highlightInto(code, code.textContent ?? '', toCodeLanguage(codeLanguageOf(code)));
+    });
+  }
+
   function scrollToInPageLink(event: Event): void {
     const link = (event.target as Element).closest<HTMLAnchorElement>(IN_PAGE_LINK);
     const href = link?.getAttribute('href') ?? '';
@@ -50,6 +64,11 @@
   // ============================
   // Entry point
   // ============================
+
+  $effect(() => {
+    if (!container || !html) return;
+    void highlightBlocks(container);
+  });
 
   $effect(() => {
     if (!container || !html) return;
@@ -76,7 +95,7 @@
   .markdown :global(p), .markdown :global(ul), .markdown :global(ol) { margin: 0 0 var(--sp-3); }
   .markdown :global(a) { color: var(--accent); }
   .markdown :global(code) { font-family: var(--mono); font-size: var(--fs-sm); background: var(--surface-2); padding: 1px 4px; border-radius: var(--r-sm); }
-  .markdown :global(pre code) { background: none; padding: 0; }
+  .markdown :global(pre code) { background: none; padding: 0; color: var(--term-fg); }
   .markdown :global(table) { border-collapse: collapse; margin-bottom: var(--sp-3); }
   .markdown :global(th), .markdown :global(td) { border: 1px solid var(--border); padding: var(--sp-1) var(--sp-2); text-align: left; }
   .markdown :global(blockquote) { margin: 0 0 var(--sp-3); padding-left: var(--sp-3); border-left: 3px solid var(--border-strong); color: var(--text-muted); }

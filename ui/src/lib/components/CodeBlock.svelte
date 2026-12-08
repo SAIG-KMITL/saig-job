@@ -1,16 +1,48 @@
 <script lang="ts">
+  import type { CodeLanguage } from '$lib/codeLanguages';
   import CopyButton from './CopyButton.svelte';
 
-  let { text }: { text: string } = $props();
+  // ============================
+  // Types
+  // ============================
+
+  interface Props {
+    text: string;
+    language?: CodeLanguage;
+  }
+
+  // ============================
+  // State
+  // ============================
+
+  let { text, language = 'text' }: Props = $props();
+  let codeEl = $state<HTMLElement | undefined>();
+
+  // ============================
+  // Entry point
+  // ============================
+
+  $effect(() => {
+    const target = codeEl;
+    if (!target) return;
+    target.textContent = text;
+    let stale = false;
+    void import('$lib/highlight').then(({ highlightInto }) => {
+      if (!stale) highlightInto(target, text, language);
+    });
+    return () => {
+      stale = true;
+    };
+  });
 </script>
 
 <div class="code">
-  <pre>{text}</pre>
+  <pre bind:this={codeEl}></pre>
   <div class="copy"><CopyButton {text} label="Copy code" /></div>
 </div>
 
 <style>
   .code { position: relative; background: var(--term-bg); border: 1px solid var(--border); border-radius: var(--r-md); }
-  pre { margin: 0; padding: var(--sp-3) var(--sp-4); overflow: auto; font-family: var(--mono); font-size: var(--fs-sm); color: #d6dbe5; }
+  pre { margin: 0; padding: var(--sp-3) var(--sp-4); overflow: auto; font-family: var(--mono); font-size: var(--fs-sm); color: var(--term-fg); }
   .copy { position: absolute; top: var(--sp-2); right: var(--sp-2); }
 </style>

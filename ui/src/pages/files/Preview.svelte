@@ -1,5 +1,6 @@
 <script lang="ts">
   import { downloadUrl } from '$lib/filesApi';
+  import CodeBlock from '$lib/components/CodeBlock.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';
   import { renderMarkdown, tryParseNotebook } from './notebook';
   import type { EditorTab } from './model.svelte';
@@ -34,7 +35,7 @@
         {#if cell.kind === 'markdown'}
           <div class="md">{@html renderMarkdown(cell.source)}</div>
         {:else}
-          <pre class="code"><code>{cell.source}</code></pre>
+          <CodeBlock text={cell.source} language="python" />
         {/if}
         {#each cell.outputs as output, j (j)}
           {#if output.kind === 'image'}
@@ -56,7 +57,7 @@
   .status { padding: var(--sp-5); color: var(--text-muted); }
   .notebook { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-4); overflow: auto; height: 100%; box-sizing: border-box; }
   .cell { display: flex; flex-direction: column; gap: var(--sp-2); }
-  .code, .out { margin: 0; padding: var(--sp-3); overflow: auto; background: var(--term-bg); color: var(--text); border-radius: var(--r-md); font-family: var(--mono); font-size: var(--fs-sm); }
+  .out { margin: 0; padding: var(--sp-3); overflow: auto; background: var(--term-bg); color: var(--text); border-radius: var(--r-md); font-family: var(--mono); font-size: var(--fs-sm); }
   .out { background: var(--surface-2); }
   .out.error { color: var(--danger); }
   .out-image { max-width: 100%; height: auto; }
