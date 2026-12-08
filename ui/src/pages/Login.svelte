@@ -10,7 +10,6 @@
   import Field from '$lib/components/Field.svelte';
   import IconButton from '$lib/components/IconButton.svelte';
   import Input from '$lib/components/Input.svelte';
-  import Logo from '$lib/shell/Logo.svelte';
 
   let props: PageProps = $props();
 
@@ -52,9 +51,9 @@
 
 <div class="page">
   <div class="panel">
-    <div class="brand"><Logo /></div>
+    <img class="logo" src="/brand/logo@2x.png" alt="SAIG" width="220" height="112" />
     <h1 class="title">Sign in</h1>
-    <p class="sub">Use your Linux user name and password for {window.location.host}.</p>
+    <p class="sub">Use your Linux user name and password.</p>
     <form class="form" onsubmit={submit}>
       <Field label="User name" id="username">
         <Input id="username" bind:value={username} autocomplete="username" autofocus invalid={!!error} />
@@ -90,30 +89,31 @@
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 15vh var(--sp-4) var(--sp-4);
-    background: var(--page);
+    padding: 12vh var(--sp-4) var(--sp-4);
+    background: var(--panel);
   }
   .panel {
-    width: 420px;
+    width: 360px;
     max-width: 100%;
     display: grid;
     gap: var(--sp-4);
-    padding: var(--sp-5) 32px 32px;
-    background: var(--panel);
-    border-radius: var(--r-panel);
   }
-  .brand {
-    display: flex;
-    justify-content: center;
+  .logo {
+    justify-self: center;
+    width: auto;
+    height: 112px;
+    margin-bottom: var(--sp-5);
   }
   .title {
+    text-align: center;
     margin: 0;
     font-size: 28px;
     font-weight: 700;
     color: var(--brand-title);
   }
   .sub {
-    margin: calc(-1 * var(--sp-2)) 0 0;
+    text-align: center;
+    margin: calc(-1 * var(--sp-2)) 0 var(--sp-2);
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }
