@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 import saig_job.accounts.users as users
-from saig_job.core.config import UserLimits
+from saig_job.core.config import JobDefaults, UserLimits
 from saig_job.daemon.service import Service
 from saig_job.jobs.store import Store
 
@@ -22,6 +22,7 @@ def cfg(tmp_path, monkeypatch):
         admins=(ADMIN,),
         users={},
         default_limits=LIMITS,
+        defaults=JobDefaults(image="ubuntu:24.04", cpus=1.0, mem_gb=8.0, timeout_s=14400),
         jobs_root=tmp_path / "jobs",
     )
 
@@ -145,11 +146,9 @@ def test_limits_returns_effective_limits_and_used_counts(cfg, store):
     store.set_status(ids[0], "running", started_at=1.0)
     store.add_job(BOB, {"name": "other"})
     reply = dispatch(cfg, store, {"op": "limits"}, ALICE)
-    assert reply == {
-        "ok": True,
-        "limits": {"max_running": 2, "max_queued": 20, "max_vram_gb": 31.0, "max_timeout_s": 86400},
-        "used": {"queued": 2, "running": 1},
-    }
+    assert reply["ok"] is True
+    assert reply["limits"] == {"max_running": 2, "max_queued": 20, "max_vram_gb": 31.0, "max_timeout_s": 86400}
+    assert reply["used"] == {"queued": 2, "running": 1}
 
 
 def test_limits_uses_user_override(cfg, store):

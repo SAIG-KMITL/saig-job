@@ -14,6 +14,8 @@ const RUN_COMMAND = 'saig-job run';
 const SUBMIT_COMMAND = 'saig-job submit';
 const NOTEBOOK_PATH_RE = /^\S+\.ipynb$/;
 const DEFAULT_VRAM_GB = '4';
+const FALLBACK_CPU_MAX = 16;
+const FALLBACK_MEM_MAX_GB = 64;
 
 // ============================
 // Types
@@ -63,6 +65,19 @@ export interface JobRow {
 export interface SubmitLimits {
   limits: { max_running: number; max_queued: number; max_vram_gb: number; max_timeout_s: number };
   used: { queued: number; running: number };
+  defaults: { cpus: number; mem_gb: number; timeout_s: number };
+  host: { cpus: number | null; mem_gb: number | null };
+}
+
+export interface SliderMax {
+  cpus: number;
+  memGb: number;
+}
+
+export interface ServerDefaultHints {
+  cpus: string;
+  mem: string;
+  time: string;
 }
 
 export interface Prefill {
@@ -264,4 +279,20 @@ export function prefillFromQuery(query: URLSearchParams): Prefill {
   }
   const split = splitNotebookPath(notebook);
   return { workdir: split.workdir, command, notebook: split.notebook };
+}
+
+export function sliderMax(limits: SubmitLimits | null): SliderMax {
+  return {
+    cpus: limits?.host.cpus ?? FALLBACK_CPU_MAX,
+    memGb: limits?.host.mem_gb ?? FALLBACK_MEM_MAX_GB,
+  };
+}
+
+export function serverDefaultHints(limits: SubmitLimits): ServerDefaultHints {
+  const { cpus, mem_gb, timeout_s } = limits.defaults;
+  return {
+    cpus: `${cpus} ${cpus === 1 ? 'CPU' : 'CPUs'}`,
+    mem: `${mem_gb} GB`,
+    time: formatLongDuration(timeout_s),
+  };
 }

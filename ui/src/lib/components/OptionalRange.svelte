@@ -12,6 +12,7 @@
     max: number;
     step: number;
     serverDefault?: string;
+    startValue?: number;
     format?: (value: number) => string;
   }
 
@@ -19,7 +20,17 @@
   // Helpers
   // ============================
 
-  let { id, label, value = $bindable(null), min, max, step, serverDefault, format = String }: Props = $props();
+  let {
+    id,
+    label,
+    value = $bindable(null),
+    min,
+    max,
+    step,
+    serverDefault,
+    startValue,
+    format = String,
+  }: Props = $props();
 
   function defaultText(): string {
     return serverDefault ? `Server default: ${serverDefault}` : 'Server default';
@@ -30,7 +41,7 @@
   // ============================
 
   function toggle(on: boolean): void {
-    value = on ? min : null;
+    value = on ? (startValue ?? min) : null;
   }
 
   function onSlide(event: Event): void {

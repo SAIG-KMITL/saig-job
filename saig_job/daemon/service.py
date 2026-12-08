@@ -10,6 +10,7 @@ from typing import Any
 
 from saig_job.accounts.users import is_admin, job_log_path, limits_for, resolve_mounts, user_home
 from saig_job.core.config import Config
+from saig_job.core.host import host_resources
 from saig_job.core.log import get_logger
 from saig_job.daemon.protocol import (
     ACTIVE_STATUSES,
@@ -211,7 +212,13 @@ class Service:
             "queued": len(self.store.list_jobs(user, ("queued",))),
             "running": len(self.store.list_jobs(user, ("running",))),
         }
-        return ok(limits=asdict(limits_for(user, self.cfg)), used=used)
+        defaults = self.cfg.defaults
+        return ok(
+            limits=asdict(limits_for(user, self.cfg)),
+            used=used,
+            defaults={"cpus": defaults.cpus, "mem_gb": defaults.mem_gb, "timeout_s": defaults.timeout_s},
+            host=host_resources(),
+        )
 
     def _queue(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         jobs = self.store.list_jobs(None, ACTIVE_STATUSES)

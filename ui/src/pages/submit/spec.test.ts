@@ -9,7 +9,10 @@ import {
   parseSpecYaml,
   parseTimeout,
   prefillFromQuery,
+  serverDefaultHints,
   shellQuote,
+  sliderMax,
+  type SubmitLimits,
   specFromJobRow,
   specToCommand,
   specToForm,
@@ -227,5 +230,38 @@ describe('job row and prefill', () => {
       command: undefined,
       notebook: 'train.ipynb',
     });
+  });
+});
+
+const LIMITS_REPLY: SubmitLimits = {
+  limits: { max_running: 2, max_queued: 20, max_vram_gb: 31, max_timeout_s: 86400 },
+  used: { queued: 0, running: 0 },
+  defaults: { cpus: 1, mem_gb: 8, timeout_s: 14400 },
+  host: { cpus: 12, mem_gb: 62.7 },
+};
+
+describe('slider max', () => {
+  it('uses the host CPU and RAM from the reply', () => {
+    expect(sliderMax(LIMITS_REPLY)).toEqual({ cpus: 12, memGb: 62.7 });
+  });
+
+  it('falls back to the old numbers when host is unknown', () => {
+    const limits = { ...LIMITS_REPLY, host: { cpus: null, mem_gb: null } };
+    expect(sliderMax(limits)).toEqual({ cpus: 16, memGb: 64 });
+  });
+
+  it('falls back to the old numbers when limits are not loaded', () => {
+    expect(sliderMax(null)).toEqual({ cpus: 16, memGb: 64 });
+  });
+});
+
+describe('server default hints', () => {
+  it('shows the server default values', () => {
+    expect(serverDefaultHints(LIMITS_REPLY)).toEqual({ cpus: '1 CPU', mem: '8 GB', time: '4 h' });
+  });
+
+  it('pluralises CPUs and formats hours with minutes', () => {
+    const limits = { ...LIMITS_REPLY, defaults: { cpus: 2, mem_gb: 16, timeout_s: 5400 } };
+    expect(serverDefaultHints(limits)).toEqual({ cpus: '2 CPUs', mem: '16 GB', time: '1 h 30 min' });
   });
 });

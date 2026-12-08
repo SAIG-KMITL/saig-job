@@ -15,6 +15,8 @@
     folderName,
     formatLongDuration,
     isNotebookPath,
+    serverDefaultHints,
+    sliderMax,
     type RunKind,
     type SubmitForm,
     type SubmitLimits,
@@ -34,10 +36,7 @@
   const NOTEBOOK_EXT = ['.ipynb'];
   const UNIT_STEP = 1;
   const CPU_MIN = 1;
-  // Placeholder ranges: /api/limits does not report host CPU or RAM yet.
-  const CPU_MAX = 16;
   const MEM_MIN_GB = 1;
-  const MEM_MAX_GB = 64;
   const TIME_MIN_S = 900;
   const TIME_STEP_S = 900;
   const ENV_HINT = 'One KEY=value per line, like WANDB_MODE=offline. Lines starting with # are ignored.';
@@ -65,6 +64,8 @@
 
   const maxVram = $derived(limits ? limits.limits.max_vram_gb : null);
   const timeMax = $derived(limits ? limits.limits.max_timeout_s : TIME_MIN_S);
+  const maxes = $derived(sliderMax(limits));
+  const hints = $derived(limits ? serverDefaultHints(limits) : null);
   const showOtherVram = $derived(vramOther || !isPreset(form.vram));
   const vramSelection = $derived(showOtherVram ? OTHER_VRAM : form.vram);
   const vramOptions = $derived(buildVramOptions(maxVram));
@@ -223,17 +224,21 @@
           label="Custom CPUs"
           bind:value={form.cpus}
           min={CPU_MIN}
-          max={CPU_MAX}
+          max={maxes.cpus}
           step={UNIT_STEP}
+          serverDefault={hints?.cpus}
+          startValue={limits?.defaults.cpus}
         />
         <OptionalRange
           id="submit-mem"
           label="Custom memory"
           bind:value={form.mem}
           min={MEM_MIN_GB}
-          max={MEM_MAX_GB}
+          max={maxes.memGb}
           step={UNIT_STEP}
           format={memoryText}
+          serverDefault={hints?.mem}
+          startValue={limits?.defaults.mem_gb}
         />
         <OptionalRange
           id="submit-time"
@@ -243,6 +248,8 @@
           max={timeMax}
           step={TIME_STEP_S}
           format={formatLongDuration}
+          serverDefault={hints?.time}
+          startValue={limits?.defaults.timeout_s}
         />
       </div>
     </div>

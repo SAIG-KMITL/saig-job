@@ -236,3 +236,24 @@ def test_queue_op_lists_queued_and_running_jobs_of_every_user(cfg, tmp_path):
     assert reply["ok"]
     assert [(job["owner"], job["status"]) for job in reply["jobs"]] == [(USER, "running"), ("bob", "queued")]
     store.close()
+
+
+def limits_reply(cfg, tmp_path):
+    service = Service(cfg, Store(tmp_path / "saig.db"), runner=None, scheduler=None)
+    return service.dispatch(b'{"op": "limits"}', USER)
+
+
+def test_limits_reply_has_defaults_and_host(cfg, tmp_path, monkeypatch):
+    monkeypatch.setattr(daemon_service, "host_resources", lambda: {"cpus": 12, "mem_gb": 62.7})
+    reply = limits_reply(cfg, tmp_path)
+    assert reply["ok"] is True
+    assert reply["defaults"] == {"cpus": 1.0, "mem_gb": 8.0, "timeout_s": 14400}
+    assert reply["host"] == {"cpus": 12, "mem_gb": 62.7}
+    assert reply["limits"]["max_running"] == 2
+    assert reply["used"] == {"queued": 0, "running": 0}
+
+
+def test_limits_reply_host_is_null_when_unknown(cfg, tmp_path, monkeypatch):
+    monkeypatch.setattr(daemon_service, "host_resources", lambda: {"cpus": None, "mem_gb": None})
+    reply = limits_reply(cfg, tmp_path)
+    assert reply["host"] == {"cpus": None, "mem_gb": None}
