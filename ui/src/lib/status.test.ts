@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isPulsing, statusTone } from './status';
+import { statusTone } from './status';
 import type { JobStatus } from './types';
 
 describe('statusTone', () => {
@@ -13,10 +13,5 @@ describe('statusTone', () => {
     ['timeout', 'warn'],
   ])('maps %s to %s', (status, tone) => {
     expect(statusTone(status)).toBe(tone);
-  });
-
-  it('pulses only while running', () => {
-    expect(isPulsing('running')).toBe(true);
-    expect(isPulsing('queued')).toBe(false);
   });
 });

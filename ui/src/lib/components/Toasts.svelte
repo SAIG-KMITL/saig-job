@@ -28,9 +28,9 @@
     align-items: center;
     gap: var(--sp-2);
     padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
-    background: var(--bg-alt);
+    background: var(--bg);
     border: 1px solid var(--line);
-    border-left: 3px solid var(--accent);
+    border-left: 3px solid var(--run);
     border-radius: var(--r-md);
     box-shadow: var(--shadow);
     font-size: var(--fs-sm);

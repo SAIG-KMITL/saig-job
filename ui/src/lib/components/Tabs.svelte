@@ -41,28 +41,27 @@
 <style>
   .tabs {
     display: flex;
-    gap: var(--sp-1);
+    gap: var(--sp-4);
     border-bottom: 1px solid var(--line);
   }
   .tab {
-    height: 36px;
-    padding: 0 var(--sp-3);
+    height: 32px;
+    padding: 0;
     border: 0;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
     background: none;
     color: var(--text-muted);
-    font-weight: 600;
   }
   .tab:hover {
     color: var(--text);
   }
   .tab.active {
-    color: var(--accent);
+    color: var(--text);
+    font-weight: 600;
     border-bottom-color: var(--accent);
   }
   .tab:focus-visible {
     box-shadow: var(--focus);
-    border-radius: var(--r-sm);
   }
 </style>

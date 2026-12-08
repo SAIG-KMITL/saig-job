@@ -87,7 +87,7 @@
     display: grid;
     place-items: center;
     padding: var(--sp-4);
-    background: rgb(0 0 0 / 0.45);
+    background: color-mix(in srgb, var(--text) 45%, transparent);
   }
   .dialog {
     width: min(480px, 100%);

@@ -15,7 +15,3 @@ const STATUS_TONE: Record<JobStatus, StatusTone> = {
 export function statusTone(status: JobStatus): StatusTone {
   return STATUS_TONE[status];
 }
-
-export function isPulsing(status: JobStatus): boolean {
-  return status === 'running';
-}

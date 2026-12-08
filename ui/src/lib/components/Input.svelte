@@ -44,18 +44,15 @@
 
 <style>
   .input {
-    height: 34px;
+    height: 30px;
     padding: 0 var(--sp-3);
     width: 100%;
-    background: var(--bg-alt);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
   }
   .input::placeholder {
     color: var(--text-muted);
-  }
-  .input:hover {
-    border-color: var(--line);
   }
   .input:focus-visible {
     border-color: var(--accent);

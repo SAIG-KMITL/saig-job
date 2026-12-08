@@ -68,9 +68,6 @@
 <style>
   .table-wrap {
     overflow: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: var(--bg);
   }
   .table {
     width: 100%;
@@ -81,20 +78,20 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: var(--sp-2) var(--sp-4);
+    height: 32px;
+    padding: 0 var(--sp-3);
     text-align: left;
     font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--text-muted);
-    background: var(--bg);
+    background: var(--bg-alt);
     border-bottom: 1px solid var(--line);
   }
   td {
-    padding: var(--sp-3) var(--sp-4);
+    height: 32px;
+    padding: 0 var(--sp-3);
     border-bottom: 1px solid var(--line);
-  }
-  tbody tr:last-child td {
-    border-bottom: 0;
+    font-variant-numeric: tabular-nums;
   }
   tbody tr:hover {
     background: var(--bg-alt);
@@ -114,53 +111,11 @@
   }
   .sort:focus-visible {
     box-shadow: var(--focus);
-    border-radius: var(--r-sm);
   }
   .empty-cell {
-    text-align: center;
+    height: auto;
+    padding: var(--sp-4) var(--sp-3);
+    text-align: left;
     color: var(--text-muted);
-  }
-  @media (max-width: 767px) {
-    .table-wrap {
-      overflow: visible;
-      background: none;
-      border: 0;
-    }
-    thead {
-      display: none;
-    }
-    table,
-    tbody,
-    tr,
-    td {
-      display: block;
-      width: 100%;
-    }
-    tr {
-      margin-bottom: var(--sp-3);
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: var(--r-md);
-    }
-    td {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--sp-3);
-      border-bottom: 1px solid var(--line);
-    }
-    td:last-child {
-      border-bottom: 0;
-    }
-    td::before {
-      content: attr(data-label);
-      color: var(--text-muted);
-      font-size: var(--fs-sm);
-    }
-    .empty-cell {
-      display: block;
-    }
-    .empty-cell::before {
-      content: none;
-    }
   }
 </style>

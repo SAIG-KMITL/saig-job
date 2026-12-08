@@ -103,7 +103,7 @@
     position: absolute;
     inset: 0;
     border: 0;
-    background: rgb(0 0 0 / 0.45);
+    background: color-mix(in srgb, var(--text) 45%, transparent);
   }
   .palette {
     position: relative;
@@ -138,7 +138,7 @@
     align-items: center;
     gap: var(--sp-3);
     width: 100%;
-    height: 36px;
+    height: 28px;
     padding: 0 var(--sp-3);
     border: 0;
     border-radius: var(--r-sm);
@@ -147,7 +147,6 @@
   }
   .row.selected {
     background: var(--bg-alt);
-    color: var(--accent);
   }
   .group {
     width: 64px;

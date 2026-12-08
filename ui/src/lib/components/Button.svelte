@@ -6,6 +6,7 @@
     size?: 'sm' | 'md';
     loading?: boolean;
     full?: boolean;
+    filled?: boolean;
     type?: 'button' | 'submit';
     disabled?: boolean;
     onclick?: (event: MouseEvent) => void;
@@ -17,6 +18,7 @@
     size = 'md',
     loading = false,
     full = false,
+    filled = false,
     type = 'button',
     disabled = false,
     onclick,
@@ -27,13 +29,13 @@
 <button
   class="btn {variant} {size}"
   class:full
+  class:filled
   class:loading
   {type}
   disabled={disabled || loading}
   aria-busy={loading}
   {onclick}
 >
-  {#if loading}<span class="spinner" aria-hidden="true"></span>{/if}
   {@render children?.()}
 </button>
 
@@ -43,54 +45,49 @@
     align-items: center;
     justify-content: center;
     gap: var(--sp-2);
-    border: 1px solid transparent;
+    border: 1px solid var(--line);
     border-radius: var(--r-md);
+    background: var(--bg);
+    color: var(--text);
     white-space: nowrap;
-    font-weight: 600;
+    font-weight: 400;
   }
   .sm {
-    height: 28px;
+    height: 26px;
     padding: 0 var(--sp-3);
     font-size: var(--fs-sm);
   }
   .md {
-    height: 34px;
-    padding: 0 var(--sp-4);
+    height: 30px;
+    padding: 0 var(--sp-3);
     font-size: var(--fs-md);
   }
   .full {
     width: 100%;
   }
   .primary {
+    border-color: var(--accent);
     background: var(--accent);
     color: var(--accent-fg);
   }
-  .primary:hover:not(:disabled) {
-    background: var(--accent);
-  }
-  .secondary {
-    background: var(--bg-alt);
-    border-color: var(--line);
-    color: var(--text);
-  }
   .secondary:hover:not(:disabled) {
-    border-color: var(--line);
     background: var(--bg-alt);
   }
   .ghost {
+    border-color: transparent;
     background: transparent;
-    color: var(--text-muted);
+    color: var(--text);
   }
   .ghost:hover:not(:disabled) {
     background: var(--bg-alt);
-    color: var(--text);
   }
   .danger {
-    background: var(--bad);
-    color: #fff;
+    color: var(--bad);
   }
-  .danger:hover:not(:disabled) {
-    filter: brightness(1.08);
+  .danger.filled {
+    border-color: var(--bad);
+    background: var(--bad);
+    color: var(--accent-fg);
   }
   .btn:disabled {
     opacity: 0.5;
@@ -98,12 +95,5 @@
   }
   .btn:focus-visible {
     box-shadow: var(--focus);
-  }
-  .spinner {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
   }
 </style>

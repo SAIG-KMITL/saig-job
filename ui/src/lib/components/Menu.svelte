@@ -68,13 +68,13 @@
   }
   .panel {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 4px);
     z-index: 60;
     min-width: 200px;
     margin: 0;
     padding: var(--sp-1);
     list-style: none;
-    background: var(--bg-alt);
+    background: var(--bg);
     border: 1px solid var(--line);
     border-radius: var(--r-md);
     box-shadow: var(--shadow);
@@ -87,14 +87,14 @@
   }
   .panel.up {
     top: auto;
-    bottom: calc(100% + 6px);
+    bottom: calc(100% + 4px);
   }
   .item {
     display: flex;
     align-items: center;
     gap: 10px;
     width: 100%;
-    height: 34px;
+    height: 28px;
     padding: 0 var(--sp-3);
     border: 0;
     border-radius: var(--r-sm);

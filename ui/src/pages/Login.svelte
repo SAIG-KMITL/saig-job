@@ -40,7 +40,7 @@
 
 <div class="page">
   <div class="box">
-    <Card elevated>
+    <Card>
       <div class="inner">
         <div class="brand"><Logo /></div>
         <p class="sub">Sign in with your Linux account</p>
