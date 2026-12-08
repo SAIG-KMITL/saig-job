@@ -81,11 +81,38 @@ copy_app() {
 }
 
 # The web UI is built once here, before copy_app, so the installed app has its static files.
+find_bun() {
+    if command -v bun >/dev/null 2>&1; then
+        command -v bun
+        return
+    fi
+    if [[ -n "${SUDO_USER:-}" ]]; then
+        local home
+        home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
+        if [[ -x "$home/.bun/bin/bun" ]]; then
+            printf '%s\n' "$home/.bun/bin/bun"
+        fi
+    fi
+}
+
+# Builds as the user who ran sudo, so ui/node_modules is not owned by root.
+run_bun() {
+    local bun="$1"
+    shift
+    if [[ -n "${SUDO_USER:-}" ]]; then
+        sudo -u "$SUDO_USER" env "PATH=$(dirname "$bun"):$PATH" "$bun" "$@"
+    else
+        "$bun" "$@"
+    fi
+}
+
 build_ui() {
     local prebuilt="$SRC_DIR/saig_job/web/static/index.html"
-    if command -v bun >/dev/null 2>&1; then
-        log "Building the web UI"
-        (cd "$SRC_DIR/ui" && bun install --frozen-lockfile && bun run build)
+    local bun
+    bun="$(find_bun)"
+    if [[ -n "$bun" ]]; then
+        log "Building the web UI with $bun"
+        (cd "$SRC_DIR/ui" && run_bun "$bun" install --frozen-lockfile && run_bun "$bun" run build)
         return
     fi
     if [[ -f "$prebuilt" ]]; then
@@ -93,7 +120,6 @@ build_ui() {
         return
     fi
     printf 'bun is needed to build the web UI. Install it from https://bun.sh and run this again.\n' >&2
-    printf 'With sudo, bun must also be on the root PATH.\n' >&2
     exit 1
 }
 

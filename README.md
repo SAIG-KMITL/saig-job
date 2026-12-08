@@ -40,7 +40,7 @@ sudo ./install.sh
 
 This puts the program in `/opt/saig-job`, adds the `saig-job` command, writes the settings file to `/etc/saig-job/config.yaml` (an existing one is kept), and starts the background services `saig-jobd` (jobs) and `saig-jobw` (web UI, port 8443 by default). It also makes a self-signed certificate for the web UI if none exists.
 
-Installing from source builds the web UI fresh every time, so the machine needs [bun](https://bun.sh) (also on root's PATH when you use sudo). Without bun, the installer uses a UI that is already built if one exists, and warns that it may be old. Without either, it stops with a message.
+Installing from source builds the web UI fresh every time, so the machine needs [bun](https://bun.sh) (a normal `curl -fsSL https://bun.sh/install | bash` install in your own account is found even under sudo). Without bun, the installer uses a UI that is already built if one exists, and warns that it may be old. Without either, it stops with a message.
 
 ## More
 
