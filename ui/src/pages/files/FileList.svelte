@@ -8,6 +8,7 @@
   import { formatExact, formatMode, formatOctal, formatRelative, formatSize, showEdgeSpaces } from './entries';
   import { iconFor } from './icons';
   import type { RowHandlers } from './rows';
+  import type { OptionalColumn } from './layout';
 
   // ============================
   // Types
@@ -18,6 +19,7 @@
     selected: Set<string>;
     dropTarget: string | null;
     handlers: RowHandlers;
+    hiddenColumns: OptionalColumn[];
   }
 
   // ============================
@@ -34,7 +36,8 @@
   // ============================
   // State
   // ============================
-  let { rows, pathOf, selected, dropTarget, handlers }: Props = $props();
+  let { rows, pathOf, selected, dropTarget, handlers, hiddenColumns }: Props = $props();
+  const columns = $derived(COLUMNS.filter((column) => !hiddenColumns.some((hidden) => hidden === column.key)));
 
   // ============================
   // Helpers
@@ -67,7 +70,7 @@
 <div class="files-list">
   <Table
     framed={false}
-    columns={COLUMNS}
+    {columns}
     {rows}
     rowKey={(row) => row.name}
     onrowclick={(row, event) => handlers.click(row, event)}
@@ -106,6 +109,7 @@
   .files-list :global(td) {
     height: 44px;
     font-size: 14px;
+    white-space: nowrap;
   }
   .files-list :global(tr[aria-selected='true']) {
     background: var(--brand-wash);

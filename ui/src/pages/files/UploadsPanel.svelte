@@ -95,9 +95,9 @@
     display: flex;
     flex-direction: column;
     background: var(--panel);
-    border: 1px solid var(--brand-line);
+    border: 1px solid var(--line-grey);
     border-radius: var(--r-input);
-    box-shadow: 0 8px 32px oklch(20% 0.1 265 / 0.12);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
     overflow: hidden;
   }
   .panel.collapsed {

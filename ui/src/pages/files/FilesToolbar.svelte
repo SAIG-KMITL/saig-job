@@ -1,5 +1,7 @@
 <script lang="ts">
   import ArrowUp from '~icons/material-symbols/arrow-upward';
+  import PlacesIcon from '~icons/material-symbols/left-panel-open-outline';
+  import Search from '~icons/material-symbols/search';
   import Eye from '~icons/material-symbols/visibility-outline';
   import EyeOff from '~icons/material-symbols/visibility-off-outline';
   import FilePlus from '~icons/material-symbols/note-add-outline';
@@ -12,22 +14,20 @@
   import Upload from '~icons/material-symbols/upload';
   import IconButton from '$lib/components/IconButton.svelte';
   import Input from '$lib/components/Input.svelte';
+  import Button from '$lib/components/Button.svelte';
   import type { Crumb } from '$lib/types';
   import type { FilesModel } from './model.svelte';
-  import { crumbsFor, filesHref } from './paths';
-  import { hiddenLabels, trailParts } from './trail';
-
-  // ============================
-  // Config
-  // ============================
-  const ROOT_CRUMB: Crumb = { label: '/' };
+  import { fitsFilter } from './layout';
+  import { hiddenLabels, trailCrumbs, trailParts } from './trail';
 
   // ============================
   // Types
   // ============================
   interface Props {
     model: FilesModel;
+    compact: boolean;
     onupload: (kind: 'files' | 'folder') => void;
+    ontoggleplaces: () => void;
     ondragover: (event: DragEvent) => void;
     ondrop: (event: DragEvent) => void;
   }
@@ -35,24 +35,47 @@
   // ============================
   // State
   // ============================
-  let { model, onupload, ondragover, ondrop }: Props = $props();
+  let { model, compact, onupload, ontoggleplaces, ondragover, ondrop }: Props = $props();
   let editing = $state(false);
   let draft = $state('');
   let trailWidth = $state(0);
   let fullWidth = $state(0);
+  let rowWidth = $state(0);
+  let actionsRow = $state<HTMLElement | undefined>();
+  let filterFits = $state(true);
+  let filterOpen = $state(false);
 
   // ============================
   // Helpers
   // ============================
-  const fullTrail = $derived<Crumb[]>(trailFor(model.path));
+  const fullTrail = $derived<Crumb[]>(trailCrumbs(model.path));
   const overflows = $derived(fullWidth > trailWidth);
   const shownTrail = $derived(overflows ? trailParts(fullTrail) : fullTrail);
   const moreTitle = $derived(`Full path: ${model.path}`);
   const hiddenNames = $derived(hiddenLabels(fullTrail));
 
-  function trailFor(path: string): Crumb[] {
-    const items = crumbsFor(path).map((crumb) => ({ label: crumb.label, href: `#${filesHref(crumb.path)}` }));
-    return items.length > 0 ? items : [ROOT_CRUMB];
+  $effect(() => {
+    rowWidth;
+    filterFits = measureFilterFits(actionsRow);
+  });
+
+  function measureFilterFits(row: HTMLElement | undefined): boolean {
+    if (!row) return true;
+    const style = getComputedStyle(row);
+    const others = [...row.children].filter((child) => !child.classList.contains('search'));
+    const gap = parseFloat(style.columnGap) || 0;
+    const used = others.reduce((sum, child) => sum + (child as HTMLElement).offsetWidth + gap, 0);
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    return fitsFilter(row.clientWidth - padding, used);
+  }
+
+  function onFilterFocusOut(event: FocusEvent): void {
+    const wrap = event.currentTarget as HTMLElement;
+    if (!wrap.contains(event.relatedTarget as Node | null)) filterOpen = false;
+  }
+
+  function onFilterKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape') filterOpen = false;
   }
 
   function startEdit(): void {
@@ -101,7 +124,12 @@
     {/if}
   </div>
 
-  <div class="actions-row">
+  <div class="actions-row" bind:this={actionsRow} bind:clientWidth={rowWidth}>
+    {#if compact}
+      <Button size="sm" variant="ghost" onclick={ontoggleplaces}>
+        <PlacesIcon width="16" height="16" aria-hidden="true" />Places
+      </Button>
+    {/if}
     <div class="group">
       <IconButton label="Up" icon={ArrowUp} onclick={() => model.up()} />
       <IconButton label="Refresh" icon={RefreshCw} onclick={() => model.refresh()} />
@@ -131,9 +159,20 @@
         onclick={() => model.toggleHidden()}
       />
     </div>
-    <div class="search">
-      <Input bind:value={model.query} type="search" placeholder="Filter" width="220px" />
-    </div>
+    {#if filterFits}
+      <div class="search">
+        <Input bind:value={model.query} type="search" placeholder="Filter" width="220px" />
+      </div>
+    {:else}
+      <div class="search" onfocusout={onFilterFocusOut} onkeydown={onFilterKey} role="presentation">
+        <IconButton label="Filter" icon={Search} onclick={() => (filterOpen = true)} />
+        {#if filterOpen}
+          <div class="filter-pop">
+            <Input bind:value={model.query} type="search" placeholder="Filter" autofocus width="100%" />
+          </div>
+        {/if}
+      </div>
+    {/if}
   </div>
 </div>
 
@@ -193,9 +232,18 @@
   .seg {
     color: inherit;
     text-decoration: none;
+    border-radius: var(--r-item);
+  }
+  a.seg {
+    cursor: pointer;
   }
   a.seg:hover {
     color: var(--text);
+    text-decoration: underline;
+  }
+  a.seg:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--brand-subtle);
   }
   .current {
     color: var(--text);
@@ -219,11 +267,20 @@
     min-width: 0;
   }
   .actions-row {
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-1);
-    height: 40px;
-    padding: 0 var(--sp-3);
+    min-height: 40px;
+    padding: var(--sp-1) var(--sp-3);
+  }
+  .filter-pop {
+    position: absolute;
+    top: 4px;
+    right: var(--sp-3);
+    left: var(--sp-3);
+    z-index: 5;
   }
   .group {
     display: flex;
