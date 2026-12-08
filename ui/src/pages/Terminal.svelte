@@ -7,7 +7,6 @@
     loadTerminalFont,
     MAX_SESSIONS,
     terminals,
-    watchTerminalTheme,
     type SessionStatus,
     type ShellSession,
     type StoreSnapshot,
@@ -54,8 +53,6 @@
     snap = terminals.snapshot();
     return terminals.subscribe((next) => (snap = next));
   });
-
-  $effect(() => watchTerminalTheme());
 
   $effect(() => {
     const cwd = query.get(CWD_PARAM) ?? undefined;
@@ -115,24 +112,21 @@
     font-size: var(--fs-sm);
   }
   .body {
+    --xterm-bg: #000000;
     flex: 1;
     min-height: 0;
     margin-top: var(--sp-3);
     padding: var(--sp-3);
     overflow: hidden;
-    background: var(--term-bg);
-    border: 1.5px solid var(--term-border);
+    background: var(--xterm-bg);
     border-radius: 12px;
-  }
-  .body:focus-within {
-    box-shadow: inset 0 0 0 2px var(--brand);
   }
   .body :global(.term-host) {
     height: 100%;
   }
   .body :global(.xterm-viewport),
   .body :global(.xterm-scrollable-element) {
-    background-color: var(--term-bg) !important;
+    background-color: var(--xterm-bg) !important;
   }
   .body :global(.xterm-helper-textarea) {
     outline: none;

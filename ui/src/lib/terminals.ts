@@ -1,4 +1,4 @@
-import { Terminal, type ITheme } from '@xterm/xterm';
+import { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebLinksAddon } from '@xterm/addon-web-links';
@@ -11,26 +11,6 @@ import { openWs, type WsHandle, type WsHandlers } from './ws';
 // Config
 // ============================
 
-export const THEME_ATTRIBUTE = 'data-theme';
-export const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
-export const ANSI_THEME_KEYS = [
-  'black',
-  'red',
-  'green',
-  'yellow',
-  'blue',
-  'magenta',
-  'cyan',
-  'white',
-  'brightBlack',
-  'brightRed',
-  'brightGreen',
-  'brightYellow',
-  'brightBlue',
-  'brightMagenta',
-  'brightCyan',
-  'brightWhite',
-] as const;
 export const MAX_SESSIONS = 8;
 export const SCROLLBACK_LINES = 10000;
 export const DEFAULT_COLS = 80;
@@ -123,34 +103,9 @@ interface ExitMessage {
 // State
 // ============================
 
-const liveTerms = new Set<Terminal>();
-
 // ============================
 // Helpers
 // ============================
-
-export function xtermTheme(read: (name: string) => string): ITheme {
-  const ansi = Object.fromEntries(ANSI_THEME_KEYS.map((key, index) => [key, read(`--ansi-${index}`)]));
-  return {
-    background: read('--term-bg'),
-    foreground: read('--term-fg'),
-    cursor: read('--brand'),
-    cursorAccent: read('--term-bg'),
-    selectionBackground: read('--term-selection'),
-    ...ansi,
-  };
-}
-
-function readCssVar(name: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-
-function applyXtermTheme(): void {
-  const theme = xtermTheme(readCssVar);
-  liveTerms.forEach((term) => {
-    term.options.theme = theme;
-  });
-}
 
 export function cdCommand(cwd: string): string {
   return `cd '${cwd.replace(/'/g, `'\\''`)}'\r`;
@@ -169,6 +124,10 @@ function isExit(message: unknown): message is ExitMessage {
   return typeof message === 'object' && message !== null && (message as ExitMessage).type === 'exit';
 }
 
+function readCssVar(name: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 export function terminalFontFamily(): string {
   return `${readCssVar('--mono')}, "${NERD_FONT_FAMILY}"`;
 }
@@ -185,9 +144,7 @@ export function createXtermView(fontSize: number): TermView {
     fontSize,
     scrollback: SCROLLBACK_LINES,
     cursorBlink: true,
-    theme: xtermTheme(readCssVar),
   });
-  liveTerms.add(term);
   const fit = new FitAddon();
   term.loadAddon(fit);
   term.loadAddon(new WebLinksAddon());
@@ -223,7 +180,6 @@ export function createXtermView(fontSize: number): TermView {
       keyHandler = handler;
     },
     dispose: () => {
-      liveTerms.delete(term);
       term.dispose();
       host.remove();
     },
@@ -233,17 +189,6 @@ export function createXtermView(fontSize: number): TermView {
 // ============================
 // Main logic
 // ============================
-
-export function watchTerminalTheme(): () => void {
-  const observer = new MutationObserver(applyXtermTheme);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: [THEME_ATTRIBUTE] });
-  const query = window.matchMedia(DARK_SCHEME_QUERY);
-  query.addEventListener('change', applyXtermTheme);
-  return () => {
-    observer.disconnect();
-    query.removeEventListener('change', applyXtermTheme);
-  };
-}
 
 export function createTerminalStore(deps: StoreDeps): TerminalStore {
   const links = new Map<number, Link>();
