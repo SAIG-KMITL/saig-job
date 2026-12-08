@@ -33,7 +33,8 @@ export const CODE_TAG_TOKENS: { tag: Tag | readonly Tag[]; token: CodeToken }[] 
 const DRACULA = {
   background: '#282A36',
   currentLine: '#44475A',
-  selection: '#44475A',
+  selection: '#BD93F94D',
+  activeLineTint: '#44475A80',
   foreground: '#F8F8F2',
   comment: '#6272A4',
   cyan: '#8BE9FD',
@@ -68,8 +69,12 @@ const EDITOR_THEME = EditorView.theme(
       color: DRACULA.comment,
       border: 'none',
     },
-    '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: DRACULA.currentLine },
-    '.cm-selectionBackground, &.cm-focused .cm-selectionBackground': { backgroundColor: DRACULA.selection },
+    '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: DRACULA.activeLineTint },
+    // Same selector weight as CodeMirror's built-in dark selection, which is teal.
+    '.cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {
+      backgroundColor: DRACULA.selection,
+    },
+    '.cm-content ::selection': { backgroundColor: DRACULA.selection },
     '.cm-cursor': { borderLeftColor: DRACULA.foreground },
     '.cm-scroller': { fontFamily: 'var(--mono)', lineHeight: 'var(--lh)' },
   },
