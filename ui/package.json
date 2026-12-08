@@ -22,7 +22,8 @@
     "dompurify": "^3.5.1",
     "lucide-svelte": "^1.0.1",
     "marked": "^18.4.1",
-    "svelte": "^5"
+    "svelte": "^5",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
