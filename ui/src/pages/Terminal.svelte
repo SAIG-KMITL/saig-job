@@ -117,7 +117,8 @@
   .body {
     flex: 1;
     min-height: 0;
-    padding: var(--sp-2) var(--sp-3);
+    margin-top: var(--sp-3);
+    padding: var(--sp-3);
     overflow: hidden;
     background: var(--term-bg);
     border: 1.5px solid var(--term-border);
