@@ -56,6 +56,7 @@ DURATION_PATTERN = re.compile(r"^\s*(\d+)\s*([smh]?)\s*$")
 SECONDS_PER_MINUTE = 60
 SECONDS_PER_HOUR = 3600
 MAX_PORT = 65535
+MIB = 1024 * 1024
 DURATION_UNIT_S = {"": 1, "s": 1, "m": SECONDS_PER_MINUTE, "h": SECONDS_PER_HOUR}
 
 # ============================

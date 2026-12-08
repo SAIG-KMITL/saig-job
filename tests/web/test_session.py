@@ -132,3 +132,19 @@ def test_limiter_reset_clears_failures():
 
     limiter.reset(key)
     assert not limiter.blocked(key)
+
+
+def test_retry_after_counts_down_until_oldest_failure_expires():
+    now = [0.0]
+    limiter = LoginLimiter(2, 300, clock=lambda: now[0])
+    limiter.record_failure("key")
+    now[0] = 100.0
+    limiter.record_failure("key")
+
+    now[0] = 100.0
+    assert limiter.retry_after("key") == 200.0
+    now[0] = 250.0
+    assert limiter.retry_after("key") == 50.0
+    now[0] = 300.0
+    assert limiter.retry_after("key") == 0.0
+    assert not limiter.blocked("key")
