@@ -124,7 +124,7 @@
     overflow: visible;
   }
   .grid {
-    stroke: var(--brand-line);
+    stroke: var(--line-grey);
     stroke-width: 1;
   }
   .total {
@@ -143,7 +143,7 @@
     stroke-linejoin: round;
   }
   .fill {
-    fill: var(--brand-wash);
+    fill: color-mix(in srgb, var(--brand) 8%, transparent);
     stroke: none;
   }
   .dot {

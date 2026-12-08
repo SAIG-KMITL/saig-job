@@ -15,3 +15,7 @@ const STATUS_TONE: Record<JobStatus, StatusTone> = {
 export function statusTone(status: JobStatus): StatusTone {
   return STATUS_TONE[status];
 }
+
+export function emptyLogText(status: JobStatus): string {
+  return status === 'running' || status === 'queued' ? 'Waiting for output…' : 'This job printed nothing.';
+}

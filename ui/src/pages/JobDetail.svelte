@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon.svelte';
+  import { emptyLogText, statusTone } from '$lib/status';
   import { untrack } from 'svelte';
   import Ban from '~icons/material-symbols/block-outline';
   import Copy from '~icons/material-symbols/content-copy-outline';
@@ -149,7 +150,7 @@
   {:else if job}
     <header class="head">
       <div class="title">
-        <h1>Job #{job.id} · {job.name}</h1>
+        <h1>Job {job.id}: {job.name}</h1>
         <StatusBadge status={job.status} />
       </div>
       <div class="actions">
@@ -165,11 +166,17 @@
       </div>
     </header>
 
-    <Tabs tabs={TABS} bind:active={tab} />
+    <Tabs tabs={TABS} bind:active={tab} underline />
 
     {#if tab === 'logs'}
       <div class="logs">
-        <LogView text={logText} filename={logFileName(job)} {endText} />
+        <LogView
+          text={logText}
+          filename={logFileName(job)}
+          {endText}
+          endTone={statusTone(job.status)}
+          empty={emptyLogText(job.status)}
+        />
       </div>
     {:else if tab === 'details'}
       <JobDetails {job} {nowS} />
@@ -243,7 +250,9 @@
     font-family: var(--mono);
   }
   .logs {
-    height: 70vh;
-    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    min-height: 160px;
+    max-height: calc(100vh - 280px);
   }
 </style>

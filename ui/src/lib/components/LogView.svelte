@@ -8,14 +8,17 @@
   import { downloadName, isNearBottom } from '$lib/logView';
   import Button from './Button.svelte';
   import Input from './Input.svelte';
+  import type { StatusTone } from '$lib/status';
 
   interface Props {
     text: string;
     filename: string;
     endText?: string;
+    endTone?: StatusTone;
+    empty?: string;
   }
 
-  let { text, filename, endText = '' }: Props = $props();
+  let { text, filename, endText = '', endTone = 'idle', empty = '' }: Props = $props();
 
   // ============================
   // State
@@ -100,6 +103,7 @@
   </div>
 
   <div class="viewport" bind:this={viewport} onscroll={onScroll}>
+    {#if text === '' && empty !== ''}<p class="empty">{empty}</p>{/if}
     <div class="lines" class:wrap>
       {#each rows as row, index (index)}
         <div class="line">
@@ -116,7 +120,7 @@
             </span>{:else}&nbsp;{/each}
         </div>
       {/each}
-      {#if endText !== ''}<div class="end">{endText}</div>{/if}
+      {#if endText !== ''}<div class="end {endTone}">{endText}</div>{/if}
     </div>
   </div>
 
@@ -129,9 +133,9 @@
   .log {
     position: relative;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    height: 100%;
     background: var(--term-bg);
     border: 1px solid var(--brand-line);
     border-radius: var(--r-input);
@@ -164,7 +168,7 @@
     gap: var(--sp-2);
   }
   .viewport {
-    flex: 1;
+    flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
     padding: var(--sp-3) var(--sp-4);
@@ -200,10 +204,25 @@
   .underline {
     text-decoration: underline;
   }
+  .empty {
+    margin: 0;
+    color: var(--term-fg);
+  }
   .end {
     margin-top: var(--sp-2);
-    color: var(--text-muted);
-    font-style: italic;
+    color: var(--term-fg);
+  }
+  .end.ok {
+    color: var(--ok);
+  }
+  .end.danger {
+    color: var(--bad);
+  }
+  .end.warn {
+    color: var(--warn);
+  }
+  .end.info {
+    color: var(--brand);
   }
   .jump {
     position: absolute;

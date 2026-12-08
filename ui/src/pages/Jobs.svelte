@@ -136,8 +136,6 @@
 </script>
 
 <div class="page">
-  <h1 class="title">Jobs</h1>
-
   <JobsToolbar bind:q bind:chip bind:everyone showEveryone={isAdmin} />
 
   {#if selected.size > 0}
@@ -211,10 +209,6 @@
   .page {
     display: flex;
     flex-direction: column;
-  }
-  .title {
-    font-size: var(--fs-xl);
-    margin-bottom: var(--sp-4);
   }
   .bulk {
     display: flex;

@@ -5,9 +5,10 @@
     tabs: Tab[];
     active?: string;
     onchange?: (id: string) => void;
+    underline?: boolean;
   }
 
-  let { tabs, active = $bindable(tabs[0]?.id ?? ''), onchange }: Props = $props();
+  let { tabs, active = $bindable(tabs[0]?.id ?? ''), onchange, underline = false }: Props = $props();
 
   function select(id: string): void {
     active = id;
@@ -23,7 +24,7 @@
   }
 </script>
 
-<div class="tabs" role="tablist" tabindex="-1" onkeydown={onKeydown}>
+<div class="tabs" class:underline role="tablist" tabindex="-1" onkeydown={onKeydown}>
   {#each tabs as tab (tab.id)}
     <button
       role="tab"
@@ -67,6 +68,26 @@
   :global([data-theme='dark']) .tab.active {
     border-color: var(--brand-strong);
     color: var(--accent-fg);
+  }
+  .tabs.underline {
+    gap: var(--sp-5);
+    border-bottom: 1px solid var(--brand-line);
+  }
+  .tabs.underline .tab {
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    border-radius: 0;
+    background: none;
+    font-size: var(--fs-md);
+  }
+  .tabs.underline .tab.active {
+    background: none;
+    color: var(--brand-title);
+    font-weight: 600;
+    border-bottom-color: var(--brand);
   }
   .tab:focus-visible {
     box-shadow: 0 0 0 3px var(--brand-subtle);

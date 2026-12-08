@@ -7,7 +7,7 @@
   import { navigate } from '$lib/stores/route.svelte';
   import type { GpuReply, JobSummary, JobsReply, LimitsReply, PageProps } from '$lib/types';
   import Meter from '$lib/components/Meter.svelte';
-  import StatCard from '$lib/components/StatCard.svelte';
+  import Card from '$lib/components/Card.svelte';
   import GpuHistoryCard from './dashboard/GpuHistoryCard.svelte';
   import LimitsCard from './dashboard/LimitsCard.svelte';
   import RecentJobsCard from './dashboard/RecentJobsCard.svelte';
@@ -16,7 +16,6 @@
   let props: PageProps = $props();
 
   let gpu = $state<GpuReply | null>(null);
-  let queue = $state<JobSummary[] | null>(null);
   let limits = $state<LimitsReply | null>(null);
   let myJobs = $state<JobSummary[]>([]);
 
@@ -24,19 +23,17 @@
   const gpuValue = $derived(gpu ? `${usage.used.toFixed(1)} / ${formatGb(usage.total)}` : EMPTY_VALUE);
   const runningValue = $derived(limits ? String(limits.used.running) : EMPTY_VALUE);
   const queuedValue = $derived(limits ? String(limits.used.queued) : EMPTY_VALUE);
-  const queueTotal = $derived(queue ? String(queue.length) : EMPTY_VALUE);
+  const summaryGpu = $derived(gpu ? `${usage.used.toFixed(1)} of ${formatGb(usage.total)}` : EMPTY_VALUE);
   const vramUsed = $derived(runningVram(myJobs));
   const recent = $derived(recentJobs(myJobs));
 
   async function refresh(): Promise<void> {
-    const [nextGpu, nextQueue, nextLimits, nextJobs] = await Promise.all([
+    const [nextGpu, nextLimits, nextJobs] = await Promise.all([
       api<GpuReply>('GET', '/gpu').catch(() => null),
-      api<JobsReply>('GET', '/queue').catch(() => null),
       api<LimitsReply>('GET', '/limits').catch(() => null),
       api<JobsReply>('GET', '/jobs').catch(() => null),
     ]);
     if (nextGpu) gpu = nextGpu;
-    if (nextQueue) queue = nextQueue.jobs;
     if (nextLimits) limits = nextLimits;
     if (nextJobs) myJobs = nextJobs.jobs;
   }
@@ -48,58 +45,80 @@
   });
 </script>
 
-<h1 class="title">Dashboard</h1>
+<section class="summary" aria-label="Summary">
+  <span>GPU: {summaryGpu} in use</span>
+  <span>{runningValue} running</span>
+  <span>{queuedValue} waiting</span>
+</section>
 
-<div class="stats">
-  <StatCard label="GPU in use" value={gpuValue}>
+<div class="boxes">
+  <Card>
+    <h2 class="label">GPU memory</h2>
+    <p class="big">{gpuValue}</p>
     {#if gpu}<Meter value={usage.used} max={usage.total} />{/if}
-  </StatCard>
-  <StatCard label="My running" value={runningValue} />
-  <StatCard label="My queued" value={queuedValue}>
-    {#if limits}<span class="note">of {limits.limits.max_queued}</span>{/if}
-  </StatCard>
-  <StatCard label="Queue total" value={queueTotal} />
-</div>
-
-<div class="split">
-  <GpuHistoryCard total={usage.total} />
+  </Card>
+  <Card>
+    <h2 class="label">Your jobs</h2>
+    <div class="counts">
+      <p class="big">{runningValue}</p>
+      <span class="note">running</span>
+      <p class="big">{queuedValue}</p>
+      <span class="note">waiting</span>
+    </div>
+  </Card>
   <LimitsCard reply={limits} {vramUsed} />
 </div>
+
+<GpuHistoryCard total={usage.total} />
 
 <RecentJobsCard jobs={recent} />
 
 <style>
-  .title {
-    font-size: var(--fs-xl);
-    margin-bottom: var(--sp-4);
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-5);
+    margin-bottom: var(--sp-5);
+    font-size: var(--fs-md);
   }
-  .stats {
+  .boxes {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--sp-4);
-    margin-bottom: var(--sp-4);
+    margin-bottom: var(--sp-5);
   }
-  .split {
+  .label {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--brand-title);
+  }
+  .big {
+    margin: 0 0 var(--sp-3);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--brand-title);
+  }
+  .counts {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: var(--sp-4);
-    margin-bottom: var(--sp-4);
-    align-items: start;
+    grid-template-columns: auto auto;
+    align-items: baseline;
+    justify-content: start;
+    gap: 0 var(--sp-2);
+  }
+  .counts .big {
+    margin: 0;
   }
   .note {
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }
-  @media (max-width: 1099px) {
-    .stats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .split {
-      grid-template-columns: 1fr;
-    }
+  :global(.boxes > *),
+  :global(.recent) {
+    margin-bottom: 0;
   }
-  @media (max-width: 767px) {
-    .stats {
+  @media (max-width: 1099px) {
+    .boxes {
       grid-template-columns: 1fr;
     }
   }

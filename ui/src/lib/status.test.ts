@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { statusTone } from './status';
+import { emptyLogText, statusTone } from './status';
 import type { JobStatus } from './types';
 
 describe('statusTone', () => {
@@ -13,5 +13,16 @@ describe('statusTone', () => {
     ['timeout', 'warn'],
   ])('maps %s to %s', (status, tone) => {
     expect(statusTone(status)).toBe(tone);
+  });
+});
+
+describe('emptyLogText', () => {
+  it('says the job is waiting while it is not finished', () => {
+    expect(emptyLogText('running')).toBe('Waiting for output…');
+    expect(emptyLogText('queued')).toBe('Waiting for output…');
+  });
+
+  it('says nothing was printed once the job ended', () => {
+    expect(emptyLogText('done')).toBe('This job printed nothing.');
   });
 });
