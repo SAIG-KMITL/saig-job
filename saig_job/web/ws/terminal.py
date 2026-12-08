@@ -1,13 +1,13 @@
 import asyncio
 import json
 from typing import Any
-from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, WebSocket
 
 from saig_job.core.log import get_logger
 from saig_job.web.auth import current_session
 from saig_job.web.pty import ShellLimitError, ShellProcess, spawn_shell
+from saig_job.web.security import same_origin
 
 # ============================
 # Config
@@ -38,14 +38,6 @@ def as_size(value: Any, default: int) -> int:
     if isinstance(value, int):
         return clamp_size(value)
     return default
-
-
-def same_origin(websocket: WebSocket) -> bool:
-    origin = websocket.headers.get("origin")
-    host = websocket.headers.get("host")
-    if not origin or not host:
-        return False
-    return urlsplit(origin).netloc.lower() == host.lower()
 
 
 def parse_message(text: str) -> dict[str, Any] | None:
