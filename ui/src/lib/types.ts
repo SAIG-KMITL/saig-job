@@ -76,3 +76,18 @@ export interface PageProps {
 }
 
 export type PageComponent = Component<PageProps>;
+
+export type FileEntryType = 'file' | 'dir' | 'link';
+
+export interface FileEntry {
+  name: string;
+  type: FileEntryType;
+  size: number;
+  mtime: number;
+  mode: string;
+}
+
+export interface FileListReply {
+  path: string;
+  entries: FileEntry[];
+}
