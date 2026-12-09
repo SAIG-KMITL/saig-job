@@ -9,13 +9,14 @@
     rows: T[];
     rowKey: (row: T) => string | number;
     cell: Snippet<[T, string]>;
+    headCell?: Snippet<[string]>;
     empty?: Snippet;
     onrowclick?: (row: T, event: MouseEvent) => void;
     rowAttrs?: (row: T) => Record<string, unknown>;
     framed?: boolean;
   }
 
-  let { columns, rows, rowKey, cell, empty, onrowclick, rowAttrs, framed = true }: Props = $props();
+  let { columns, rows, rowKey, cell, headCell, empty, onrowclick, rowAttrs, framed = true }: Props = $props();
   let sort = $state<SortState | null>(null);
 
   const valueOf = (row: T, key: string): string | number => {
@@ -42,6 +43,8 @@
               <button type="button" class="sort" onclick={() => toggleSort(column.key)}>
                 {column.label}{sort?.key === column.key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : ''}
               </button>
+            {:else if headCell}
+              {@render headCell(column.key)}
             {:else}
               {column.label}
             {/if}
@@ -57,7 +60,7 @@
           {/each}
         </tr>
       {:else}
-        <tr>
+        <tr class="empty-row">
           <td colspan={columns.length} class="empty-cell">
             {#if empty}{@render empty()}{/if}
           </td>
@@ -98,8 +101,11 @@
     padding: 0 var(--sp-4);
     text-align: left;
   }
-  tbody tr:hover {
-    background: var(--brand-wash);
+  tbody tr:nth-child(even) {
+    background: color-mix(in srgb, var(--brand-wash) 50%, var(--panel));
+  }
+  tbody tr:not(.empty-row):hover {
+    background: color-mix(in srgb, var(--brand) 10%, transparent);
   }
   .clickable {
     cursor: pointer;

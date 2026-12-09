@@ -75,19 +75,16 @@ h3 {
   color: var(--code-attr);
 }
 
-/* Range inputs: Range.svelte sets --fill; without it the track is all unfilled */
+/* Range inputs: components set --fill; without it the track is all unfilled */
 input[type='range'] {
-  --range-track: var(--brand-wash);
+  --range-track: var(--brand-line);
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 18px;
+  height: 24px;
   margin: 0;
   background: transparent;
   cursor: pointer;
-}
-[data-theme='dark'] input[type='range'] {
-  --range-track: var(--brand-line);
 }
 input[type='range']:focus-visible {
   box-shadow: none;
@@ -97,7 +94,7 @@ input[type='range']:disabled {
   cursor: not-allowed;
 }
 input[type='range']::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 8px;
   border-radius: var(--r-pill);
   background: linear-gradient(to right, var(--brand) var(--fill, 0%), var(--range-track) var(--fill, 0%));
 }
@@ -105,12 +102,13 @@ input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  margin-top: -6px;
-  border: 2px solid var(--brand-strong);
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border: 3px solid var(--brand-strong);
   border-radius: 50%;
   background: var(--panel);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.28);
   transition:
     transform var(--t-fast) var(--ease-out),
     box-shadow var(--t-fast);
@@ -123,23 +121,24 @@ input[type='range']:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 4px var(--brand-subtle);
 }
 input[type='range']::-moz-range-track {
-  height: 6px;
+  height: 8px;
   border: 0;
   border-radius: var(--r-pill);
   background: var(--range-track);
 }
 input[type='range']::-moz-range-progress {
-  height: 6px;
+  height: 8px;
   border-radius: var(--r-pill);
   background: var(--brand);
 }
 input[type='range']::-moz-range-thumb {
   box-sizing: border-box;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--brand-strong);
+  width: 22px;
+  height: 22px;
+  border: 3px solid var(--brand-strong);
   border-radius: 50%;
   background: var(--panel);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.28);
   transition:
     transform var(--t-fast) var(--ease-out),
     box-shadow var(--t-fast);

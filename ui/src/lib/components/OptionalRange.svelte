@@ -32,6 +32,8 @@
     format = String,
   }: Props = $props();
 
+  const fill = $derived(value !== null && max > min ? ((value - min) / (max - min)) * 100 : 0);
+
   function defaultText(): string {
     return serverDefault ? `Server default: ${serverDefault}` : 'Server default';
   }
@@ -55,7 +57,17 @@
     <p class="muted">{defaultText()}</p>
   {:else}
     <div class="slide">
-      <input class="range" type="range" {min} {max} {step} {value} aria-label={label} oninput={onSlide} />
+      <input
+        class="range"
+        type="range"
+        {min}
+        {max}
+        {step}
+        {value}
+        aria-label={label}
+        oninput={onSlide}
+        style:--fill="{fill}%"
+      />
       <output class="value">{format(value)}</output>
     </div>
   {/if}
