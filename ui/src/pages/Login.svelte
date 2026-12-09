@@ -53,7 +53,6 @@
   <div class="panel">
     <img class="logo" src="/brand/logo@2x.png" alt="SAIG" width="220" height="112" />
     <h1 class="title">Sign in</h1>
-    <p class="sub">Use your Linux user name and password.</p>
     <form class="form" onsubmit={submit}>
       <Field label="User name" id="username">
         <Input id="username" bind:value={username} autocomplete="username" autofocus invalid={!!error} />
@@ -110,12 +109,6 @@
     font-size: 28px;
     font-weight: 700;
     color: var(--brand-title);
-  }
-  .sub {
-    text-align: center;
-    margin: calc(-1 * var(--sp-2)) 0 var(--sp-2);
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
   }
   .form {
     display: grid;
