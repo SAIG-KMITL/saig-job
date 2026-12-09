@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { glide } from '$lib/components/motion';
+  import { fade } from 'svelte/transition';
+  import { EXIT_MS, tokenMs } from '$lib/components/motion';
   import { ui } from '$lib/stores/ui.svelte';
   import { route } from '$lib/stores/route.svelte';
   import Sidebar from './Sidebar.svelte';
@@ -20,7 +21,7 @@
     <Topbar />
     <main class="content" class:full class:narrow>
       {#key route.current}
-        <div class="page" in:glide={{ token: '--t-med', y: 6 }}>
+        <div class="page" in:fade={{ duration: tokenMs('--t-med'), delay: EXIT_MS }} out:fade={{ duration: EXIT_MS }}>
           {@render children()}
         </div>
       {/key}

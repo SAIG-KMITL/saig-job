@@ -192,8 +192,22 @@
     right: -4px;
     top: 50%;
     transform: translateY(-50%);
-    background: var(--panel);
+    background: color-mix(in srgb, var(--brand-strong) 12%, var(--panel));
+    border: 1px solid var(--brand-strong);
     border-radius: var(--r-pill);
+    color: var(--brand-strong);
+  }
+  .sidebar.collapsed .collapse {
+    right: auto;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .collapse :global(.icon-btn) {
+    color: var(--brand-strong);
+  }
+  .collapse :global(.icon-btn:hover) {
+    background: color-mix(in srgb, var(--brand-strong) 16%, transparent);
+    color: var(--brand-strong);
   }
   .nav {
     display: grid;
@@ -232,7 +246,7 @@
     height: 40px;
     padding: 0 var(--sp-3);
     border-radius: var(--r-item);
-    color: var(--brand-title);
+    color: var(--brand-strong);
     font-size: var(--fs-md);
     font-weight: 500;
     text-decoration: none;

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { fade } from 'svelte/transition';
+  import { EXIT_MS, tokenMs } from '$lib/components/motion';
   import CommandPalette from '$lib/components/CommandPalette.svelte';
   import Skeleton from '$lib/components/Skeleton.svelte';
   import Toasts from '$lib/components/Toasts.svelte';
@@ -53,7 +55,15 @@
       {@render pageBody(current)}
     </AppShell>
   {:else}
-    {@render pageBody(current)}
+    {#key current}
+      <div
+        class="page-fade"
+        in:fade={{ duration: tokenMs('--t-med'), delay: EXIT_MS }}
+        out:fade={{ duration: EXIT_MS }}
+      >
+        {@render pageBody(current)}
+      </div>
+    {/key}
   {/if}
 {/if}
 
