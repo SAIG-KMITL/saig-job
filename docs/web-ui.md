@@ -48,7 +48,7 @@ Use your **Linux user name and password**. These are the same ones you use to lo
 - Uploads show progress in a panel at the bottom right. If a name already exists, choose **Replace**, **Keep both**, or **Skip**. You can apply the choice to all files.
 - Click a text file to edit it. Save with **Ctrl+S** (**Cmd+S** on Mac).
 - If the file changed on disk while you edit, choose **Reload** or **Overwrite**.
-- **Run as job** on a `.py` or `.ipynb` file opens **New job** with the file filled in.
+- **Create job** on a `.py` or `.ipynb` file opens **New job** with the file filled in.
 
 ### Terminal
 

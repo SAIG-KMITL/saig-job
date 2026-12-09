@@ -84,6 +84,7 @@ export interface Prefill {
   workdir?: string;
   command?: string;
   notebook?: string;
+  job?: string;
 }
 
 // ============================
@@ -274,11 +275,12 @@ export function prefillFromQuery(query: URLSearchParams): Prefill {
   const workdir = query.get('workdir') ?? undefined;
   const command = query.get('command') ?? undefined;
   const notebook = query.get('notebook') ?? undefined;
+  const job = query.get('job') ?? undefined;
   if (notebook === undefined || workdir !== undefined || !notebook.includes('/')) {
-    return { workdir, command, notebook };
+    return { workdir, command, notebook, job };
   }
   const split = splitNotebookPath(notebook);
-  return { workdir: split.workdir, command, notebook: split.notebook };
+  return { workdir: split.workdir, command, notebook: split.notebook, job };
 }
 
 export function sliderMax(limits: SubmitLimits | null): SliderMax {

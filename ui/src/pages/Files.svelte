@@ -6,7 +6,7 @@
   import FileText from '~icons/material-symbols/description-outline';
   import FolderOpen from '~icons/material-symbols/folder-open-outline';
   import Pencil from '~icons/material-symbols/edit-outline';
-  import Play from '~icons/material-symbols/play-arrow-outline';
+  import Plus from '~icons/material-symbols/add';
   import Scissors from '~icons/material-symbols/content-cut';
   import Terminal from '~icons/material-symbols/terminal';
   import Trash2 from '~icons/material-symbols/delete-outline';
@@ -88,6 +88,7 @@
   // ============================
   function isTyping(target: EventTarget | null): boolean {
     if (!(target instanceof HTMLElement)) return false;
+    if (target instanceof HTMLInputElement && (target.type === 'checkbox' || target.type === 'radio')) return false;
     return target.isContentEditable || TYPING_TAGS.includes(target.tagName);
   }
 
@@ -140,6 +141,7 @@
     items.push({
       label: 'Download',
       icon: Download,
+      dividerBefore: true,
       onselect: () => triggerDownload(path, isDir ? `${entry.name}.zip` : entry.name),
     });
     if (single) items.push({ label: 'Rename', icon: Pencil, hint: 'F2', onselect: () => model.rename(path) });
@@ -152,9 +154,17 @@
       danger: true,
       onselect: () => model.confirmDelete(model.selectedPaths),
     });
-    items.push({ label: 'Copy path', icon: Clipboard, onselect: () => copyPathText(path) });
-    const submit = isDir ? null : submitHref(path, extName(entry.name), model.path);
-    if (submit !== null) items.push({ label: 'Run as job', icon: Play, onselect: () => navigate(submit) });
+    items.push({ label: 'Copy path', icon: Clipboard, dividerBefore: true, onselect: () => copyPathText(path) });
+    const ext = extName(entry.name);
+    const submit = isDir ? null : submitHref(path, ext, model.path);
+    if (submit !== null)
+      items.push({
+        label: 'Create job',
+        icon: Plus,
+        accent: true,
+        dividerBefore: true,
+        onselect: () => navigate(submit),
+      });
     const terminalDir = isDir ? path : model.path;
     items.push({ label: 'Open terminal here', icon: Terminal, onselect: () => navigate(terminalHref(terminalDir)) });
     return items;
@@ -328,12 +338,17 @@
       if (dropTarget === model.pathOf(entry)) dropTarget = null;
     },
     drop: dropOnRow,
+    toggle: (entry) => model.click(entry, { ctrl: true, shift: false }),
+    selectAll: () => model.selectEverything(),
+    clear: () => model.clearSelection(),
   };
 
   function onKeydown(event: KeyboardEvent): void {
-    if (isTyping(event.target) || !mainPane?.contains(document.activeElement)) return;
+    if (isTyping(event.target)) return;
     const action = actionForKey({ key: event.key, ctrl: event.ctrlKey || event.metaKey, shift: event.shiftKey });
     if (action === null) return;
+    const inPane = mainPane?.contains(document.activeElement) ?? false;
+    if (!inPane && !event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
     runAction(action);
   }

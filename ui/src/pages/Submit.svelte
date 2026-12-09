@@ -172,6 +172,11 @@
     const cloneId = props.query.get('clone');
     try {
       applyForm(cloneId ? await formFromClone(cloneId) : formFromQuery(props.query));
+      const jobPath = cloneId ? undefined : prefillFromQuery(props.query).job;
+      if (jobPath !== undefined) {
+        yamlMode = true;
+        await onYamlPick(jobPath);
+      }
     } catch (caught) {
       applyForm(emptyForm(home));
       toast(errorMessage(caught), 'danger');

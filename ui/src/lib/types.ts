@@ -74,6 +74,8 @@ export interface MenuItem {
   icon?: IconComponent;
   hint?: string;
   danger?: boolean;
+  accent?: boolean;
+  dividerBefore?: boolean;
   onselect: () => void;
 }
 

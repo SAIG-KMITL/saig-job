@@ -51,8 +51,16 @@
       out:glide={{ duration: EXIT_MS, scale: 0.97 }}
     >
       {#each items as item (item.label)}
+        {#if item.dividerBefore}<li role="none"><hr class="divider" /></li>{/if}
         <li role="none">
-          <button type="button" role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
+          <button
+            type="button"
+            role="menuitem"
+            class="item"
+            class:danger={item.danger}
+            class:accent={item.accent}
+            onclick={() => choose(item)}
+          >
             {#if item.icon}<Icon icon={item.icon} size={16} />{/if}
             <span class="label">{item.label}</span>
             {#if item.hint}<span class="hint">{item.hint}</span>{/if}
@@ -106,6 +114,11 @@
     top: auto;
     bottom: calc(100% + 4px);
   }
+  .divider {
+    margin: var(--sp-1) 0;
+    border: 0;
+    border-top: 1px solid var(--line-grey);
+  }
   .item {
     display: flex;
     align-items: center;
@@ -127,6 +140,9 @@
   }
   .item.danger {
     color: var(--bad);
+  }
+  .item.accent :global(svg) {
+    color: var(--ok);
   }
   .label {
     flex: 1;

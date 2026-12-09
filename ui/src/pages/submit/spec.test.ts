@@ -223,6 +223,15 @@ describe('job row and prefill', () => {
     });
   });
 
+  it('reads a job file path from the query', () => {
+    expect(prefillFromQuery(new URLSearchParams('job=/srv/u/proj/job.yaml&workdir=/srv/u/proj'))).toEqual({
+      workdir: '/srv/u/proj',
+      command: undefined,
+      notebook: undefined,
+      job: '/srv/u/proj/job.yaml',
+    });
+  });
+
   it('splits an absolute notebook path into folder and file', () => {
     expect(splitNotebookPath('/srv/u/proj/train.ipynb')).toEqual({ workdir: '/srv/u/proj', notebook: 'train.ipynb' });
     expect(prefillFromQuery(new URLSearchParams('notebook=/srv/u/proj/train.ipynb'))).toEqual({

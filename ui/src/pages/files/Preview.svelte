@@ -48,7 +48,7 @@
     {/each}
   </div>
 {:else}
-  <article class="md">{@html markdownHtml}</article>
+  <article class="md doc">{@html markdownHtml}</article>
 {/if}
 
 <style>
@@ -105,6 +105,9 @@
   .md {
     max-width: 760px;
     line-height: var(--lh);
+  }
+  .doc {
+    padding: var(--sp-5);
   }
   .md :global(pre) {
     overflow: auto;

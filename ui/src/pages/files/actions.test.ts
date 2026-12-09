@@ -8,11 +8,29 @@ describe('action links', () => {
     );
   });
 
+  it('runs shell scripts as a bash command in their folder', () => {
+    expect(submitHref('/home/a/train.sh', '.sh', '/home/a')).toBe(
+      '/submit?command=bash%20%2Fhome%2Fa%2Ftrain.sh&workdir=%2Fhome%2Fa',
+    );
+    expect(submitHref('/home/a/x.bash', '.bash', '/home/a')).toBe(
+      '/submit?command=bash%20%2Fhome%2Fa%2Fx.bash&workdir=%2Fhome%2Fa',
+    );
+  });
+
   it('runs notebooks by path and offers nothing for other files', () => {
     expect(submitHref('/home/a/n.ipynb', '.ipynb', '/home/a')).toBe(
       '/submit?notebook=%2Fhome%2Fa%2Fn.ipynb&workdir=%2Fhome%2Fa',
     );
     expect(submitHref('/home/a/x.txt', '.txt', '/home/a')).toBeNull();
+  });
+
+  it('creates a job from a yaml file', () => {
+    expect(submitHref('/home/a/sweep.yaml', '.yaml', '/home/a')).toBe(
+      '/submit?job=%2Fhome%2Fa%2Fsweep.yaml&workdir=%2Fhome%2Fa',
+    );
+    expect(submitHref('/home/a/job.yml', '.yml', '/home/a')).toBe(
+      '/submit?job=%2Fhome%2Fa%2Fjob.yml&workdir=%2Fhome%2Fa',
+    );
   });
 
   it('opens the terminal in a folder', () => {

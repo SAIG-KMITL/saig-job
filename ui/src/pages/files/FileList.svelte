@@ -3,6 +3,7 @@
   import EllipsisVertical from '~icons/material-symbols/more-vert';
   import IconButton from '$lib/components/IconButton.svelte';
   import Table from '$lib/components/Table.svelte';
+  import Checkbox from '$lib/components/Checkbox.svelte';
   import type { Column } from '$lib/types';
   import type { FileEntry } from '$lib/filesApi';
   import { formatExact, formatMode, formatOctal, formatRelative, formatSize, showEdgeSpaces } from './entries';
@@ -26,6 +27,7 @@
   // Config
   // ============================
   const COLUMNS: Column<FileEntry>[] = [
+    { key: 'select', label: '' },
     { key: 'name', label: 'Name' },
     { key: 'size', label: 'Size', align: 'right' },
     { key: 'modified', label: 'Modified' },
@@ -38,6 +40,9 @@
   // ============================
   let { rows, pathOf, selected, dropTarget, handlers, hiddenColumns }: Props = $props();
   const columns = $derived(COLUMNS.filter((column) => !hiddenColumns.some((hidden) => hidden === column.key)));
+  const selectedVisible = $derived(rows.filter((e) => selected.has(pathOf(e))).length);
+  const allSelected = $derived(rows.length > 0 && selectedVisible === rows.length);
+  const someSelected = $derived(selectedVisible > 0 && !allSelected);
 
   // ============================
   // Helpers
@@ -60,6 +65,10 @@
     };
   }
 
+  function stopRowClick(event: MouseEvent): void {
+    event.stopPropagation();
+  }
+
   function openMore(event: MouseEvent, entry: FileEntry): void {
     event.stopPropagation();
     const button = event.currentTarget as HTMLElement;
@@ -76,8 +85,27 @@
     onrowclick={(row, event) => handlers.click(row, event)}
     {rowAttrs}
   >
+    {#snippet headCell(key)}
+      {#if key === 'select'}
+        <Checkbox
+          disabled={rows.length === 0}
+          bind:checked={() => allSelected, (on) => (on ? handlers.selectAll() : handlers.clear())}
+          bind:indeterminate={() => someSelected, () => {}}
+        >
+          <span class="sr-only">Select all</span>
+        </Checkbox>
+      {:else}
+        {COLUMNS.find((c) => c.key === key)?.label ?? ''}
+      {/if}
+    {/snippet}
     {#snippet cell(row, key)}
-      {#if key === 'name'}
+      {#if key === 'select'}
+        <span class="stop" role="presentation" onclick={stopRowClick}>
+          <Checkbox bind:checked={() => selected.has(pathOf(row)), () => handlers.toggle(row)}>
+            <span class="sr-only">Select {row.name}</span>
+          </Checkbox>
+        </span>
+      {:else if key === 'name'}
         <span class="name">
           <Icon icon={iconFor(row)} size={18} /><span class="label" title={row.name}>{showEdgeSpaces(row.name)}</span>
         </span>
@@ -111,8 +139,27 @@
     font-size: 14px;
     white-space: nowrap;
   }
-  .files-list :global(tr[aria-selected='true']) {
-    background: var(--brand-wash);
+  .files-list :global(tbody tr:not(.empty-row)[aria-selected='true']) {
+    background: color-mix(in srgb, var(--brand) 16%, var(--panel));
+  }
+  .files-list :global(tbody tr:not(.empty-row)[aria-selected='true']:hover) {
+    background: color-mix(in srgb, var(--brand) 22%, var(--panel));
+  }
+  .files-list :global(th:first-child),
+  .files-list :global(td:first-child) {
+    width: 48px;
+    padding-right: 0;
+  }
+  .stop {
+    display: inline-flex;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   .files-list :global(tr[data-drop='true']) {
     outline: 2px dashed var(--brand);

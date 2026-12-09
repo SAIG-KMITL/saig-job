@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon.svelte';
+  import { EXIT_MS, glide } from '$lib/components/motion';
   import type { MenuItem } from '$lib/types';
 
   // ============================
@@ -45,10 +46,25 @@
 
 <svelte:window onpointerdown={onWindowPointer} onkeydown={onKeydown} onresize={onclose} />
 
-<ul class="context-menu" role="menu" style:left="{left}px" style:top="{y}px">
+<ul
+  class="context-menu"
+  role="menu"
+  style:left="{left}px"
+  style:top="{y}px"
+  in:glide={{ token: '--t-fast', scale: 0.97 }}
+  out:glide={{ duration: EXIT_MS, scale: 0.97 }}
+>
   {#each items as item (item.label)}
+    {#if item.dividerBefore}<li role="none"><hr class="divider" /></li>{/if}
     <li role="none">
-      <button type="button" role="menuitem" class="item" class:danger={item.danger} onclick={() => choose(item)}>
+      <button
+        type="button"
+        role="menuitem"
+        class="item"
+        class:danger={item.danger}
+        class:accent={item.accent}
+        onclick={() => choose(item)}
+      >
         {#if item.icon}<Icon icon={item.icon} size={16} />{/if}
         <span class="label">{item.label}</span>
         {#if item.hint}<span class="hint">{item.hint}</span>{/if}
@@ -60,6 +76,7 @@
 <style>
   .context-menu {
     position: fixed;
+    transform-origin: top left;
     z-index: 70;
     min-width: 200px;
     margin: 0;
@@ -69,6 +86,11 @@
     border: 1px solid var(--line-grey);
     border-radius: var(--r-input);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.08);
+  }
+  .divider {
+    margin: var(--sp-1) 0;
+    border: 0;
+    border-top: 1px solid var(--line-grey);
   }
   .item {
     display: flex;
@@ -92,6 +114,9 @@
   }
   .item.danger {
     color: var(--bad);
+  }
+  .item.accent :global(svg) {
+    color: var(--ok);
   }
   .label {
     flex: 1;
