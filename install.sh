@@ -77,7 +77,8 @@ print(web.tls_cert, web.tls_key, web.port)
 # A daemon restart fails running jobs, so wait until none run. Skipped on a first install.
 wait_idle() {
     if [[ -x "$APP_DIR/.venv/bin/python" && -f "$CONFIG_FILE" ]]; then
-        "$APP_DIR/.venv/bin/python" -I "$SRC_DIR/utils/wait_idle.py" "$CONFIG_FILE" --poll "$IDLE_POLL_S"
+        # New code with the installed packages; -B writes no root-owned cache into the checkout.
+        (cd "$SRC_DIR" && "$APP_DIR/.venv/bin/python" -B -m utils.wait_idle "$CONFIG_FILE" --poll "$IDLE_POLL_S")
     fi
 }
 

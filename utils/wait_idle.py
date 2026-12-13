@@ -1,6 +1,6 @@
 """Wait until no saig-job job is running. A daemon restart fails running jobs.
 
-Usage: python utils/wait_idle.py CONFIG_FILE [--poll SECONDS]
+Usage: python -m utils.wait_idle CONFIG_FILE [--poll SECONDS]
 """
 
 import argparse
