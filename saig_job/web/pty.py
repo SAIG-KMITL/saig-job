@@ -3,12 +3,13 @@ import fcntl
 import os
 import signal
 import struct
+import subprocess
 import termios
 from collections import defaultdict
 from contextlib import suppress
 from typing import Any
 
-from saig_job.accounts.identity import Identity, drop_to, identity_for
+from saig_job.accounts.identity import Identity, identity_for
 
 # ============================
 # Config
@@ -20,11 +21,9 @@ TERM_NAME = "xterm-256color"
 READ_CHUNK_BYTES = 65536
 CLOSE_GRACE_S = 2.0
 REAP_POLL_S = 0.05
-CHILD_FAILED_EXIT = 127
 PROC_DIR = "/proc"
-STD_FDS = (0, 1, 2)
-FIRST_FREE_FD = 3
-OPEN_MAX_NAME = "SC_OPEN_MAX"
+# setsid makes the shell a session leader with the pty as its terminal, keeping the same pid.
+SETSID_CMD = ("setsid", "--ctty")
 
 # ============================
 # Types
@@ -77,30 +76,14 @@ def set_winsize(fd: int, cols: int, rows: int) -> None:
     fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
 
 
-def attach_tty(slave: int) -> None:
-    os.setsid()
-    fcntl.ioctl(slave, termios.TIOCSCTTY, 0)
-    for fd in STD_FDS:
-        os.dup2(slave, fd)
-    if slave not in STD_FDS:
-        os.close(slave)
+def shell_command(identity: Identity) -> list[str]:
+    return [*SETSID_CMD, identity.shell, "-l"]
 
 
-def close_inherited_fds() -> None:
-    os.closerange(FIRST_FREE_FD, os.sysconf(OPEN_MAX_NAME))
-
-
-def run_child(identity: Identity, master: int, slave: int, drop_privileges: bool, lang: str | None) -> None:
-    try:
-        os.close(master)
-        attach_tty(slave)
-        close_inherited_fds()
-        if drop_privileges:
-            drop_to(identity)
-        os.chdir(identity.home)
-        os.execve(identity.shell, [identity.shell, "-l"], build_env(identity, lang))
-    except BaseException:
-        os._exit(CHILD_FAILED_EXIT)
+def drop_args(identity: Identity, drop_privileges: bool) -> dict[str, Any]:
+    if not drop_privileges:
+        return {}
+    return {"user": identity.uid, "group": identity.gid, "extra_groups": list(identity.groups)}
 
 
 # ============================
@@ -109,8 +92,9 @@ def run_child(identity: Identity, master: int, slave: int, drop_privileges: bool
 
 
 class ShellProcess:
-    def __init__(self, pid: int, fd: int, uid: int) -> None:
-        self.pid = pid
+    def __init__(self, proc: subprocess.Popen[bytes], fd: int, uid: int) -> None:
+        self._proc = proc
+        self.pid = proc.pid
         self._fd = fd
         self._uid = uid
         self._loop = asyncio.get_running_loop()
@@ -169,9 +153,7 @@ class ShellProcess:
         if self._returncode is not None:
             return
         self._signal_session(signal.SIGKILL)
-        with suppress(ChildProcessError):
-            _, status = os.waitpid(self.pid, 0)
-            self._returncode = os.waitstatus_to_exitcode(status)
+        self._returncode = self._proc.wait()
 
     def _on_readable(self) -> None:
         try:
@@ -209,9 +191,7 @@ class ShellProcess:
 
     def _poll_exit(self) -> int | None:
         if self._returncode is None:
-            pid, status = os.waitpid(self.pid, os.WNOHANG)
-            if pid:
-                self._returncode = os.waitstatus_to_exitcode(status)
+            self._returncode = self._proc.poll()
         return self._returncode
 
     async def _settle(self, timeout_s: float) -> None:
@@ -238,13 +218,19 @@ def spawn_shell(pw: Any, *, drop_privileges: bool = True, cols: int, rows: int) 
     master, slave = os.openpty()
     try:
         set_winsize(slave, cols, rows)
-        pid = os.fork()
+        proc = subprocess.Popen(
+            shell_command(identity),
+            stdin=slave,
+            stdout=slave,
+            stderr=slave,
+            cwd=identity.home,
+            env=build_env(identity, os.environ.get("LANG")),
+            **drop_args(identity, drop_privileges),
+        )
     except BaseException:
         os.close(master)
-        os.close(slave)
         raise
-    if pid == 0:
-        run_child(identity, master, slave, drop_privileges, os.environ.get("LANG"))
-    os.close(slave)
+    finally:
+        os.close(slave)
     _open_shells[uid] += 1
-    return ShellProcess(pid, master, uid)
+    return ShellProcess(proc, master, uid)

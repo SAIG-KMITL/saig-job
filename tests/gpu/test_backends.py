@@ -311,10 +311,12 @@ def test_docker_runner_pulls_missing_image_quietly_before_run(tmp_path):
     procs = []
     run = CodedRun(inspect_code=1)
     runner = DockerRunner(DEFAULTS, popen=popen_recorder(procs), run=run)
-    runner.start(job_in(tmp_path, 10), tmp_path, [])
+    handle = runner.start(job_in(tmp_path, 10), tmp_path, [])
 
     assert run.calls == [["docker", "image", "inspect", "base:latest"], ["docker", "pull", "-q", "base:latest"]]
     assert len(procs) == 1
+    procs[0].code = 0
+    assert runner.poll(handle) == 0
 
 
 def test_docker_runner_pull_failure_raises_with_docker_output(tmp_path):

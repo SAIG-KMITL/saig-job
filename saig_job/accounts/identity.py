@@ -50,10 +50,3 @@ def _can_become_root() -> bool:
     except PermissionError:
         return False
     return True
-
-
-def drop_to(identity: Identity) -> None:
-    os.setgroups(identity.groups)
-    os.setgid(identity.gid)
-    os.setuid(identity.uid)
-    assert_dropped(identity.uid, identity.gid)
