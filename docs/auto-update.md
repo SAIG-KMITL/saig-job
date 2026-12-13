@@ -22,22 +22,22 @@ The server runs a GitHub **self-hosted runner**: a small program that asks GitHu
 
 1. Make a user for the runner:
    ```
-   sudo useradd -m saig-runner
+   sudo useradd -m saig
    ```
 2. Install bun for that user (the installer builds the web UI with it):
    ```
-   sudo -iu saig-runner bash -c 'curl -fsSL https://bun.sh/install | bash'
+   sudo -iu saig bash -c 'curl -fsSL https://bun.sh/install | bash'
    ```
 3. On GitHub open the repo, then **Settings** > **Actions** > **Runners** > **New self-hosted runner**, pick **Linux**.
-4. Run the commands GitHub shows as `saig-runner` (`sudo -iu saig-runner`), in `~/actions-runner`. When `config.sh` asks for labels, type `saig-job`.
+4. Run the commands GitHub shows as `saig` (`sudo -iu saig`), in `~/actions-runner`. When `config.sh` asks for labels, type `saig-job`.
 5. Start it as a service (from `~/actions-runner`, as your admin user):
    ```
-   sudo ./svc.sh install saig-runner
+   sudo ./svc.sh install saig
    sudo ./svc.sh start
    ```
-6. Let the runner run only the installer as root. Make `/etc/sudoers.d/saig-runner` with `sudo visudo -f /etc/sudoers.d/saig-runner`:
+6. Let the runner run only the installer as root. Make `/etc/sudoers.d/saig` with `sudo visudo -f /etc/sudoers.d/saig`:
    ```
-   saig-runner ALL=(root) NOPASSWD: /home/saig-runner/actions-runner/_work/saig-job/saig-job/install.sh --yes --wait-idle
+   saig ALL=(root) NOPASSWD: /home/saig/actions-runner/_work/saig-job/saig-job/install.sh --yes --wait-idle
    ```
 7. Test it: on GitHub open **Actions** > **deploy** > **Run workflow**.
 
