@@ -4,6 +4,8 @@ import os
 import sys
 from typing import TextIO
 
+from saig_job.jobs.status import CANCELLED, DONE, FAILED, KILLED, QUEUED, RUNNING, TIMEOUT
+
 # ============================
 # Config
 # ============================
@@ -18,13 +20,13 @@ STYLE_CODES = {
     "magenta": "35",
 }
 STATUS_STYLES = {
-    "queued": "yellow",
-    "running": "cyan",
-    "done": "green",
-    "failed": "red",
-    "killed": "red",
-    "timeout": "red",
-    "cancelled": "magenta",
+    QUEUED: "yellow",
+    RUNNING: "cyan",
+    DONE: "green",
+    FAILED: "red",
+    KILLED: "red",
+    TIMEOUT: "red",
+    CANCELLED: "magenta",
 }
 RESET = "\033[0m"
 NO_COLOR_VAR = "NO_COLOR"

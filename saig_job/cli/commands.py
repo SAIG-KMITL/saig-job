@@ -20,8 +20,6 @@ from saig_job.cli.client import (
     send,
 )
 from saig_job.cli.format import (
-    DONE,
-    FAILED,
     FREE_STYLE_NONE,
     FREE_STYLE_OK,
     IN_JOB_NOTE,
@@ -38,8 +36,8 @@ from saig_job.cli.format import (
 from saig_job.cli.parser import JOB_FILE, build_run_spec, read_job_file
 from saig_job.core.color import paint, status_style
 from saig_job.core.config import Config
-from saig_job.daemon.protocol import TERMINAL_STATUSES
 from saig_job.jobs.spec import SpecError, normalize_spec
+from saig_job.jobs.status import DONE, FAILED, TERMINAL_STATUSES
 from saig_job.jobs.templates import JOB_TEMPLATE
 
 # ============================

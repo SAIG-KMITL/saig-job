@@ -8,8 +8,8 @@ from typing import Any
 from saig_job.accounts.users import RO, RW
 from saig_job.core.color import paint, status_style
 from saig_job.core.config import format_duration
-from saig_job.daemon.protocol import TERMINAL_STATUSES
 from saig_job.jobs.notebook import REQUIREMENTS_FILE
+from saig_job.jobs.status import RUNNING, TERMINAL_STATUSES
 from saig_job.runtime.runner import WORKDIR_TARGET
 
 # ============================
@@ -21,9 +21,6 @@ LABEL_WIDTH = 16
 MOUNT_ACCESS = {RO: "read only", RW: "read and write"}
 FOLDER_MODE = "(read and write)"
 HOME_MODE = "(read and write, saved between jobs)"
-RUNNING = "running"
-DONE = "done"
-FAILED = "failed"
 NO_JOBS_TEXT = f"No jobs yet. Start one with: {RUN_EXAMPLE}"
 NO_QUEUE_TEXT = "Nothing is queued or running."
 GPU_BAR_WIDTH = 30

@@ -9,11 +9,14 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
+from saig_job.jobs.status import ALL_STATUSES, QUEUED
+
 # ============================
 # Config
 # ============================
 
-STATUSES = ("queued", "running", "done", "failed", "cancelled", "killed", "timeout")
+DB_NAME = "saig-job.db"
+STATUSES = ALL_STATUSES
 UPDATABLE_FIELDS = ("container_id", "exit_code", "started_at", "finished_at", "error")
 JOB_COLUMNS = ("id", "owner", "status", *UPDATABLE_FIELDS, "submitted_at")
 BUSY_TIMEOUT_S = 5.0
@@ -79,8 +82,8 @@ class Store:
     def add_job(self, owner: str, spec: dict[str, Any]) -> int:
         with self._write() as conn:
             cursor = conn.execute(
-                "INSERT INTO jobs (owner, status, spec, submitted_at) VALUES (?, 'queued', ?, ?)",
-                (owner, json.dumps(spec), time.time()),
+                "INSERT INTO jobs (owner, status, spec, submitted_at) VALUES (?, ?, ?, ?)",
+                (owner, QUEUED, json.dumps(spec), time.time()),
             )
             return int(cursor.lastrowid)
 

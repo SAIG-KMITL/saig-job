@@ -8,10 +8,7 @@ from saig_job.jobs.spec import SpecError
 # Config
 # ============================
 
-ACTIVE_STATUSES = ("queued", "running")
-DONE_STATUSES = ("done", "failed", "cancelled")
 NOTHING_TO_CANCEL = ". Nothing to cancel."
-TERMINAL_STATUSES = ("done", "failed", "cancelled", "killed", "timeout")
 SUMMARY_KEYS = ("id", "owner", "name", "status", "vram", "exit_code", "started_at", "finished_at")
 
 

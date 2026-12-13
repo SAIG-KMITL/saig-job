@@ -9,9 +9,8 @@ from pathlib import Path
 
 from saig_job.core.config import load_config
 from saig_job.core.log import get_logger
-from saig_job.daemon.server import DB_NAME
-from saig_job.jobs.store import Store
-from saig_job.scheduling.scheduler import RUNNING
+from saig_job.jobs.status import RUNNING
+from saig_job.jobs.store import DB_NAME, Store
 
 # ============================
 # Config

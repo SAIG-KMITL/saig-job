@@ -13,8 +13,6 @@ from saig_job.core.config import Config
 from saig_job.core.host import host_resources
 from saig_job.core.log import get_logger
 from saig_job.daemon.protocol import (
-    ACTIVE_STATUSES,
-    DONE_STATUSES,
     NOTHING_TO_CANCEL,
     error,
     int_field,
@@ -23,6 +21,7 @@ from saig_job.daemon.protocol import (
     workdir,
 )
 from saig_job.jobs.spec import SpecError, normalize_spec
+from saig_job.jobs.status import ACTIVE_STATUSES, CANCELLED, DONE_STATUSES, QUEUED, RUNNING
 from saig_job.jobs.store import Store
 from saig_job.runtime.runner import RunHandle, Runner
 from saig_job.scheduling.scheduler import Scheduler
@@ -155,7 +154,7 @@ class Service:
     def _submit(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         spec = normalize_spec(request.get("spec"), user, self.cfg, workdir(request))
         limits = limits_for(user, self.cfg)
-        queued = self.store.list_jobs(user, ("queued",))
+        queued = self.store.list_jobs(user, (QUEUED,))
         if len(queued) >= limits.max_queued:
             raise SpecError(
                 f"You already have {len(queued)} jobs waiting. Your limit is {limits.max_queued}. "
@@ -209,8 +208,8 @@ class Service:
 
     def _limits(self, request: dict[str, Any], user: str) -> dict[str, Any]:
         used = {
-            "queued": len(self.store.list_jobs(user, ("queued",))),
-            "running": len(self.store.list_jobs(user, ("running",))),
+            "queued": len(self.store.list_jobs(user, (QUEUED,))),
+            "running": len(self.store.list_jobs(user, (RUNNING,))),
         }
         defaults = self.cfg.defaults
         return ok(
@@ -225,8 +224,8 @@ class Service:
         return ok(jobs=[summary(job) for job in jobs])
 
     def _gpu(self, request: dict[str, Any], user: str) -> dict[str, Any]:
-        running = self.store.list_jobs(None, ("running",))
-        queued = self.store.list_jobs(None, ("queued",))
+        running = self.store.list_jobs(None, (RUNNING,))
+        queued = self.store.list_jobs(None, (QUEUED,))
         jobs_gb = sum(float(job["vram"]) for job in running)
         card_gb = self.cfg.gpu_total_gb
         reserve_gb = self.cfg.gpu_reserve_gb
@@ -254,9 +253,9 @@ class Service:
         status = job.get("status")
         if status not in ACTIVE_STATUSES:
             raise SpecError(f"job {job_id} is already {status}{NOTHING_TO_CANCEL if status in DONE_STATUSES else ''}")
-        if status == "running":
+        if status == RUNNING:
             self.runner.kill(RunHandle(job_id=job_id, container_id=job.get("container_id"), pid=job.get("pid")))
-        self.store.set_status(job_id, "cancelled", finished_at=self.clock())
+        self.store.set_status(job_id, CANCELLED, finished_at=self.clock())
         LOG.info("job %d cancelled by %s", job_id, user)
         return ok()
 

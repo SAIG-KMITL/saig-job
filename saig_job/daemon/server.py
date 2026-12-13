@@ -13,7 +13,7 @@ from saig_job.daemon.protocol import error
 from saig_job.daemon.service import LOG, TICK_INTERVAL_S, Service, tick_forever
 from saig_job.gpu.gpu import make_gpu_backend
 from saig_job.gpu.inference import make_inference_controller
-from saig_job.jobs.store import Store
+from saig_job.jobs.store import DB_NAME, Store
 from saig_job.runtime.runner import make_runner
 from saig_job.scheduling.scheduler import Scheduler
 
@@ -21,7 +21,6 @@ from saig_job.scheduling.scheduler import Scheduler
 # Config
 # ============================
 
-DB_NAME = "saig-job.db"
 SOCKET_MODE = 0o666
 
 
