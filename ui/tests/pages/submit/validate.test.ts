@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fieldMessages, firstErrorKey, formErrors, hasErrors, serverErrorField, visibleErrors } from '../../../src/pages/submit/validate';
-import { emptyForm, type SubmitForm } from '../../../src/pages/submit/spec';
+import { fieldMessages, firstErrorKey, formErrors, hasErrors, serverErrorField, visibleErrors } from '$lib/pages/submit/validate';
+import { emptyForm, type SubmitForm } from '$lib/pages/submit/spec';
 
 const READY: SubmitForm = { ...emptyForm('/srv/u'), command: 'python train.py' };
 

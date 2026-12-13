@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FileEntry } from '$lib/filesApi';
+import type { FileEntry } from '$lib/api/files';
 import {
   filterEntries,
   formatMode,
@@ -9,7 +9,7 @@ import {
   showEdgeSpaces,
   sortEntries,
   visibleEntries,
-} from '../../../src/pages/files/entries';
+} from '$lib/pages/files/entries';
 
 function entry(name: string, type: FileEntry['type'] = 'file', size = 0): FileEntry {
   return { name, type, size, mtime: 1000, mode: 0o644 };

@@ -1,7 +1,7 @@
 <script lang="ts">
   import Icon from '$lib/components/Icon.svelte';
   import { EXIT_MS, glide } from '$lib/components/motion';
-  import type { MenuItem } from '$lib/types';
+  import type { MenuItem } from '$lib/api/types';
 
   // ============================
   // Config

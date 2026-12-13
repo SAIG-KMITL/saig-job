@@ -1,4 +1,4 @@
-import { ApiError } from '$lib/api';
+import { ApiError } from '$lib/api/api';
 import {
   copyPath,
   deletePaths,
@@ -8,7 +8,7 @@ import {
   renamePath,
   writeText,
   type FileEntry,
-} from '$lib/filesApi';
+} from '$lib/api/files';
 import { toast } from '$lib/stores/toasts.svelte';
 import { type ConflictDecision } from './conflicts';
 import { visibleEntries, type EntryFilter } from './entries';

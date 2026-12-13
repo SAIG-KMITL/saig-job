@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { middleClick } from '$lib/middleClick';
+  import { middleClick } from '$lib/utils/middleClick';
   import CirclePlus from '~icons/material-symbols/add-circle-outline';
   import X from '~icons/material-symbols/close';
   import IconButton from '$lib/components/IconButton.svelte';
-  import type { ShellSession } from '$lib/terminals';
+  import type { ShellSession } from '$lib/utils/terminals';
 
   // ============================
   // Config

@@ -3,9 +3,9 @@
   import EmptyState from '$lib/components/EmptyState.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
   import Table from '$lib/components/Table.svelte';
-  import { formatDuration, formatGb, jobDurationS, nowSeconds } from '$lib/format';
+  import { formatDuration, formatGb, jobDurationS, nowSeconds } from '$lib/utils/format';
   import { navigate } from '$lib/stores/route.svelte';
-  import type { Column, JobSummary } from '$lib/types';
+  import type { Column, JobSummary } from '$lib/api/types';
 
   interface Props {
     jobs: JobSummary[];

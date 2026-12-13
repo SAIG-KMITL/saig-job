@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, formatRunDuration, runDurationS } from '../../../src/pages/jobs/format';
+import { formatDuration, formatRunDuration, runDurationS } from '$lib/pages/jobs/format';
 
 describe('formatDuration', () => {
   it('uses the largest two units', () => {

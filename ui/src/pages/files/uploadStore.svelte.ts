@@ -1,5 +1,5 @@
 import { appConfig, csrfToken } from '$lib/stores/session.svelte';
-import { createHttpTransport, speedBps, UPLOAD_CONCURRENCY, UploadQueue, type UploadItem } from '$lib/uploads';
+import { createHttpTransport, speedBps, UPLOAD_CONCURRENCY, UploadQueue, type UploadItem } from '$lib/api/uploads';
 
 // ============================
 // Types

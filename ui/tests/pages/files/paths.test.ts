@@ -10,7 +10,7 @@ import {
   pathFromParam,
   shellQuote,
   uniqueName,
-} from '../../../src/pages/files/paths';
+} from '$lib/pages/files/paths';
 
 describe('path helpers', () => {
   it('joins and splits paths', () => {

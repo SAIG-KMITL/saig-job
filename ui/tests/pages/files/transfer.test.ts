@@ -7,7 +7,7 @@ import {
   isInternalDrag,
   pathFromHref,
   retargetRelPath,
-} from '../../../src/pages/files/transfer';
+} from '$lib/pages/files/transfer';
 
 describe('drag and drop helpers', () => {
   it('round-trips dragged paths and ignores bad payloads', () => {

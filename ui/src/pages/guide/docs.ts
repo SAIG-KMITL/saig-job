@@ -1,5 +1,5 @@
-import { api } from '$lib/api';
-import type { IconComponent } from '$lib/types';
+import { api } from '$lib/api/api';
+import type { IconComponent } from '$lib/api/types';
 import ScrollText from '~icons/material-symbols/article-outline';
 import LogIn from '~icons/material-symbols/login';
 import Upload from '~icons/material-symbols/upload';

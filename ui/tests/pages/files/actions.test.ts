@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { submitHref, terminalHref } from '../../../src/pages/files/actions';
+import { submitHref, terminalHref } from '$lib/pages/files/actions';
 
 describe('action links', () => {
   it('runs python files as a command in their folder', () => {

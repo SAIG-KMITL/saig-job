@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseNotebook, renderMarkdown, tryParseNotebook } from '../../../src/pages/files/notebook';
+import { parseNotebook, renderMarkdown, tryParseNotebook } from '$lib/pages/files/notebook';
 
 const NOTEBOOK = JSON.stringify({
   cells: [

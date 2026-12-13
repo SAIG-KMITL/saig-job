@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planSummary } from '../../../src/pages/submit/plan';
+import { planSummary } from '$lib/pages/submit/plan';
 
 describe('planSummary', () => {
   it('says the job starts now when nothing is queued', () => {

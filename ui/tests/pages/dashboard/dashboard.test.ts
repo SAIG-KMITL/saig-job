@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { historyRange, HISTORY_WINDOW_S, recentJobs, RECENT_JOB_COUNT, runningVram } from '../../../src/pages/dashboard/dashboard';
-import type { JobSummary } from '$lib/types';
+import { historyRange, HISTORY_WINDOW_S, recentJobs, RECENT_JOB_COUNT, runningVram } from '$lib/pages/dashboard/dashboard';
+import type { JobSummary } from '$lib/api/types';
 
 function job(id: number, status: JobSummary['status'], vram: number): JobSummary {
   return { id, owner: 'alice', name: `j${id}`, status, vram, exit_code: null, started_at: null, finished_at: null };

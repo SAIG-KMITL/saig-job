@@ -1,4 +1,4 @@
-import type { JobSummary } from '$lib/types';
+import type { JobSummary } from '$lib/api/types';
 
 // ============================
 // Config

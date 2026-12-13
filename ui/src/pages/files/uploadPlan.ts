@@ -1,5 +1,5 @@
-import { ApiError } from '$lib/api';
-import type { UploadSource } from '$lib/uploads';
+import { ApiError } from '$lib/api/api';
+import type { UploadSource } from '$lib/api/uploads';
 import { type AskConflict, planTargets, resolveConflicts } from './conflicts';
 import { joinPath } from './paths';
 import type { DroppedTree } from './dropEntries';

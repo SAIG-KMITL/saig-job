@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const TERMINAL_SOURCES = ['src/lib/terminals.ts', 'src/pages/Terminal.svelte'];
+const TERMINAL_SOURCES = ['src/utils/terminals.ts', 'src/pages/terminal/Terminal.svelte'];
 
 describe('xterm stylesheet', () => {
   it('is imported by the terminal sources', () => {

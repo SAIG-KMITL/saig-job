@@ -1,7 +1,7 @@
 <script lang="ts">
   import { navigate } from '$lib/stores/route.svelte';
   import { formatDuration, formatGb, formatRunDuration, formatTime } from './format';
-  import { toYaml } from '$lib/yaml';
+  import { toYaml } from '$lib/utils/yaml';
   import type { JobRow } from './detail';
 
   interface Props {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { middleClick } from '$lib/middleClick';
+  import { middleClick } from '$lib/utils/middleClick';
   import Download from '~icons/material-symbols/download';
   import X from '~icons/material-symbols/close';
   import Button from '$lib/components/Button.svelte';
@@ -9,7 +9,7 @@
   import { isDirty, type FilesModel } from './model.svelte';
   import Preview from './Preview.svelte';
   import CodeEditor from '$lib/components/CodeEditor.svelte';
-  import { toCodeLanguage } from '$lib/codeLanguages';
+  import { toCodeLanguage } from '$lib/utils/codeLanguages';
   import { triggerDownload } from './download';
 
   // ============================

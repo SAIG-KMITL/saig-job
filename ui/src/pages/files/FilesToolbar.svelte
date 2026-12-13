@@ -15,7 +15,7 @@
   import IconButton from '$lib/components/IconButton.svelte';
   import Input from '$lib/components/Input.svelte';
   import Button from '$lib/components/Button.svelte';
-  import type { Crumb } from '$lib/types';
+  import type { Crumb } from '$lib/api/types';
   import type { FilesModel } from './model.svelte';
   import { fitsFilter } from './layout';
   import { hiddenLabels, trailCrumbs, trailParts } from './trail';

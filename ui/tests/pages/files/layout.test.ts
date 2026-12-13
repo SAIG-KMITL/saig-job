@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLACES_BREAKPOINT, fitsFilter, hiddenColumnsFor, isCompactLayout } from '../../../src/pages/files/layout';
+import { PLACES_BREAKPOINT, fitsFilter, hiddenColumnsFor, isCompactLayout } from '$lib/pages/files/layout';
 
 describe('isCompactLayout', () => {
   it('collapses the places pane below the breakpoint only', () => {

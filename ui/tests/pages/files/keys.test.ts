@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionForKey } from '../../../src/pages/files/keys';
+import { actionForKey } from '$lib/pages/files/keys';
 
 const none = { ctrl: false, shift: false };
 

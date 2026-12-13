@@ -1,8 +1,8 @@
 <script lang="ts">
   import Card from '$lib/components/Card.svelte';
   import Meter from '$lib/components/Meter.svelte';
-  import { EMPTY_VALUE, formatDuration } from '$lib/format';
-  import type { LimitsReply } from '$lib/types';
+  import { EMPTY_VALUE, formatDuration } from '$lib/utils/format';
+  import type { LimitsReply } from '$lib/api/types';
 
   interface Props {
     reply: LimitsReply | null;

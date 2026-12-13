@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { languageFor, previewKindFor } from '../../../src/pages/files/languages';
+import { languageFor, previewKindFor } from '$lib/pages/files/languages';
 
 describe('file kinds', () => {
   it('picks the editor language by extension', () => {

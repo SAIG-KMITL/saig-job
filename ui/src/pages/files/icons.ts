@@ -5,8 +5,8 @@ import FileText from '~icons/material-symbols/description-outline';
 import Folder from '~icons/material-symbols/folder-outline';
 import Link from '~icons/material-symbols/link';
 import Notebook from '~icons/material-symbols/book-2-outline';
-import type { FileEntry } from '$lib/filesApi';
-import type { IconComponent } from '$lib/types';
+import type { FileEntry } from '$lib/api/files';
+import type { IconComponent } from '$lib/api/types';
 import { extName } from './paths';
 
 // ============================

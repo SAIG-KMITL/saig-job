@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type FsEntry, readDropped, treeFromFileList } from '../../../src/pages/files/dropEntries';
+import { type FsEntry, readDropped, treeFromFileList } from '$lib/pages/files/dropEntries';
 
 function fileEntry(name: string, body: string): FsEntry {
   const file = new File([body], name);

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { planTargets, resolveConflicts } from '../../../src/pages/files/conflicts';
+import { planTargets, resolveConflicts } from '$lib/pages/files/conflicts';
 
 describe('conflicts', () => {
   it('asks once per clashing name and reuses an apply-to-all answer', async () => {

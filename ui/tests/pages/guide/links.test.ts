@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { rewriteDocLink } from '../../../src/pages/guide/links';
+import { rewriteDocLink } from '$lib/pages/guide/links';
 
 describe('rewriteDocLink', () => {
   it('maps doc links to guide routes', () => {

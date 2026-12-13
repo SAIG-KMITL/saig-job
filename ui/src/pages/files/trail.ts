@@ -1,4 +1,4 @@
-import type { Crumb } from '$lib/types';
+import type { Crumb } from '$lib/api/types';
 import { crumbsFor, filesHref } from './paths';
 
 // ============================

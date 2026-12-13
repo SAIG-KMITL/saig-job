@@ -2,7 +2,7 @@
   import Icon from '$lib/components/Icon.svelte';
   import EllipsisVertical from '~icons/material-symbols/more-vert';
   import IconButton from '$lib/components/IconButton.svelte';
-  import type { FileEntry } from '$lib/filesApi';
+  import type { FileEntry } from '$lib/api/files';
   import { formatSize, showEdgeSpaces } from './entries';
   import { iconFor } from './icons';
   import type { RowHandlers } from './rows';

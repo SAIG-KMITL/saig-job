@@ -1,4 +1,4 @@
-import { downloadUrl } from '$lib/filesApi';
+import { downloadUrl } from '$lib/api/files';
 
 // ============================
 // Main logic

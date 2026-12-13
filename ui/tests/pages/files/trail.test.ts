@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hiddenLabels, trailCrumbs, trailParts } from '../../../src/pages/files/trail';
+import { hiddenLabels, trailCrumbs, trailParts } from '$lib/pages/files/trail';
 
 const crumbs = (...labels: string[]) => labels.map((label) => ({ label, href: `#/${label}` }));
 

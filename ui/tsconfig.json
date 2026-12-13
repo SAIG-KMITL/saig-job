@@ -11,7 +11,7 @@
     "resolveJsonModule": true,
     "types": ["vite/client"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "paths": { "$lib/*": ["./src/lib/*"] }
+    "paths": { "$lib/*": ["./src/*"] }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte", "tests/**/*.ts", "vite.config.ts"]
 }

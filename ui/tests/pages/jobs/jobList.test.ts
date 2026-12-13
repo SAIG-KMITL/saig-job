@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { JobStatus, JobSummary } from '$lib/types';
-import { activeIds, filterJobs, jobsQueryPath, newestFirst, toggleId } from '../../../src/pages/jobs/jobList';
+import type { JobStatus, JobSummary } from '$lib/api/types';
+import { activeIds, filterJobs, jobsQueryPath, newestFirst, toggleId } from '$lib/pages/jobs/jobList';
 
 function job(id: number, status: JobStatus, name = `run-${id}`, owner = 'alice'): JobSummary {
   return { id, owner, name, status, vram: 1, exit_code: null, started_at: null, finished_at: null };

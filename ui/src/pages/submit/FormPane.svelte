@@ -8,7 +8,7 @@
   import Input from '$lib/components/Input.svelte';
   import OptionalRange from '$lib/components/OptionalRange.svelte';
   import PathPicker from '$lib/components/PathPicker.svelte';
-  import { relativePath } from '$lib/paths';
+  import { relativePath } from '$lib/utils/paths';
   import ChipGroup, { type ChipOption } from './ChipGroup.svelte';
   import { FIELD_IDS, type FieldKey, type FieldMessages } from './validate';
   import {

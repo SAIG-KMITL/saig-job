@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_SELECTION, moveIndex, rangeBetween, selectAll, selectClick, selectedInOrder } from '../../../src/pages/files/selection';
+import { EMPTY_SELECTION, moveIndex, rangeBetween, selectAll, selectClick, selectedInOrder } from '$lib/pages/files/selection';
 
 const ORDER = ['/a', '/b', '/c', '/d'];
 const PLAIN = { ctrl: false, shift: false };

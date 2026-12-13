@@ -1,5 +1,5 @@
-import type { Range } from '$lib/chart';
-import type { JobSummary } from '$lib/types';
+import type { Range } from '$lib/utils/chart';
+import type { JobSummary } from '$lib/api/types';
 
 // ============================
 // Config

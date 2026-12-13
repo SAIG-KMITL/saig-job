@@ -3,7 +3,7 @@
   import ChevronDown from '~icons/material-symbols/keyboard-arrow-down';
   import ChevronRight from '~icons/material-symbols/chevron-right';
   import Folder from '~icons/material-symbols/folder-outline';
-  import { listDir } from '$lib/filesApi';
+  import { listDir } from '$lib/api/files';
   import { filesHref, isHiddenName, joinPath } from './paths';
   import TreeNode from './TreeNode.svelte';
 

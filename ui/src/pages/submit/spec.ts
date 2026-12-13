@@ -1,5 +1,5 @@
 import { parse, stringify } from 'yaml';
-import { formatEnvText, formatMountText, parseEnvText, parseMountText } from '$lib/envText';
+import { formatEnvText, formatMountText, parseEnvText, parseMountText } from '$lib/utils/envText';
 
 // ============================
 // Config

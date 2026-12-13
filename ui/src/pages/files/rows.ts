@@ -1,4 +1,4 @@
-import type { FileEntry } from '$lib/filesApi';
+import type { FileEntry } from '$lib/api/files';
 
 // ============================
 // Types

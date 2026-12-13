@@ -1,10 +1,10 @@
 <script lang="ts">
   import Meter from '$lib/components/Meter.svelte';
   import StatCard from '$lib/components/StatCard.svelte';
-  import { gpuUsage } from '$lib/gpu';
-  import { EMPTY_VALUE, formatGb } from '$lib/format';
+  import { gpuUsage } from '$lib/utils/gpu';
+  import { EMPTY_VALUE, formatGb } from '$lib/utils/format';
 
-  import type { GpuReply } from '$lib/types';
+  import type { GpuReply } from '$lib/api/types';
 
   interface Props {
     gpu: GpuReply | null;

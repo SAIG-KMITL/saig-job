@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { api } from '$lib/api';
+  import { api } from '$lib/api/api';
   import AreaChart from '$lib/components/AreaChart.svelte';
   import Card from '$lib/components/Card.svelte';
   import { HISTORY_TICK_S, historyRange } from './dashboard';
-  import { formatClock, formatGb, nowSeconds } from '$lib/format';
-  import { createPoller, HISTORY_POLL_MS } from '$lib/poll';
-  import type { ChartPoint, Range } from '$lib/chart';
-  import type { GpuHistoryReply } from '$lib/types';
+  import { formatClock, formatGb, nowSeconds } from '$lib/utils/format';
+  import { createPoller, HISTORY_POLL_MS } from '$lib/api/poll';
+  import type { ChartPoint, Range } from '$lib/utils/chart';
+  import type { GpuHistoryReply } from '$lib/api/types';
 
   interface Props {
     total: number;

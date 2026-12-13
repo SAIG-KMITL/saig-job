@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { downloadUrl } from '$lib/filesApi';
+  import { downloadUrl } from '$lib/api/files';
   import CodeBlock from '$lib/components/CodeBlock.svelte';
   import EmptyState from '$lib/components/EmptyState.svelte';
   import { renderMarkdown, tryParseNotebook } from './notebook';

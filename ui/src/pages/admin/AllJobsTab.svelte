@@ -4,8 +4,8 @@
   import EmptyState from '$lib/components/EmptyState.svelte';
   import StatusBadge from '$lib/components/StatusBadge.svelte';
   import Table from '$lib/components/Table.svelte';
-  import { formatDuration, formatGb, jobDurationS, nowSeconds } from '$lib/format';
-  import type { Column, JobSummary } from '$lib/types';
+  import { formatDuration, formatGb, jobDurationS, nowSeconds } from '$lib/utils/format';
+  import type { Column, JobSummary } from '$lib/api/types';
   import { isActive } from './admin';
 
   interface Props {

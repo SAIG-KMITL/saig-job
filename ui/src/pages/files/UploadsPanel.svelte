@@ -7,7 +7,7 @@
   import IconButton from '$lib/components/IconButton.svelte';
   import { formatSize } from './entries';
   import { baseName } from './paths';
-  import { progressRatio, type UploadItem } from '$lib/uploads';
+  import { progressRatio, type UploadItem } from '$lib/api/uploads';
   import type { UploadRow } from './uploadStore.svelte';
 
   // ============================

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endLine, logFileName, specOf, type JobRow } from '../../../src/pages/jobs/detail';
+import { endLine, logFileName, specOf, type JobRow } from '$lib/pages/jobs/detail';
 
 const JOB: JobRow = {
   id: 12,

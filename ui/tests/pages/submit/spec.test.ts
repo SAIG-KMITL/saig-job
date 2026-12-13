@@ -19,7 +19,7 @@ import {
   specToYaml,
   splitNotebookPath,
   submitBody,
-} from '../../../src/pages/submit/spec';
+} from '$lib/pages/submit/spec';
 
 describe('shellQuote', () => {
   it('leaves plain words alone', () => {

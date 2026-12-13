@@ -4,8 +4,8 @@
   import IconButton from '$lib/components/IconButton.svelte';
   import Table from '$lib/components/Table.svelte';
   import Checkbox from '$lib/components/Checkbox.svelte';
-  import type { Column } from '$lib/types';
-  import type { FileEntry } from '$lib/filesApi';
+  import type { Column } from '$lib/api/types';
+  import type { FileEntry } from '$lib/api/files';
   import { formatExact, formatMode, formatOctal, formatRelative, formatSize, showEdgeSpaces } from './entries';
   import { iconFor } from './icons';
   import type { RowHandlers } from './rows';

@@ -44,7 +44,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [svelte(), Icons({ compiler: 'svelte', scale: 1 })],
     resolve: {
-      alias: { $lib: fileURLToPath(new URL('./src/lib', import.meta.url)) },
+      alias: { $lib: fileURLToPath(new URL('./src', import.meta.url)) },
     },
     server: {
       proxy: {

@@ -1,4 +1,4 @@
-import { parseEnvText, parseMountText, type LineError } from '$lib/envText';
+import { parseEnvText, parseMountText, type LineError } from '$lib/utils/envText';
 import { numberOrUndefined, type SubmitForm } from './spec';
 
 // ============================

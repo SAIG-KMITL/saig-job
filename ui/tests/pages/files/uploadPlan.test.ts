@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError } from '$lib/api';
-import type { DroppedTree } from '../../../src/pages/files/dropEntries';
-import type { ConflictDecision } from '../../../src/pages/files/conflicts';
-import { queueDroppedTree } from '../../../src/pages/files/uploadPlan';
+import { ApiError } from '$lib/api/api';
+import type { DroppedTree } from '$lib/pages/files/dropEntries';
+import type { ConflictDecision } from '$lib/pages/files/conflicts';
+import { queueDroppedTree } from '$lib/pages/files/uploadPlan';
 
 function treeOf(): DroppedTree {
   return {
