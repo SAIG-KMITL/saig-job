@@ -65,7 +65,7 @@ set_yaml_string() {
 
 # Read the web settings (TLS paths, port) through the same loader the service uses, so defaults match.
 read_web_settings() {
-    "$APP_DIR/.venv/bin/python" -c '
+    "$APP_DIR/.venv/bin/python" -I -c '
 import sys
 from pathlib import Path
 from saig_job.core.config import load_config
@@ -77,7 +77,7 @@ print(web.tls_cert, web.tls_key, web.port)
 # A daemon restart fails running jobs, so wait until none run. Skipped on a first install.
 wait_idle() {
     if [[ -x "$APP_DIR/.venv/bin/python" && -f "$CONFIG_FILE" ]]; then
-        "$APP_DIR/.venv/bin/python" "$SRC_DIR/utils/wait_idle.py" "$CONFIG_FILE" --poll "$IDLE_POLL_S"
+        "$APP_DIR/.venv/bin/python" -I "$SRC_DIR/utils/wait_idle.py" "$CONFIG_FILE" --poll "$IDLE_POLL_S"
     fi
 }
 
