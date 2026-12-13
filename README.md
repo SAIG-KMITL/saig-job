@@ -52,6 +52,7 @@ Installing from source builds the web UI fresh every time, so the machine needs 
 | [Getting your files onto the server](docs/copy-files.md) | Your notebook is on your own computer (scp, GitHub, Kaggle) |
 | [job.yaml explained](docs/job-yaml.md) | You want to know each setting in the job file |
 | [Commands](docs/usage.md) | You want to know every command |
+| [Auto update](docs/auto-update.md) | You want the server to update itself on every push to main |
 | [Common problems](docs/troubleshooting.md) | Something went wrong |
 | [How it works](docs/how-it-works.md) | You want to know what happens behind the scenes |
 | [Words used here](docs/glossary.md) | You see a word you don't know |

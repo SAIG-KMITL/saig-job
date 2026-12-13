@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install saig-job for every user on this machine. Run from the project folder: sudo ./install.sh [--yes]
+# Install saig-job for every user on this machine. Run from the project folder: sudo ./install.sh [--yes] [--wait-idle]
 set -euo pipefail
 
 # ============================
@@ -20,6 +20,8 @@ WEB_BIND_DEFAULT="0.0.0.0"
 WEB_PORT_DEFAULT="8443"
 TLS_DAYS="825"
 ASSUME_YES=0
+WAIT_IDLE=0
+IDLE_POLL_S="${IDLE_POLL_S:-60}"
 
 # ============================
 # Helpers
@@ -70,6 +72,13 @@ from saig_job.core.config import load_config
 web = load_config(Path(sys.argv[1])).web
 print(web.tls_cert, web.tls_key, web.port)
 ' "$CONFIG_FILE"
+}
+
+# A daemon restart fails running jobs, so wait until none run. Skipped on a first install.
+wait_idle() {
+    if [[ -x "$APP_DIR/.venv/bin/python" && -f "$CONFIG_FILE" ]]; then
+        "$APP_DIR/.venv/bin/python" "$SRC_DIR/utils/wait_idle.py" "$CONFIG_FILE" --poll "$IDLE_POLL_S"
+    fi
 }
 
 copy_app() {
@@ -309,11 +318,19 @@ print_next() {
 # Entry point
 # ============================
 main() {
-    if [[ "${1:-}" == "--yes" ]]; then
-        ASSUME_YES=1
-    fi
+    local arg
+    for arg in "$@"; do
+        case "$arg" in
+            --yes) ASSUME_YES=1 ;;
+            --wait-idle) WAIT_IDLE=1 ;;
+            *) printf 'Unknown option: %s\n' "$arg" >&2; exit 1 ;;
+        esac
+    done
     require_root
     build_ui
+    if [[ "$WAIT_IDLE" -eq 1 ]]; then
+        wait_idle
+    fi
     copy_app
     build_venv
     link_commands

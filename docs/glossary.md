@@ -19,3 +19,4 @@ Back to [README](../README.md).
 | **Fair share** | The rule that decides whose job goes next: whoever used the GPU least lately. |
 | **Exit code** | A number a program gives when it ends. 0 means it worked; anything else means an error. |
 | **stdout / stderr** | The two output streams of a program: normal output and messages/errors. |
+| **Self-hosted runner** | A GitHub program on the server that asks GitHub for work, such as installing updates. See [Auto update](auto-update.md). |
