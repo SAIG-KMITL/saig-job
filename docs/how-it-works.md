@@ -58,13 +58,18 @@ Your own jobs run in the order you sent them. One exception: if your next job do
 | `saig_job/web/ws/` | Live logs (`logs.py`) and the terminal (`terminal.py`) |
 | `saig_job/web/pty.py`, `fileops.py` | Shell (pty) and file operations, run as the user |
 | `saig_job/web/static/` | The built web page (made from `ui/`) |
-| `saig_job/jobs/` | Job spec checks (`spec.py`), job database (`store.py`), notebook jobs |
+| `saig_job/jobs/` | Job spec checks (`spec.py`), job database (`store.py`), status names (`status.py`), notebook jobs |
 | `saig_job/scheduling/` | Queue (`scheduler.py`), who goes next (`fairshare.py`), VRAM limit (`watchdog.py`) |
 | `saig_job/runtime/runner.py` | Starts jobs with Docker (or a fake runner for tests) |
 | `saig_job/gpu/` | GPU memory reading (`gpu.py`) and inference stop/start/health (`inference.py`) |
 | `saig_job/accounts/` | User names, limits, folder checks (`users.py`), password checks with PAM (`pam.py`) |
 | `saig_job/core/` | Config (`config.py`), logging (`log.py`), colors (`color.py`) |
-| `ui/` | Source of the web page (Svelte, built with bun) |
+| `ui/src/app/` | Web page start: app shell, router, routes, shortcuts |
+| `ui/src/api/` | Calls to the server (HTTP, WebSocket, uploads) and shared types |
+| `ui/src/pages/<page>/` | One folder per page: the page and its own parts |
+| `ui/src/components/`, `stores/`, `utils/`, `styles/` | Shared UI parts, app state, helpers, colors and CSS |
+| `ui/tests/`, `tests/` | Tests, in the same folders as the code they test |
+| `utils/` | Admin tools, e.g. `wait_idle.py` (used by `install.sh --wait-idle`) |
 
 ## Notes for admins
 
